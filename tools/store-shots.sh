@@ -27,10 +27,12 @@ shot 01-deer-opener 6:07 hours -place "Stevens Point" -rules smallgame -now 2026
 shot 02-nd-geese 8:14 hours -place "ND:Devils Lake" -rules geese -now 2026-10-13T08:14:30-05:00
 # Michigan on the map: hours zones by county, Eastern time
 shot 03-mi-map 6:40 hours -place "MI:Marquette" -rules waterfowl -now 2026-11-10T05:40:00-06:00 -scroll daybar
+# Illinois: on Batchtown, the 3:30 p.m. close, and the Mississippi River sites hatched on the map
+shot 04-il-sites 8:02 hours -at 39.0443,-90.7034 -rules waterfowl -now 2026-12-05T08:02:00-06:00 -scroll daybar -mapzoom 5
 # Wisconsin ducks at Horicon, the duck-zone map
-shot 04-duck-map 7:42 duck -place Horicon -rules waterfowl -now 2026-11-07T07:42:05-06:00 -scroll daybar
+shot 05-duck-map 7:42 duck -place Horicon -rules waterfowl -now 2026-11-07T07:42:05-06:00 -scroll daybar
 # the week ahead: North Dakota geese, 2 p.m. closes except Wednesdays and Saturdays
-shot 05-week 12:30 hours -place "ND:Devils Lake" -rules geese -now 2026-10-13T12:30:00-05:00 -scroll week
+shot 06-week 12:30 hours -place "ND:Devils Lake" -rules geese -now 2026-10-13T12:30:00-05:00 -scroll week
 # icons
-shot 06-icons 12:30 hours -place "Stevens Point" -rules smallgame -settings
+shot 07-icons 12:30 hours -place "Stevens Point" -rules smallgame -settings
 xcrun simctl status_bar $SIM clear

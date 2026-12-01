@@ -22,6 +22,8 @@ fields below through the API; App Privacy and pricing/availability are noted whe
 Five states. Legal Light now covers Minnesota, North Dakota, Illinois and Michigan as well as Wisconsin, each the way its own regulations define legal hours. The state follows your spot, and each state remembers what you hunt there.
 
 • Every Wisconsin rule: pheasant (9 a.m. on the opener), coyote, fox and raccoon (no hours), and the DNR properties with their own closes (pheasant noon areas, Mead, Zeloski)
+• Illinois DNR sites where waterfowl hunting ends early (1 p.m., noon or 3:30 p.m.): 64 of them, from the state's rule
+• Those properties are on the map, hatched, in Wisconsin and Illinois; stand on one and its close shows under the countdown
 • North Dakota: NDGF's printed Bismarck table plus your distance west, the 2 p.m. goose and crane closes, and noon deer openers
 • Michigan: the DNR's printed Zone A tables plus your zone, shown in Eastern time
 • Minnesota and Illinois: sunrise and sunset at your spot
@@ -42,7 +44,8 @@ THE COUNTDOWN
 • A big countdown to legal light, then to close
 • The state follows your spot, and each state has its own rule sets: waterfowl, geese, early teal, deer, bear, small game, upland, pheasant, turkey, and the animals with no hours at all
 • Openers, 2 p.m. closes and other day-specific rules show up on the day they apply, with the reason
-• Your county and zone, with warnings near a zone line and on Wisconsin DNR properties with their own closes
+• Your county and zone, with warnings near a zone line
+• State properties with their own closes, drawn on the map: Wisconsin's pheasant noon areas, Mead and Zeloski, and 64 Illinois DNR sites where waterfowl hunting ends at 1 p.m., noon or 3:30 p.m. On one, the close shows under the countdown
 • Use your location, pick a town, or tap the map
 
 EACH STATE'S OWN RULES
@@ -66,6 +69,7 @@ ALERTS
 
 THE ZONE MAP
 • All five states, with each state's zones: Wisconsin's hours zones and duck zones, North Dakota's units, Michigan's hours and waterfowl zones
+• State properties with their own hours, hatched, with their rule a tap away
 • Pinch to zoom, tap anywhere to read its zones and use it as your spot
 
 AND
