@@ -2,11 +2,18 @@ import SwiftUI
 import HoursCore
 
 /// The zone map from the web page, drawn natively. Same projection
-/// (kilometres on a plane tangent at mid-Wisconsin), same layers, same colours:
+/// (kilometres on a plane tangent at mid-Wisconsin), same layers, same colours.
+///
+/// Every state outline is drawn; the spot's state is lit, the rest dimmed.
+/// While the spot is in Wisconsin the Wisconsin layers show:
 ///   hours  the A–F longitude bands + the northern/southern table line
 ///   duck   northern / southern / open water, split by US 10 and US 41
 ///   both   duck zones shaded, A–F as dashed lines, both lines
-/// Pinch or double-tap to zoom, drag to pan once zoomed, tap to read any spot.
+/// Anywhere else the state's county lines show, plus one of its official zone
+/// layers at a time (North Dakota's units, Michigan's hours zones A–D and
+/// waterfowl zones), by default the one that goes with the rule you hunt.
+/// A new state flies the map to it. Pinch or double-tap to zoom, drag to pan
+/// once zoomed, tap to read any spot, in any state.
 struct ZoneMap: View {
     enum Layer: String, CaseIterable { case hours, duck, both
         var label: String { self == .hours ? "Hours zones" : self == .duck ? "Duck zones" : "Both" }
@@ -16,8 +23,14 @@ struct ZoneMap: View {
     var useSpot: (Double, Double) -> Void
 
     @AppStorage("map.layer") private var layerRaw = Layer.hours.rawValue
-    @State private var zoom: CGFloat = 1
-    @State private var center: CGPoint? = nil   // km; nil = fit the state
+    /// The zone layer picked per state (layer id or "none"), for this run, as on the web.
+    @State private var picks: [String: String] = [:]
+    /// Wisconsin-relative zoom (1 = Wisconsin fills the box); nil = fit the state.
+    @State private var zoom: CGFloat? = nil
+    @State private var center: CGPoint? = nil   // km; nil = the state's middle
+    /// The state drawn lit. Trails the spot by one update so a new state can fly in.
+    @State private var shown: String? = nil
+    @State private var mapSize: CGSize = .zero
     @State private var pinchStart: (zoom: CGFloat, center: CGPoint)? = nil
     @State private var dragStart: CGPoint? = nil
     /// A finger is down: draw geometry and the essential labels only (towns,
@@ -25,41 +38,78 @@ struct ZoneMap: View {
     @State private var interacting = false
     @State private var pick: (lat: Double, lon: Double)? = nil
     @State private var pulse = false
+    /// The spot is about to move because of "Use this spot": don't fly away.
+    @State private var usedFromMap = false
 
     private var layer: Layer { Layer(rawValue: layerRaw) ?? .hours }
     private static let geo = MapGeometry.shared
     private static let zmax: CGFloat = 40
 
+    /// The state a spot is in (outline-only states included), Wisconsin outside the map.
+    static func context(_ s: Spot) -> String { s.whereabouts.state ?? "WI" }
+    private var ctx: String { shown ?? Self.context(spot) }
+
+    // MARK: zone layer choice (the web page's chooseZl)
+
+    private func setPick(_ st: String, _ id: String) { picks[st] = id }
+    /// The picked layer, else the first whose rules include the rule in use, else the first.
+    private func zoneLayer(_ st: String) -> MapGeometry.Zones? {
+        guard st != "WI", let ls = Self.geo.zoneLayers[st], !ls.isEmpty else { return nil }
+        let p = picks[st]
+        if p == "none" { return nil }
+        if let p, let l = ls.first(where: { $0.id == p }) { return l }
+        if let r = spot.rule?.id, let l = ls.first(where: { $0.rules.contains(r) }) { return l }
+        return ls[0]
+    }
+
     var body: some View {
+        let st = ctx
+        let zl = zoneLayer(st)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 SectionHead(text: "The map")
                 Spacer()
+                SectionHead(text: Rulebook.name(st), color: Theme.reed)
             }
-            LayerPicker(selection: layer) { layerRaw = $0.rawValue }
+            if st == "WI" {
+                LayerPicker(selection: layer) { layerRaw = $0.rawValue }
+            } else if let ls = Self.geo.zoneLayers[st], !ls.isEmpty {
+                Segmented(items: ls.map { ($0.id, $0.short) } + [("none", "None")], selected: zl?.id ?? "none") {
+                    setPick(st, $0)
+                }
+            }
             GeometryReader { gp in
                 let size = gp.size
-                let v = view(size)
+                let r = resolved(size)
+                let s0 = refScale(size)
+                let v = ViewXf(zoom: r.zoom, center: r.center, s0: s0, size: size)
                 ZStack(alignment: .topLeading) {
                     // The map and its gestures. The buttons must NOT live inside this
                     // layer: its tap gestures swallowed every tap meant for them
                     // (Jason, 2026-11-09: "the double arrow button does nothing").
-                    ZStack(alignment: .topLeading) {
-                        Canvas { ctx, sz in draw(&ctx, sz, v) }
-                        me(v)
-                    }
-                    .contentShape(Rectangle())
-                    .gesture(magnify(size), including: .all)
-                    .simultaneousGesture(drag(size), including: zoom > 1.01 ? .all : .subviews)
-                    .gesture(SpatialTapGesture(count: 2).onEnded { e in zoomAt(e.location, by: 2, size) }
-                        .exclusively(before: SpatialTapGesture().onEnded { e in
-                            let p = v.unproject(e.location)
-                            withAnimation(.snappy) { pick = (p.lat, p.lon) }
-                        }))
-                    zoomButtons.padding(8)
+                    MapPaint(lz: log(r.zoom), cx: r.center.x, cy: r.center.y, s0: s0, size: size, pulse: pulse,
+                             scene: MapScene(spot: spot, ctx: st, layer: layer, zl: zl, pick: pick, busy: interacting))
+                        .contentShape(Rectangle())
+                        .gesture(magnify(size), including: .all)
+                        .simultaneousGesture(drag(size), including: canPan(size) ? .all : .subviews)
+                        .gesture(SpatialTapGesture(count: 2).onEnded { e in zoomAt(e.location, by: 2, size) }
+                            .exclusively(before: SpatialTapGesture().onEnded { e in
+                                let p = v.unproject(e.location)
+                                withAnimation(.snappy) { pick = (p.lat, p.lon) }
+                            }))
+                    zoomButtons(size).padding(8)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                         .allowsHitTesting(true)
+                    #if DEBUG
+                    Color.clear.frame(width: 1, height: 1)   // UI tests read the zoom here
+                        .accessibilityElement()
+                        .accessibilityIdentifier("mapzoom")
+                        .accessibilityValue(String(format: "zoom %.2f", r.zoom))
+                        .allowsHitTesting(false)
+                    #endif
                 }
+                .onAppear { mapSize = size }
+                .onChange(of: size) { _, s in mapSize = s }
             }
             .frame(height: 380)
             .accessibilityElement(children: .contain)
@@ -68,29 +118,46 @@ struct ZoneMap: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Theme.line))
             readout
-            legend
-            #if DEBUG
-            Color.clear.frame(width: 1, height: 1)   // UI tests read the zoom here
-                .accessibilityElement()
-                .accessibilityIdentifier("mapzoom")
-                .accessibilityValue(String(format: "zoom %.2f", zoom))
-            #endif
+            legend(st, zl)
         }
         .panel()
-        .onAppear { pulse = true }
+        .onAppear { pulse = true; if shown == nil { shown = Self.context(spot) } }
         // Follow the spot: after a GPS fix or a town pick, a zoomed-in map stayed
-        // parked wherever you'd left it (east coast, in Jason's case).
-        .onChange(of: "\(spot.lat),\(spot.lon)") { _, _ in
-            pick = nil
-            if zoom > 1.01 { withAnimation(.snappy) { center = spotKm } }
+        // parked wherever you'd left it (east coast, in Jason's case). A spot in
+        // another state flies the map there.
+        .onChange(of: "\(spot.lat),\(spot.lon)") { _, _ in spotMoved() }
+    }
+
+    private func spotMoved() {
+        // a spot off the map (Canada, out in a lake) keeps the state you were looking at
+        let new = spot.whereabouts.state ?? ctx
+        let fromMap = usedFromMap
+        usedFromMap = false
+        pick = nil
+        if new != ctx {
+            if fromMap || mapSize == .zero {
+                // you picked it on the map, so you're already looking at it: stay put
+                if mapSize != .zero { let r = resolved(mapSize); zoom = r.zoom; center = r.center }
+                shown = new
+            } else {
+                withAnimation(.easeInOut(duration: 0.45)) { shown = new; zoom = nil; center = nil }
+            }
+        } else if mapSize != .zero, resolved(mapSize).zoom > fitZoom(ctx, mapSize) * 1.01 {
+            withAnimation(.snappy) { center = spotKm }
         }
     }
 
-    // MARK: view transform: screen = km * s + t
+    // MARK: view: screen = km * s + t, s = s0 (Wisconsin fills the box) * zoom
 
     struct ViewXf {
         let s: CGFloat, tx: CGFloat, ty: CGFloat, zoom: CGFloat, size: CGSize
+        init(zoom: CGFloat, center c: CGPoint, s0: CGFloat, size: CGSize) {
+            s = s0 * zoom; self.zoom = zoom; self.size = size
+            tx = size.width / 2 - c.x * s; ty = size.height / 2 - c.y * s
+        }
         var affine: CGAffineTransform { CGAffineTransform(a: s, b: 0, c: 0, d: s, tx: tx, ty: ty) }
+        /// What's on screen, in km.
+        var visible: CGRect { CGRect(x: -tx / s, y: -ty / s, width: size.width / s, height: size.height / s) }
         func point(lat: Double, lon: Double) -> CGPoint {
             CGPoint(x: MapGeometry.px(lon) * s + tx, y: MapGeometry.py(lat) * s + ty)
         }
@@ -99,35 +166,46 @@ struct ZoneMap: View {
         }
     }
 
-    private func fitScale(_ size: CGSize) -> CGFloat {
-        let b = Self.geo.bounds
-        return min(size.width / (b.width * 1.06), size.height / (b.height * 1.06))
+    private static func fit(_ b: CGRect, _ size: CGSize) -> CGFloat {
+        min(size.width / (b.width * 1.06), size.height / (b.height * 1.06))
     }
+    /// Zoom levels count from Wisconsin filling the box, in every state (as on the web).
+    private func refScale(_ size: CGSize) -> CGFloat { Self.fit(Self.geo.bounds, size) }
+    private func fitZoom(_ st: String, _ size: CGSize) -> CGFloat {
+        Self.fit(Self.geo.box(st), size) / refScale(size)
+    }
+    /// All five states in the box: as far out as the map goes.
+    private func minZoom(_ size: CGSize) -> CGFloat { Self.fit(Self.geo.region, size) / refScale(size) }
 
     private func clamped(_ c: CGPoint) -> CGPoint {
-        let b = Self.geo.bounds
+        let b = Self.geo.region
         return CGPoint(x: min(b.maxX, max(b.minX, c.x)), y: min(b.maxY, max(b.minY, c.y)))
     }
 
-    private func view(_ size: CGSize) -> ViewXf {
-        let s0 = fitScale(size), s = s0 * zoom
-        let c = zoom <= 1.001 ? CGPoint(x: Self.geo.bounds.midX, y: Self.geo.bounds.midY) : clamped(center ?? CGPoint(x: Self.geo.bounds.midX, y: Self.geo.bounds.midY))
-        return ViewXf(s: s, tx: size.width / 2 - c.x * s, ty: size.height / 2 - c.y * s, zoom: zoom, size: size)
+    /// The zoom and centre actually shown.
+    private func resolved(_ size: CGSize) -> (zoom: CGFloat, center: CGPoint) {
+        guard size.width > 0, size.height > 0 else { return (1, CGPoint(x: Self.geo.bounds.midX, y: Self.geo.bounds.midY)) }
+        let mz = minZoom(size)
+        let z = min(Self.zmax, max(mz, zoom ?? fitZoom(ctx, size)))
+        if z <= mz * 1.001 { return (mz, CGPoint(x: Self.geo.region.midX, y: Self.geo.region.midY)) }
+        let b = Self.geo.box(ctx)
+        return (z, clamped(center ?? CGPoint(x: b.midX, y: b.midY)))
     }
 
-    private func currentCenter(_ size: CGSize) -> CGPoint {
-        let v = view(size)
-        return CGPoint(x: (size.width / 2 - v.tx) / v.s, y: (size.height / 2 - v.ty) / v.s)
+    /// Off the state's fit (and not at the whole region): one finger pans the
+    /// map; otherwise it scrolls the page.
+    private func canPan(_ size: CGSize) -> Bool {
+        let r = resolved(size), f = fitZoom(ctx, size)
+        return r.zoom > minZoom(size) * 1.001 && abs(r.zoom / f - 1) > 0.01
     }
 
     /// Zoom by f keeping the km point under `at` where it is.
     private func zoomAt(_ at: CGPoint, by f: CGFloat, _ size: CGSize, from base: (zoom: CGFloat, center: CGPoint)? = nil) {
-        let s0 = fitScale(size)
-        let z0 = base?.zoom ?? zoom
-        let c0 = base?.center ?? currentCenter(size)
-        let s = s0 * z0
-        let k = CGPoint(x: (at.x - size.width / 2) / s + c0.x, y: (at.y - size.height / 2) / s + c0.y)
-        let z = min(Self.zmax, max(1, z0 * f))
+        let s0 = refScale(size)
+        let b = base ?? resolved(size)
+        let s = s0 * b.zoom
+        let k = CGPoint(x: (at.x - size.width / 2) / s + b.center.x, y: (at.y - size.height / 2) / s + b.center.y)
+        let z = min(Self.zmax, max(minZoom(size), b.zoom * f))
         let s2 = s0 * z
         let c = CGPoint(x: k.x - (at.x - size.width / 2) / s2, y: k.y - (at.y - size.height / 2) / s2)
         if base == nil {
@@ -138,7 +216,7 @@ struct ZoneMap: View {
     private func magnify(_ size: CGSize) -> some Gesture {
         MagnifyGesture()
             .onChanged { g in
-                if pinchStart == nil { pinchStart = (zoom, currentCenter(size)); interacting = true }
+                if pinchStart == nil { pinchStart = resolved(size); interacting = true }
                 zoomAt(g.startLocation, by: g.magnification, size, from: pinchStart)
             }
             .onEnded { _ in pinchStart = nil; interacting = false }
@@ -147,20 +225,26 @@ struct ZoneMap: View {
     private func drag(_ size: CGSize) -> some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { g in
-                guard zoom > 1.01 else { return }
-                if dragStart == nil { dragStart = currentCenter(size); interacting = true }
-                let s = fitScale(size) * zoom
+                guard canPan(size) || dragStart != nil else { return }
+                if dragStart == nil { let r = resolved(size); dragStart = r.center; zoom = r.zoom; interacting = true }
+                let s = refScale(size) * resolved(size).zoom
                 center = clamped(CGPoint(x: dragStart!.x - g.translation.width / s, y: dragStart!.y - g.translation.height / s))
             }
             .onEnded { _ in dragStart = nil; interacting = false }
     }
 
-    private var zoomButtons: some View {
+    private func zoomButtons(_ size: CGSize) -> some View {
         VStack(spacing: 6) {
-            mapButton("plus", id: "Zoom in") { zoom = min(Self.zmax, zoom * 1.8); if center == nil { center = spotKm } }
-            mapButton("minus", id: "Zoom out") { zoom = max(1, zoom / 1.8) }
-            mapButton("location.fill", id: "Center on your spot") { zoom = max(zoom, 4); center = spotKm }
-            if zoom > 1.01 { mapButton("arrow.down.right.and.arrow.up.left", id: "Whole state") { zoom = 1; center = nil } }
+            mapButton("plus", id: "Zoom in") {
+                zoom = min(Self.zmax, resolved(size).zoom * 1.8); if center == nil { center = spotKm }
+            }
+            mapButton("minus", id: "Zoom out") {
+                let r = resolved(size); zoom = max(minZoom(size), r.zoom / 1.8); center = r.center
+            }
+            mapButton("location.fill", id: "Center on your spot") { zoom = max(resolved(size).zoom, 4); center = spotKm }
+            if zoom != nil || center != nil {
+                mapButton("arrow.down.right.and.arrow.up.left", id: "Whole state") { zoom = nil; center = nil }
+            }
         }
     }
 
@@ -178,48 +262,260 @@ struct ZoneMap: View {
         .accessibilityLabel(id)
     }
 
-    // MARK: drawing
+    // MARK: readout
 
-    private func draw(_ ctx: inout GraphicsContext, _ size: CGSize, _ v: ViewXf) {
-        let g = Self.geo, t = v.affine
-        let wi = g.wi.applying(t)
-        let nb = g.neighbors.applying(t)
-        ctx.fill(nb, with: .color(Theme.neighbor))
-        ctx.stroke(nb, with: .color(Theme.neighborEdge), lineWidth: 1)
-        if layer != .hours {
+    private var readout: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let pick {
+                describe(lat: pick.lat, lon: pick.lon, prefix: String(format: "%.4f, %.4f: ", pick.lat, pick.lon))
+                HStack(spacing: 8) {
+                    Button {
+                        usedFromMap = true
+                        useSpot(pick.lat, pick.lon)
+                        withAnimation { self.pick = nil }
+                    } label: {
+                        Text("Use this spot").font(.mono(13, .bold)).foregroundStyle(Theme.ink)
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .background(Theme.mallard, in: RoundedRectangle(cornerRadius: 7))
+                    }
+                    Button { withAnimation { self.pick = nil } } label: {
+                        Text("Clear").font(.mono(13)).foregroundStyle(Theme.bone)
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.line))
+                    }
+                }
+                .buttonStyle(.plain)
+            } else {
+                describe(lat: spot.lat, lon: spot.lon, prefix: "You: ")
+            }
+        }
+    }
+
+    private func describe(lat: Double, lon: Double, prefix: String) -> some View {
+        let w = Locator.locate(lat: lat, lon: lon)
+        if let st = w.state, st != "WI" { return AnyView(describeState(st, w, lat: lat, lon: lon, prefix: prefix)) }
+        return AnyView(describeWI(lat: lat, lon: lon, prefix: prefix))
+    }
+
+    /// Wisconsin: county, longitude zone, table, duck zone (also Lake Michigan's open water).
+    private func describeWI(lat: Double, lon: Double, prefix: String) -> some View {
+        let a = MapLookup.at(lat, lon)
+        let w = a.w
+        let z = LongitudeZone.at(lon: lon)
+        let d = a.duck
+        var t = Text(prefix).foregroundStyle(Theme.reed)
+        if !w.inside && d == nil {
+            t = t + Text("Outside the states this app knows.").foregroundStyle(Theme.lantern)
+        } else {
+            if let c = w.county { t = t + Text("\(c) Co.").bold().foregroundStyle(Theme.bone) + Text(" · ").foregroundStyle(Theme.reed) }
+            t = t + Text("Zone ").foregroundStyle(Theme.reed) + Text(z.id).bold().foregroundStyle(Theme.bone)
+                + Text(" (+\(z.minutes) min), \(w.area.rawValue)ern table").foregroundStyle(Theme.reed)
+            if let d { t = t + Text(" · ").foregroundStyle(Theme.reed) + Text(d.zone.name).bold().foregroundStyle(Theme.bone) + Text(" duck zone").foregroundStyle(Theme.reed) }
+        }
+        return VStack(alignment: .leading, spacing: 4) {
+            t.font(.mono(12))
+            if d?.zone == .open {
+                Text("Open Water starts 500 ft off the mainland shore, rooted vegetation included. Closer in is the southern zone.")
+                    .font(.mono(11)).foregroundStyle(Theme.comment)
+            } else if let km = d?.km, km < 1.5 {
+                Text("Within \(km < 0.1 ? "100 m" : String(format: "%.1f km", km)) of the US 10 / US 41 line: check which side of the highway you're on.")
+                    .font(.mono(11)).foregroundStyle(Theme.lantern)
+            }
+        }
+    }
+
+    /// Any other state: "Burleigh Co., ND · Bismarck's sun +2 min, Central time",
+    /// then its zones: "High Plains duck unit · crane Unit 2".
+    private func describeState(_ st: String, _ w: Whereabouts, lat: Double, lon: Double, prefix: String) -> some View {
+        let info = Rulebook.states[st]
+        var t = Text(prefix).foregroundStyle(Theme.reed)
+        if let c = w.county { t = t + Text("\(c) Co., \(st)").bold().foregroundStyle(Theme.bone) }
+        else { t = t + Text(Rulebook.name(st)).bold().foregroundStyle(Theme.bone) }
+        if w.snapped { t = t + Text(" (nearest)").foregroundStyle(Theme.reed) }
+        t = t + Text(" · " + MapLookup.memo("how:\(st):\(lat),\(lon)") { Self.how(info, county: w.county, lat: lat, lon: lon) }).foregroundStyle(Theme.reed)
+        let zs = info == nil ? [] : MapLookup.zones(st, lat, lon)
+        var zt: Text? = nil
+        for (i, q) in zs.enumerated() {
+            let one = q.unit == "crane" ? Text("crane ").foregroundStyle(Theme.reed) + Text(q.name).bold().foregroundStyle(Theme.bone)
+                : Text(q.name).bold().foregroundStyle(Theme.bone) + Text(" " + q.unit).foregroundStyle(Theme.reed)
+            zt = i == 0 ? one : zt! + Text(" · ").foregroundStyle(Theme.reed) + one
+        }
+        return VStack(alignment: .leading, spacing: 4) {
+            t.font(.mono(12))
+            if let zt { zt.font(.mono(12)) }
+            if st == "IL" && info != nil {
+                Text("State sites set their own, earlier closes.").font(.mono(11)).foregroundStyle(Theme.lantern)
+            }
+        }
+    }
+
+    /// How a state turns the sun into hours at this point, in a few words.
+    private static func how(_ info: StateRules?, county: String?, lat: Double, lon: Double) -> String {
+        guard let info else { return "not a state this app knows yet" }
+        switch info.method {
+        case .bismarck:
+            // the correction is the same for every rule: borrow the first with hours
+            let r = info.rules.first { !$0.none } ?? info.rules[0]
+            let c = LegalHours.make(info, r, Central.today(), lat: lat, lon: lon, area: .south, county: county)?.corr ?? 0
+            return "Bismarck’s sun " + (c == 0 ? "as printed" : "\(c > 0 ? "+" : "−")\(abs(c)) min") + ", Central time"
+        case .mitable:
+            // the zone and its minutes are on the next line
+            let tz = info.displayZone(county: county).identifier == "America/Detroit" ? "Eastern" : "Central"
+            return "the DNR's printed table, \(tz) time"
+        case .local, .wi:
+            return "sunrise and sunset at this spot"
+        }
+    }
+
+    @ViewBuilder
+    private func legend(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
+        if st == "WI" {
+            HStack(spacing: 14) {
+                switch layer {
+                case .hours:
+                    swatch(Theme.mallard.opacity(0.4), "zones A–F, +4 min per degree west")
+                    line(Theme.lantern, "table line")
+                case .duck, .both:
+                    swatch(Theme.duckNorth, "northern"); swatch(Theme.duckSouth, "southern"); swatch(Theme.openWater, "open water")
+                }
+            }
+            .font(.mono(10)).foregroundStyle(Theme.reed)
+            .lineLimit(1).minimumScaleFactor(0.7)
+        } else if let zl {
+            // wraps: North Dakota's nonresident zones run to six
+            zl.features.enumerated().reduce(Text(zl.label + ": ").foregroundStyle(Theme.reed)) { t, e in
+                t + Text(Image(systemName: "square.fill")).foregroundStyle(MapGeometry.zoneColor(e.offset, alpha: 0.6)) + Text(" ")
+                  + Text(e.element.name + (e.offset < zl.features.count - 1 ? "   " : "")).foregroundStyle(Theme.reed)
+            }
+            .font(.mono(10))
+        } else {
+            HStack(spacing: 14) { line(Theme.county, "county lines"); swatch(Theme.land, Rulebook.name(st).lowercased()) }
+                .font(.mono(10)).foregroundStyle(Theme.reed)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+    }
+    private func swatch(_ c: Color, _ s: String) -> some View {
+        HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(c).frame(width: 10, height: 10); Text(s) }
+    }
+    private func line(_ c: Color, _ s: String) -> some View {
+        HStack(spacing: 5) { Rectangle().fill(c).frame(width: 14, height: 2.5); Text(s) }
+    }
+}
+
+/// Everything the canvas draws besides where it's looking.
+struct MapScene {
+    let spot: Spot
+    let ctx: String
+    let layer: ZoneMap.Layer
+    let zl: MapGeometry.Zones?
+    let pick: (lat: Double, lon: Double)?
+    let busy: Bool
+}
+
+/// The canvas and your dot. Animatable in (log zoom, centre), so a new state,
+/// the buttons and double-taps fly the map instead of jumping it.
+private struct MapPaint: View, Animatable {
+    var lz: CGFloat, cx: CGFloat, cy: CGFloat
+    let s0: CGFloat, size: CGSize, pulse: Bool
+    let scene: MapScene
+
+    var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
+        get { AnimatablePair(lz, AnimatablePair(cx, cy)) }
+        set { lz = newValue.first; cx = newValue.second.first; cy = newValue.second.second }
+    }
+
+    var body: some View {
+        let v = ZoneMap.ViewXf(zoom: exp(lz), center: CGPoint(x: cx, y: cy), s0: s0, size: size)
+        let p = v.point(lat: scene.spot.lat, lon: scene.spot.lon)
+        ZStack(alignment: .topLeading) {
+            Canvas { ctx, _ in scene.draw(&ctx, v) }
+            // your dot, with the web page's pulse ring (a real view, so it
+            // animates without redrawing the whole map)
+            ZStack {
+                Circle().stroke(Theme.lantern, lineWidth: 2)
+                    .frame(width: 14, height: 14)
+                    .scaleEffect(pulse ? 2.6 : 1).opacity(pulse ? 0 : 0.9)
+                    .animation(.easeOut(duration: 2).repeatForever(autoreverses: false), value: pulse)
+                Circle().fill(Theme.lantern).frame(width: 12, height: 12)
+                    .overlay(Circle().stroke(Theme.ink, lineWidth: 2))
+            }
+            .position(p)
+            .allowsHitTesting(false)
+        }
+    }
+}
+
+// MARK: drawing
+
+extension MapScene {
+    private var isWI: Bool { ctx == "WI" }
+
+    func draw(_ ctx: inout GraphicsContext, _ v: ZoneMap.ViewXf) {
+        let g = MapGeometry.shared, t = v.affine, vis = v.visible
+        ctx.fill(g.beyond.applying(t), with: .color(Theme.neighbor))
+        // every other state, dimmed
+        for o in g.outlines where o.code != self.ctx && o.box.intersects(vis) {
+            let p = o.path.applying(t)
+            ctx.fill(p, with: .color(Theme.neighbor))
+            ctx.stroke(p, with: .color(Theme.neighborEdge), lineWidth: 1)
+        }
+        if isWI && layer != .hours {
             let ow = g.openWater.applying(t)
             ctx.fill(ow, with: .color(Theme.openWater))
             ctx.stroke(ow, with: .color(Theme.openWaterEdge), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
         }
-        ctx.fill(wi, with: .color(Theme.land))
+        let wi = g.wi.applying(t)
+        if isWI {
+            ctx.fill(wi, with: .color(Theme.land))
+        } else if let o = g.outline[self.ctx] {
+            // the state in use, lit
+            let p = o.path.applying(t)
+            ctx.fill(p, with: .color(Theme.land))
+            ctx.stroke(p, with: .color(MapGeometry.ctxEdge), lineWidth: 1.4)
+        }
+        // its official zone layer, under the county lines
+        if !isWI, let zl {
+            for (i, f) in zl.features.enumerated() where f.box.intersects(vis) {
+                ctx.fill(f.path.applying(t), with: .color(MapGeometry.zoneColor(i)), style: FillStyle(eoFill: true))
+            }
+        }
+        // county lines: the state in use always, its neighbours once you're near
+        for co in g.counties where co.box.intersects(vis) && !(isWI && co.code == "WI") && (co.code == self.ctx || v.zoom >= 1.8) {
+            ctx.stroke(co.path.applying(t), with: .color(co.code == self.ctx ? Theme.county : MapGeometry.farCounty), lineWidth: 0.7)
+        }
+        if !isWI, let zl {
+            ctx.stroke(zl.border.applying(t), with: .color(Theme.bone.opacity(0.75)), style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
+        }
 
-        if layer != .duck {
-            ctx.drawLayer { c in
-                c.clip(to: wi)
-                if layer == .hours {
-                    for (i, band) in g.bands.enumerated() {
-                        c.fill(Path(band).applying(t), with: .color(Theme.mallard.opacity(0.03 + 0.04 * Double(i))))
+        if isWI {
+            if layer != .duck {
+                ctx.drawLayer { c in
+                    c.clip(to: wi)
+                    if layer == .hours {
+                        for (i, band) in g.bands.enumerated() {
+                            c.fill(Path(band).applying(t), with: .color(Theme.mallard.opacity(0.03 + 0.04 * Double(i))))
+                        }
                     }
+                    c.stroke(g.meridians.applying(t), with: .color(Theme.mallard.opacity(layer == .both ? 0.9 : 0.7)),
+                             style: StrokeStyle(lineWidth: layer == .both ? 1.4 : 1.2, dash: [5, 4]))
                 }
-                c.stroke(g.meridians.applying(t), with: .color(Theme.mallard.opacity(layer == .both ? 0.9 : 0.7)),
-                         style: StrokeStyle(lineWidth: layer == .both ? 1.4 : 1.2, dash: [5, 4]))
             }
-        }
-        if layer != .hours {
-            ctx.fill(wi, with: .color(Theme.duckSouth))
-            ctx.drawLayer { c in
-                c.clip(to: g.northClip.applying(t))
-                c.fill(wi, with: .color(Theme.duckNorth))
+            if layer != .hours {
+                ctx.fill(wi, with: .color(Theme.duckSouth))
+                ctx.drawLayer { c in
+                    c.clip(to: g.northClip.applying(t))
+                    c.fill(wi, with: .color(Theme.duckNorth))
+                }
             }
-        }
-        ctx.stroke(wi, with: .color(Theme.county), lineWidth: 0.7)
-        if layer != .duck {
-            ctx.stroke(g.areaLine.applying(t), with: .color(Theme.lantern), lineWidth: 2.2)
-        }
-        if layer != .hours {
-            let dl = g.duckLine.applying(t)
-            ctx.stroke(dl, with: .color(Theme.night), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
-            ctx.stroke(dl, with: .color(Theme.bone), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+            ctx.stroke(wi, with: .color(Theme.county), lineWidth: 0.7)
+            if layer != .duck {
+                ctx.stroke(g.areaLine.applying(t), with: .color(Theme.lantern), lineWidth: 2.2)
+            }
+            if layer != .hours {
+                let dl = g.duckLine.applying(t)
+                ctx.stroke(dl, with: .color(Theme.night), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
+                ctx.stroke(dl, with: .color(Theme.bone), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+            }
         }
         if let pick {
             let q = v.point(lat: pick.lat, lon: pick.lon)
@@ -234,17 +530,26 @@ struct ZoneMap: View {
         drawLabels(&ctx, v)
     }
 
+    /// Where each state's name goes while zoomed out (the web page's), and a
+    /// second spot near Wisconsin for when the first is off screen.
+    private static let stateLabel: [String: (Double, Double)] = [
+        "WI": (44.6, -89.8), "MN": (46.3, -94.4), "ND": (47.45, -100.45), "IL": (40.0, -89.2), "MI": (43.7, -84.7),
+        "IA": (42.0, -93.4), "SD": (44.4, -100.2), "IN": (40.0, -86.2), "MT": (47.0, -108.5), "OH": (40.3, -82.8),
+    ]
+    private static let nearWI: [String: (Double, Double)] = ["MN": (46.1, -93.2), "IA": (43.15, -91.75), "IL": (42.3, -89.6), "MI": (46.15, -88.15)]
+
     /// Labels in screen pixels, first come first served so they never overlap
     /// (the web page's `room()` logic).
-    private func drawLabels(_ ctx: inout GraphicsContext, _ v: ViewXf) {
+    private func drawLabels(_ ctx: inout GraphicsContext, _ v: ZoneMap.ViewXf) {
         var placed: [CGRect] = [CGRect(x: v.size.width - 48, y: v.size.height - 170, width: 48, height: 170)]
-        let me = MapLookup.at(spot.lat, spot.lon)
-        let myZone = LongitudeZone.at(lon: spot.lon).id
-        let myDuck = me.duck?.zone
-        let myArea = spot.areaOverride ?? me.w.area
-        let busy = interacting
         let p = v.point(lat: spot.lat, lon: spot.lon)
-        placed.append(CGRect(x: p.x - 10, y: p.y - 10, width: 20, height: 20))
+        // 18 pt, as on the web: at 20 the name's own box overlapped it on every
+        // side and "you" was never drawn
+        placed.append(CGRect(x: p.x - 9, y: p.y - 9, width: 18, height: 18))
+        if let pick {
+            let q = v.point(lat: pick.lat, lon: pick.lon)
+            placed.append(CGRect(x: q.x - 10, y: q.y - 10, width: 20, height: 20))
+        }
 
         func label(_ s: String, _ at: CGPoint, size: CGFloat, color: Color, anchor: UnitPoint = .center,
                    pixel: Bool = false, bold: Bool = false, kern: CGFloat = 0, halo: Bool = true) -> Bool {
@@ -264,6 +569,16 @@ struct ZoneMap: View {
             ctx.draw(ctx.resolve(Text(s).font(font).kerning(kern).foregroundStyle(color)), at: at, anchor: anchor)
             return true
         }
+        func town(_ name: String, _ lat: Double, _ lon: Double, above: Bool, dotAnyway: Bool) {
+            let q = v.point(lat: lat, lon: lon)
+            guard q.x > 0, q.x < v.size.width, q.y > 0, q.y < v.size.height else { return }
+            let ok = label(name, CGPoint(x: q.x + 5, y: q.y), size: 11, color: Theme.reed, anchor: .leading)
+                || label(name, CGPoint(x: q.x - 5, y: q.y), size: 11, color: Theme.reed, anchor: .trailing)
+                || (above && label(name, CGPoint(x: q.x, y: q.y - 9), size: 11, color: Theme.reed))
+            if ok || dotAnyway {
+                ctx.fill(Path(ellipseIn: CGRect(x: q.x - 2.2, y: q.y - 2.2, width: 4.4, height: 4.4)), with: .color(Theme.reed))
+            }
+        }
 
         // you
         let name = spot.name ?? "you"
@@ -271,166 +586,115 @@ struct ZoneMap: View {
             || label(name, CGPoint(x: p.x - 11, y: p.y), size: 12, color: Theme.lantern, anchor: .trailing, bold: true)
             || label(name, CGPoint(x: p.x, y: p.y - 14), size: 12, color: Theme.lantern, bold: true)
 
-        // zone headlines pinned to the top edge
-        if layer != .duck {
-            for (k, b) in MapGeometry.bandLons.enumerated() {
-                let x0 = max(4, MapGeometry.px(b.1) * v.s + v.tx), x1 = min(v.size.width - 4, MapGeometry.px(b.0) * v.s + v.tx)
-                guard x1 - x0 >= 34 else { continue }
-                let z = LongitudeZone.all[k]
-                _ = label("\(z.id) +\(z.minutes)", CGPoint(x: (x0 + x1) / 2, y: 14), size: 12,
-                          color: z.id == myZone ? Theme.lantern : Theme.mallard, bold: true)
-            }
-        }
-
-        // big area labels: the first candidate spot with room wins
-        typealias Big = (String, Bool, [(Double, Double)], String?)
-        let big: [Big] = layer != .hours ? [
-            ("NORTHERN ZONE", myDuck == .north, [(45.75, -90.25), (46.1, -89.5)], nil),
-            ("SOUTHERN ZONE", myDuck == .south, [(43.35, -89.85), (42.85, -90.6), (43.7, -88.9)], nil),
-            ("OPEN WATER", myDuck == .open, [(43.75, -87.35), (44.3, -87.25)], nil),
-        ] : [
-            ("NORTHERN TABLE", myArea == .north, [(45.95, -90.3), (46.2, -89.6)], "Powers, MI times"),
-            ("SOUTHERN TABLE", myArea == .south, [(43.3, -90.45), (42.85, -90.6), (43.65, -88.95)], "Sheboygan times"),
-        ]
-        for b in big {
-            for c in b.2 {
-                let q = v.point(lat: c.0, lon: c.1)
-                let water = b.0 == "OPEN WATER"
-                let col = b.1 ? Theme.lantern : water ? Color(hex: 0x8fc0f0) : Theme.bone
-                if label(b.0, q, size: v.zoom < 2 ? 11 : 12, color: col, bold: true, kern: 1.5) {
-                    if let sub = b.3, v.zoom < 2.2 { _ = label(sub, CGPoint(x: q.x, y: q.y + 15), size: 10, color: Theme.reed) }
-                    break
+        if isWI {
+            let me = MapLookup.at(spot.lat, spot.lon)
+            let myZone = LongitudeZone.at(lon: spot.lon).id
+            let myDuck = me.duck?.zone
+            let myArea = spot.areaOverride ?? me.w.area
+            // zone headlines pinned to the top edge
+            if layer != .duck {
+                for (k, b) in MapGeometry.bandLons.enumerated() {
+                    let x0 = max(4, MapGeometry.px(b.1) * v.s + v.tx), x1 = min(v.size.width - 4, MapGeometry.px(b.0) * v.s + v.tx)
+                    guard x1 - x0 >= 34 else { continue }
+                    let z = LongitudeZone.all[k]
+                    _ = label("\(z.id) +\(z.minutes)", CGPoint(x: (x0 + x1) / 2, y: 14), size: 12,
+                              color: z.id == myZone ? Theme.lantern : Theme.mallard, bold: true)
                 }
             }
-        }
-        if layer != .hours {
-            for (pt, n) in [(Self.geo.shield10, "10"), (Self.geo.shield41, "41")] {
-                let q = v.point(lat: pt.y, lon: pt.x)
-                let r = CGRect(x: q.x - 11, y: q.y - 9, width: 22, height: 18)
-                if !placed.contains(where: { $0.intersects(r) }) {
-                    placed.append(r)
-                    ctx.fill(Path(roundedRect: r, cornerRadius: 4), with: .color(Theme.bone))
-                    ctx.stroke(Path(roundedRect: r, cornerRadius: 4), with: .color(Theme.night), lineWidth: 1.5)
-                    ctx.draw(Text(n).font(.mono(11, .bold)).foregroundStyle(Theme.ink), at: q)
+            // big area labels: the first candidate spot with room wins
+            typealias Big = (String, Bool, [(Double, Double)], String?)
+            let big: [Big] = layer != .hours ? [
+                ("NORTHERN ZONE", myDuck == .north, [(45.75, -90.25), (46.1, -89.5)], nil),
+                ("SOUTHERN ZONE", myDuck == .south, [(43.35, -89.85), (42.85, -90.6), (43.7, -88.9)], nil),
+                ("OPEN WATER", myDuck == .open, [(43.75, -87.35), (44.3, -87.25)], nil),
+            ] : [
+                ("NORTHERN TABLE", myArea == .north, [(45.95, -90.3), (46.2, -89.6)], "Powers, MI times"),
+                ("SOUTHERN TABLE", myArea == .south, [(43.3, -90.45), (42.85, -90.6), (43.65, -88.95)], "Sheboygan times"),
+            ]
+            for b in big {
+                for c in b.2 {
+                    let q = v.point(lat: c.0, lon: c.1)
+                    let water = b.0 == "OPEN WATER"
+                    let col = b.1 ? Theme.lantern : water ? Color(hex: 0x8fc0f0) : Theme.bone
+                    if label(b.0, q, size: v.zoom < 2 ? 11 : 12, color: col, bold: true, kern: 1.5) {
+                        if let sub = b.3, v.zoom < 2.2 { _ = label(sub, CGPoint(x: q.x, y: q.y + 15), size: 10, color: Theme.reed) }
+                        break
+                    }
+                }
+            }
+            if layer != .hours {
+                let g = MapGeometry.shared
+                for (pt, n) in [(g.shield10, "10"), (g.shield41, "41")] {
+                    let q = v.point(lat: pt.y, lon: pt.x)
+                    let r = CGRect(x: q.x - 11, y: q.y - 9, width: 22, height: 18)
+                    if !placed.contains(where: { $0.intersects(r) }) {
+                        placed.append(r)
+                        ctx.fill(Path(roundedRect: r, cornerRadius: 4), with: .color(Theme.bone))
+                        ctx.stroke(Path(roundedRect: r, cornerRadius: 4), with: .color(Theme.night), lineWidth: 1.5)
+                        ctx.draw(Text(n).font(.mono(11, .bold)).foregroundStyle(Theme.ink), at: q)
+                    }
+                }
+            }
+        } else if let zl {
+            // the zone layer's names; a narrow zone's label point can sit under
+            // the marker, so try above and below it too
+            let mine = MapLookup.zones(self.ctx, spot.lat, spot.lon).first { $0.layer == zl.id }?.name
+            for f in zl.features {
+                let q = CGPoint(x: f.at.x * v.s + v.tx, y: f.at.y * v.s + v.ty)
+                let s = f.name.uppercased(), col = f.name == mine ? Theme.lantern : Theme.bone, fs: CGFloat = v.zoom < 2 ? 11 : 12
+                for dy in [0, -26, 28, -52, 54] as [CGFloat] {
+                    if label(s, CGPoint(x: q.x, y: q.y + dy), size: fs, color: col, bold: true, kern: 1.5) { break }
                 }
             }
         }
         if busy { return }
         for (lat, lon, n) in [(46.95, -90.2, "LAKE SUPERIOR"), (43.05, -87.35, "LAKE MICHIGAN"), (45.05, -87.55, "GREEN BAY")] {
-            if layer != .hours && n == "LAKE MICHIGAN" { continue }
+            if isWI && layer != .hours && n == "LAKE MICHIGAN" { continue }
             _ = label(n, v.point(lat: lat, lon: lon), size: 10, color: Theme.waterLabel, kern: 1.5, halo: false)
         }
+        // the state in use by name (when no zone layer names its parts), the rest by abbreviation
+        if !isWI && zl == nil && v.zoom < 2.4, let c = Self.stateLabel[self.ctx] {
+            let q = v.point(lat: c.0, lon: c.1), n = Rulebook.name(self.ctx).uppercased()
+            for dy in [0, -26, 28, -52, 54] as [CGFloat] {
+                if label(n, CGPoint(x: q.x, y: q.y + dy), size: 12, color: Theme.lantern, bold: true, kern: 1.5) { break }
+            }
+        }
         if v.zoom < 3 {
-            for (lat, lon, n) in [(46.1, -93.2, "MN"), (43.15, -91.75, "IA"), (42.3, -89.6, "IL"), (46.15, -88.15, "MI")] {
-                _ = label(n, v.point(lat: lat, lon: lon), size: 11, color: Theme.stateLabel, kern: 2, halo: false)
-            }
-        }
-        if v.zoom >= 1.8 {
-            for t in Bundled.geo.places where t.seat || v.zoom >= 3.5 {
-                let q = v.point(lat: t.lat, lon: t.lon)
-                guard q.x > 0, q.x < v.size.width, q.y > 0, q.y < v.size.height else { continue }
-                let ok = label(t.name, CGPoint(x: q.x + 5, y: q.y), size: 11, color: Theme.reed, anchor: .leading)
-                    || label(t.name, CGPoint(x: q.x - 5, y: q.y), size: 11, color: Theme.reed, anchor: .trailing)
-                    || label(t.name, CGPoint(x: q.x, y: q.y - 9), size: 11, color: Theme.reed)
-                if ok || v.zoom >= 2.6 {
-                    ctx.fill(Path(ellipseIn: CGRect(x: q.x - 2.2, y: q.y - 2.2, width: 4.4, height: 4.4)), with: .color(Theme.reed))
+            for st in Rulebook.region.order where st != self.ctx {
+                for c in [Self.stateLabel[st], Self.nearWI[st]].compactMap({ $0 }) {
+                    if label(st, v.point(lat: c.0, lon: c.1), size: 11, color: Theme.stateLabel, kern: 2, halo: false) { break }
                 }
             }
         }
-        if v.zoom >= 2.6 {
-            for c in Bundled.map.countyLabels {
-                let q = v.point(lat: c.lat, lon: c.lon)
-                guard q.x > -50, q.x < v.size.width + 50, q.y > -20, q.y < v.size.height + 20 else { continue }
-                _ = label(c.name.uppercased(), q, size: 10, color: Theme.countyLabel, kern: 1, halo: false)
-            }
-        }
-    }
-
-    /// Your dot, with the web page's pulse ring (a real view, so it animates
-    /// without redrawing the whole map).
-    private func me(_ v: ViewXf) -> some View {
-        let p = v.point(lat: spot.lat, lon: spot.lon)
-        return ZStack {
-            Circle().stroke(Theme.lantern, lineWidth: 2)
-                .frame(width: 14, height: 14)
-                .scaleEffect(pulse ? 2.6 : 1).opacity(pulse ? 0 : 0.9)
-                .animation(.easeOut(duration: 2).repeatForever(autoreverses: false), value: pulse)
-            Circle().fill(Theme.lantern).frame(width: 12, height: 12)
-                .overlay(Circle().stroke(Theme.ink, lineWidth: 2))
-        }
-        .position(p)
-        .allowsHitTesting(false)
-    }
-
-    // MARK: readout
-
-    private var readout: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let pick {
-                describe(lat: pick.lat, lon: pick.lon, prefix: String(format: "%.4f, %.4f: ", pick.lat, pick.lon))
-                HStack(spacing: 8) {
-                    Button { useSpot(pick.lat, pick.lon); withAnimation { self.pick = nil } } label: {
-                        Text("Use this spot").font(.mono(13, .bold)).foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(Theme.mallard, in: RoundedRectangle(cornerRadius: 7))
-                    }
-                    Button { withAnimation { self.pick = nil } } label: {
-                        Text("Clear").font(.mono(13)).foregroundStyle(Theme.bone)
-                            .padding(.horizontal, 12).padding(.vertical, 7)
-                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(Theme.line))
-                    }
+        if isWI {
+            // towns: county seats from 1.8x, everything from 3.5x
+            if v.zoom >= 1.8 {
+                for t in Bundled.geo.places where t.seat || v.zoom >= 3.5 {
+                    town(t.name, t.lat, t.lon, above: true, dotAnyway: v.zoom >= 2.6)
                 }
-                .buttonStyle(.plain)
-            } else {
-                describe(lat: spot.lat, lon: spot.lon, prefix: "You: ")
             }
-        }
-    }
-
-    private func describe(lat: Double, lon: Double, prefix: String) -> some View {
-        let a = MapLookup.at(lat, lon)
-        let w = a.w
-        let z = LongitudeZone.at(lon: lon)
-        let d = a.duck
-        var t = Text(prefix).foregroundStyle(Theme.reed)
-        if !w.inside && d == nil {
-            t = t + Text("Outside Wisconsin.").foregroundStyle(Theme.lantern)
+            if v.zoom >= 2.6 {
+                for c in Bundled.map.countyLabels {
+                    let q = v.point(lat: c.lat, lon: c.lon)
+                    guard q.x > -50, q.x < v.size.width + 50, q.y > -20, q.y < v.size.height + 20 else { continue }
+                    _ = label(c.name.uppercased(), q, size: 10, color: Theme.countyLabel, kern: 1, halo: false)
+                }
+            }
         } else {
-            if let c = w.county { t = t + Text("\(c) Co.").bold().foregroundStyle(Theme.bone) + Text(" · ").foregroundStyle(Theme.reed) }
-            t = t + Text("Zone ").foregroundStyle(Theme.reed) + Text(z.id).bold().foregroundStyle(Theme.bone)
-                + Text(" (+\(z.minutes) min), \(w.area.rawValue)ern table").foregroundStyle(Theme.reed)
-            if let d { t = t + Text(" · ").foregroundStyle(Theme.reed) + Text(d.zone.name).bold().foregroundStyle(Theme.bone) + Text(" duck zone").foregroundStyle(Theme.reed) }
-        }
-        return VStack(alignment: .leading, spacing: 4) {
-            t.font(.mono(12))
-            if d?.zone == .open {
-                Text("Open Water starts 500 ft off the mainland shore, rooted vegetation included. Closer in is the southern zone.")
-                    .font(.mono(11)).foregroundStyle(Theme.comment)
-            } else if let km = d?.km, km < 1.5 {
-                Text("Within \(km < 0.1 ? "100 m" : String(format: "%.1f km", km)) of the US 10 / US 41 line: check which side of the highway you're on.")
-                    .font(.mono(11)).foregroundStyle(Theme.lantern)
+            // the bigger towns from 1.6x, everything from 3.5x
+            if v.zoom >= 1.6 {
+                for t in Rulebook.region.places[self.ctx] ?? [] where t.big || v.zoom >= 3.5 {
+                    town(t.name, t.lat, t.lon, above: false, dotAnyway: false)
+                }
+            }
+            if v.zoom >= 2.6 {
+                for c in Rulebook.region.counties[self.ctx] ?? [] where c.at.count == 2 {
+                    let q = v.point(lat: c.at[1], lon: c.at[0])
+                    guard q.x > -50, q.x < v.size.width + 50, q.y > -20, q.y < v.size.height + 20 else { continue }
+                    _ = label(c.name.uppercased(), q, size: 10, color: Theme.countyLabel, kern: 1, halo: false)
+                }
             }
         }
-    }
-
-    private var legend: some View {
-        HStack(spacing: 14) {
-            switch layer {
-            case .hours:
-                swatch(Theme.mallard.opacity(0.4), "zones A–F, +4 min per degree west")
-                line(Theme.lantern, "table line")
-            case .duck, .both:
-                swatch(Theme.duckNorth, "northern"); swatch(Theme.duckSouth, "southern"); swatch(Theme.openWater, "open water")
-            }
-        }
-        .font(.mono(10)).foregroundStyle(Theme.reed)
-        .lineLimit(1).minimumScaleFactor(0.7)
-    }
-    private func swatch(_ c: Color, _ s: String) -> some View {
-        HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(c).frame(width: 10, height: 10); Text(s) }
-    }
-    private func line(_ c: Color, _ s: String) -> some View {
-        HStack(spacing: 5) { Rectangle().fill(c).frame(width: 14, height: 2.5); Text(s) }
     }
 }
 
@@ -483,10 +747,55 @@ final class MapGeometry {
     /// (east, west) longitude edges of zones A…F.
     static let bandLons: [(Double, Double)] = [(-86.0, -88), (-88, -89), (-89, -90), (-90, -91), (-91, -92), (-92, -93.8)]
 
-    let wi: Path, neighbors: Path, openWater: Path, northClip: Path, duckLine: Path, areaLine: Path, meridians: Path
+    // the web page's colours: .m-st.is-ctx edge, far .m-cos, .m-zf0…5
+    static let ctxEdge = Color(hex: 0x3a5c4d)
+    static let farCounty = Color(hex: 0x22382f)
+    private static let zonePalette: [(Double, Double, Double, Double)] = [
+        (43, 217, 142, 0.16), (255, 180, 84, 0.14), (96, 170, 255, 0.18),
+        (200, 140, 255, 0.15), (255, 120, 120, 0.13), (230, 230, 120, 0.12),
+    ]
+    static func zoneColor(_ i: Int, alpha: Double? = nil) -> Color {
+        let c = zonePalette[i % zonePalette.count]
+        return Color(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255).opacity(alpha ?? c.3)
+    }
+
+    /// A path in km and its bounding box (for culling what's off screen).
+    struct Shape { let code: String; let path: Path; let box: CGRect }
+    struct Zones {
+        struct Feature { let name: String; let path: Path; let box: CGRect; let at: CGPoint }
+        let id: String, label: String, unit: String
+        let rules: [String]
+        let features: [Feature]
+        let border: Path
+        /// For the picker: "Hours zones" → "Hours", "Canada goose zones" → "Goose".
+        var short: String {
+            var s = label
+            for suf in [" zones", " units"] where s.hasSuffix(suf) { s = String(s.dropLast(suf.count)) }
+            if s.hasPrefix("Canada ") { s = String(s.dropFirst(7)).capitalized }
+            return s
+        }
+    }
+
+    /// Land past the region file's states (Missouri, Canada…), so it doesn't
+    /// read as lake: boxes kept clear of the Great Lakes, under everything.
+    let beyond: Path
+    let wi: Path, openWater: Path, northClip: Path, duckLine: Path, areaLine: Path, meridians: Path
     let bands: [CGRect]
+    /// Wisconsin from its counties: zoom levels count from it filling the box.
     let bounds: CGRect
     let shield10: CGPoint, shield41: CGPoint   // (lon, lat)
+    /// Every state outline in the region file (Wisconsin's too, for when it's next door).
+    let outlines: [Shape]
+    let outline: [String: Shape]
+    /// County lines per state, Wisconsin's included.
+    let counties: [Shape]
+    private let boxes: [String: CGRect]
+    /// The five states with rules: where the middle of the screen may go.
+    let region: CGRect
+    /// Official zone layers outside Wisconsin, Michigan's hours zones first.
+    let zoneLayers: [String: [Zones]]
+
+    func box(_ st: String) -> CGRect { boxes[st] ?? bounds }
 
     private static func ring(_ r: Ring, into p: inout Path, close: Bool = true) {
         for (i, v) in r.enumerated() {
@@ -500,11 +809,20 @@ final class MapGeometry {
         for poly in ps { for r in poly { ring(r, into: &p) } }
         return p
     }
+    private static func km(_ at: [Double]) -> CGPoint { at.count == 2 ? CGPoint(x: px(at[0]), y: py(at[1])) : .zero }
 
     init() {
-        let geo = Bundled.geo, md = Bundled.map, ducks = Bundled.ducks
+        let geo = Bundled.geo, md = Bundled.map, ducks = Bundled.ducks, R = Rulebook.region
         wi = Self.polys(geo.counties.flatMap { $0.polys })
-        neighbors = Self.polys(md.neighbors.flatMap { $0 })
+        var bd = Path()
+        // (west, east, south, north): the West, the plains and the prairie
+        // provinces; everything south of Lake Erie's shore; Pennsylvania. Ontario
+        // stays the water colour, as on the web page: a box there would draw a
+        // straight fake shore next to Lake Superior.
+        for b in [(-130.0, -95.15, 20.0, 60.0), (-130, -60, 20, 41.0), (-80.52, -60, 20, 41.9)] {
+            bd.addRect(CGRect(x: Self.px(b.0), y: Self.py(b.3), width: Self.px(b.1) - Self.px(b.0), height: Self.py(b.2) - Self.py(b.3)))
+        }
+        beyond = bd
         openWater = Self.polys(ducks.openWater)
         let L = ducks.duckLine
         var nc = Path(); Self.ring(L + [[L[L.count - 1][0], 48], [-94, 48], [-94, L[0][1]]], into: &nc); northClip = nc
@@ -520,6 +838,76 @@ final class MapGeometry {
         let near10 = L.min { abs($0[0] + 91.25) < abs($1[0] + 91.25) }!
         let near41 = L.filter { $0[0] > -88.3 }.min { abs($0[1] - 44.72) < abs($1[1] - 44.72) }!
         shield10 = CGPoint(x: near10[0], y: near10[1]); shield41 = CGPoint(x: near41[0], y: near41[1])
+
+        // the region: outlines, boxes (outer rings), county lines
+        var bx: [String: CGRect] = ["WI": bounds]
+        var os: [Shape] = []
+        for st in R.order {
+            guard let o = R.states[st] else { continue }
+            let p = Self.polys(o.polys)
+            os.append(Shape(code: st, path: p, box: p.boundingRect))
+            if st != "WI" { var ob = Path(); for poly in o.polys { Self.ring(poly[0], into: &ob) }; bx[st] = ob.boundingRect }
+        }
+        outlines = os
+        outline = Dictionary(uniqueKeysWithValues: os.map { ($0.code, $0) })
+        boxes = bx
+        region = Rulebook.order.compactMap { bx[$0] }.reduce(CGRect.null) { $0.union($1) }
+        var cs = [Shape(code: "WI", path: wi, box: bounds)]
+        for st in R.order {
+            guard let list = R.counties[st] else { continue }
+            let p = Self.polys(list.flatMap { $0.polys })
+            cs.append(Shape(code: st, path: p, box: p.boundingRect))
+        }
+        counties = cs
+
+        // official zone layers; Michigan's hours zones A-D are built from its
+        // counties (the web page's deriveZones), their border from the union of
+        // each zone's counties so the county lines inside a zone stay quiet
+        func feature(_ name: String, _ p: Path, _ at: CGPoint) -> Zones.Feature {
+            Zones.Feature(name: name, path: p, box: p.boundingRect, at: at)
+        }
+        var zl: [String: [Zones]] = [:]
+        for (st, layers) in Rulebook.zones {
+            zl[st] = layers.map { l in
+                let fs = l.features.map { feature($0.name, Self.polys($0.polys), Self.km($0.at)) }
+                var b = Path(); for f in fs { b.addPath(f.path) }
+                return Zones(id: l.id, label: l.label, unit: l.unit, rules: l.rules ?? [], features: fs, border: b)
+            }
+        }
+        if let mi = Rulebook.states["MI"], let list = R.counties["MI"] {
+            var fs: [Zones.Feature] = []
+            var border = Path()
+            for z in ["A", "B", "C", "D"] {
+                let mine = list.filter { mi.miZone($0.name)?.id == z }
+                guard !mine.isEmpty else { continue }
+                // the counties don't share vertices (simplified one by one), so a
+                // plain union leaves slivers: grow each by w/2, union, shrink back
+                let w: CGFloat = 1.5
+                var union: CGPath? = nil
+                var all = Path()
+                for c in mine {
+                    let p = Self.polys(c.polys)
+                    all.addPath(p)
+                    let grown = p.cgPath.union(p.cgPath.copy(strokingWithWidth: w, lineCap: .round, lineJoin: .round, miterLimit: 2), using: .winding)
+                    union = union.map { $0.union(grown, using: .winding) } ?? grown
+                }
+                if let u = union {
+                    let shrunk = u.subtracting(u.copy(strokingWithWidth: w, lineCap: .round, lineJoin: .round, miterLimit: 2), using: .winding)
+                    border.addPath(Path(shrunk))
+                }
+                // label at the county nearest the zone's middle (the middle itself
+                // can be out in Lake Michigan)
+                let n = CGFloat(mine.count)
+                let mid = mine.reduce(CGPoint.zero) { a, c in let k = Self.km(c.at); return CGPoint(x: a.x + k.x / n, y: a.y + k.y / n) }
+                let at = mine.map { Self.km($0.at) }.min { hypot($0.x - mid.x, $0.y - mid.y) < hypot($1.x - mid.x, $1.y - mid.y) }!
+                fs.append(feature("\(z) +\(mi.miZone(mine[0].name)?.minutes ?? 0)", all, at))
+            }
+            if !fs.isEmpty {
+                zl["MI"] = [Zones(id: "mi_hours", label: "Hours zones", unit: "min hours zone", rules: mi.rules.map(\.id),
+                                  features: fs, border: border)] + (zl["MI"] ?? [])
+            }
+        }
+        zoneLayers = zl
     }
 }
 
@@ -529,6 +917,17 @@ final class MapGeometry {
 enum MapLookup {
     struct Answer { let w: Locate.Where; let duck: (zone: Locate.DuckZone, km: Double?)? }
     nonisolated(unsafe) private static var cache: [String: Answer] = [:]
+    nonisolated(unsafe) private static var zoneCache: [String: [Locator.ZoneHit]] = [:]
+    nonisolated(unsafe) private static var textCache: [String: String] = [:]
+
+    /// A string worked out once per key (the readout's "Bismarck's sun −8 min…").
+    static func memo(_ key: String, _ make: () -> String) -> String {
+        if let s = textCache[key] { return s }
+        let s = make()
+        if textCache.count > 64 { textCache.removeAll() }
+        textCache[key] = s
+        return s
+    }
 
     static func at(_ lat: Double, _ lon: Double) -> Answer {
         let key = "\(lat),\(lon)"
@@ -538,5 +937,15 @@ enum MapLookup {
         if cache.count > 64 { cache.removeAll() }
         cache[key] = a
         return a
+    }
+
+    /// The official zones at a point outside Wisconsin (Michigan's hours zone first).
+    static func zones(_ st: String, _ lat: Double, _ lon: Double) -> [Locator.ZoneHit] {
+        let key = "\(st):\(lat),\(lon)"
+        if let z = zoneCache[key] { return z }
+        let z = Locator.zones(st, lat: lat, lon: lon)
+        if zoneCache.count > 64 { zoneCache.removeAll() }
+        zoneCache[key] = z
+        return z
     }
 }
