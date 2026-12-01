@@ -10,7 +10,10 @@ from asc import call
 APP = '6832333458'
 TYPE = 'APP_IPHONE_67'   # the 6.7/6.9" slot (1290x2796 or 1320x2868)
 files = sys.argv[1:]
-vid = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS')['data'][0]['id']
+_vers = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS')['data']
+# the version being prepared, not the live one
+vid = next((v for v in _vers if v['attributes'].get('appVersionState') not in
+            ('READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'REMOVED_FROM_SALE')), _vers[0])['id']
 loc = call('GET', f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data'][0]['id']
 sets = call('GET', f'/v1/appStoreVersionLocalizations/{loc}/appScreenshotSets')['data']
 sset = next((s for s in sets if s['attributes']['screenshotDisplayType'] == TYPE), None)

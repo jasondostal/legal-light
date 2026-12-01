@@ -9,6 +9,7 @@ OUT=${0:A:h}/shots/store; mkdir -p $OUT
 APP=${0:A:h}/../DerivedData-sim/Build/Products/Debug-iphonesimulator/ShootingHours.app
 xcrun simctl install $SIM $APP
 xcrun simctl spawn $SIM defaults write $BID seenDisclaimer -bool YES
+xcrun simctl spawn $SIM defaults write $BID seenWhatsNew.1.1 -bool YES
 shot() { # name time layer args...
   local name=$1 t=$2 layer=$3; shift 3
   xcrun simctl spawn $SIM defaults write $BID map.layer $layer
@@ -20,14 +21,16 @@ shot() { # name time layer args...
   xcrun simctl io $SIM screenshot $OUT/$name.png >/dev/null 2>&1
   echo "  $name"
 }
-# deer opener, 24 minutes before legal light at Stevens Point (zone C, opens 6:31)
+# 1.1: five states. Deer opener, 24 minutes before legal light at Stevens Point (zone C, opens 6:31)
 shot 01-deer-opener 6:07 hours -place "Stevens Point" -rules smallgame -now 2026-11-21T06:07:18-06:00
-# ducks at Horicon, legal, the duck-zone map
-shot 02-duck-map 7:42 duck -place Horicon -rules waterfowl -now 2026-11-07T07:42:05-06:00 -scroll daybar
-# hours zones map from the far west (zone F)
-shot 03-hours-map 6:58 hours -place Hudson -rules waterfowl -now 2026-10-24T06:58:40-05:00 -scroll daybar
-# the week ahead, deer season
-shot 04-week 12:30 hours -place "Stevens Point" -rules smallgame -now 2026-11-21T12:30:00-06:00 -scroll week
+# North Dakota geese on a Tuesday: legal, and the 2 p.m. close with its reason
+shot 02-nd-geese 8:14 hours -place "ND:Devils Lake" -rules geese -now 2026-10-13T08:14:30-05:00
+# Michigan on the map: hours zones by county, Eastern time
+shot 03-mi-map 6:40 hours -place "MI:Marquette" -rules waterfowl -now 2026-11-10T05:40:00-06:00 -scroll daybar
+# Wisconsin ducks at Horicon, the duck-zone map
+shot 04-duck-map 7:42 duck -place Horicon -rules waterfowl -now 2026-11-07T07:42:05-06:00 -scroll daybar
+# the week ahead: North Dakota geese, 2 p.m. closes except Wednesdays and Saturdays
+shot 05-week 12:30 hours -place "ND:Devils Lake" -rules geese -now 2026-10-13T12:30:00-05:00 -scroll week
 # icons
-shot 05-icons 12:30 hours -place "Stevens Point" -rules smallgame -settings
+shot 06-icons 12:30 hours -place "Stevens Point" -rules smallgame -settings
 xcrun simctl status_bar $SIM clear

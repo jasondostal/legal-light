@@ -9,7 +9,10 @@ sys.path.insert(0, os.path.dirname(__file__))
 from asc import call
 
 APP = '6832333458'
-ver = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS')['data'][0]
+_vers = call('GET', f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS')['data']
+# the version being prepared, not the live one
+ver = next((v for v in _vers if v['attributes'].get('appVersionState') not in
+            ('READY_FOR_DISTRIBUTION', 'REPLACED_WITH_NEW_VERSION', 'REMOVED_FROM_SALE')), _vers[0])
 vid = ver['id']
 build = call('GET', f'/v1/appStoreVersions/{vid}/build')['data']
 print('version', ver['attributes']['versionString'], ver['attributes'].get('appVersionState'),
