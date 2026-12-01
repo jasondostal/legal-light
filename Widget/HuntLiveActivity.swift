@@ -16,23 +16,23 @@ struct HuntLiveActivity: Widget {
             return DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(ctx.attributes.rules.short.uppercased()).font(.pixel(10)).foregroundStyle(Theme.bone)
-                        Text(phase.headline(ctx.state).uppercased()).font(.pixel(9)).foregroundStyle(c)
+                        Text(ctx.attributes.label.uppercased()).font(.pixel(10)).foregroundStyle(Theme.bone)
+                        Text(phase.headline(ctx.state, tz: ctx.attributes.zone).uppercased()).font(.pixel(9)).foregroundStyle(c)
                     }
                     .padding(.leading, 6)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("open \(Fmt.time(ctx.state.open, bare: true))").font(.mono(11))
+                        Text("open \(Fmt.time(ctx.state.open, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
                             .foregroundStyle(phase == .before ? c : Theme.reed)
-                        Text("close \(Fmt.time(ctx.state.close, bare: true))").font(.mono(11))
+                        Text("close \(Fmt.time(ctx.state.close, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
                             .foregroundStyle(phase == .open ? c : Theme.reed)
                     }
                     .padding(.trailing, 6)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 6) {
-                        CountdownText(phase: phase, state: ctx.state, size: 40)
+                        CountdownText(phase: phase, state: ctx.state, size: 40, tz: ctx.attributes.zone)
                         if let t = phase.target(ctx.state) {
                             ProgressView(timerInterval: phase.since(ctx.state)...max(phase.since(ctx.state).addingTimeInterval(1), t),
                                          countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
@@ -85,6 +85,7 @@ struct CountdownText: View {
     let phase: HuntPhase
     let state: HuntAttributes.ContentState
     var size: CGFloat
+    var tz: TimeZone = Central.zone
     var body: some View {
         if let t = phase.target(state) {
             Text(timerInterval: Date.distantPast...max(Date.distantPast, t), countsDown: true)
@@ -93,7 +94,7 @@ struct CountdownText: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(1).minimumScaleFactor(0.6)
         } else {
-            Text(phase == .handedOff ? "legal since \(Fmt.time(state.open))" : "closed \(Fmt.time(state.close))")
+            Text(phase == .handedOff ? "legal since \(Fmt.time(state.open, tz: tz))" : "closed \(Fmt.time(state.close, tz: tz))")
                 .font(.mono(size * 0.55, .bold)).foregroundStyle(phase == .handedOff ? Theme.mallard : Theme.reed)
         }
     }
@@ -109,14 +110,14 @@ struct HuntBanner: View {
         let c = Theme.color(phase.status)
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("\(attrs.rules.short.uppercased()) · \(attrs.spotName.uppercased())")
+                Text("\(attrs.label.uppercased()) · \(attrs.spotName.uppercased())")
                     .font(.pixel(10)).kerning(0.5).foregroundStyle(Theme.bone).lineLimit(1)
                 Spacer()
                 Image(systemName: icon(phase)).foregroundStyle(c)
             }
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(phase.headline(state).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c)
+                    Text(phase.headline(state, tz: attrs.zone).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c)
                     if let t = phase.target(state) {
                         Text(timerInterval: Date.distantPast...max(Date.distantPast, t), countsDown: true)
                             .font(.mono(38, .bold)).kerning(-1.5).monospacedDigit()
@@ -146,7 +147,7 @@ struct HuntBanner: View {
     private func row(_ k: String, _ d: Date, on: Bool, _ c: Color) -> some View {
         HStack(spacing: 6) {
             Text(k).font(.pixel(8)).foregroundStyle(Theme.reed)
-            Text(Fmt.time(d)).font(.mono(14, .bold)).monospacedDigit().foregroundStyle(on ? c : Theme.bone)
+            Text(Fmt.time(d, tz: attrs.zone)).font(.mono(14, .bold)).monospacedDigit().foregroundStyle(on ? c : Theme.bone)
         }
     }
 }

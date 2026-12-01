@@ -18,10 +18,36 @@ struct HuntAttributes: ActivityAttributes {
         /// A lead-in whose job ends at legal light (a scheduled link takes over).
         var handoff = false
     }
-    var rules: RuleSet
+    /// The rule's short name: "Waterfowl", "Deer (gun)".
+    var label: String
     var spotName: String
-    /// "Zone C +8 · southern table"
+    /// "Zone C +8 · southern table", "Bismarck table +3 min · Central time"
     var zoneLine: String
+    /// The clock the times show in (Michigan: Eastern).
+    var tz: String?
+
+    var zone: TimeZone { tz.flatMap(TimeZone.init(identifier:)) ?? Central.zone }
+
+    init(label: String, spotName: String, zoneLine: String, tz: String?) {
+        self.label = label; self.spotName = spotName; self.zoneLine = zoneLine; self.tz = tz
+    }
+
+    // 1.0 wrote {rules: "waterfowl", spotName, zoneLine}; an activity running
+    // across the update must still decode.
+    enum K: String, CodingKey { case label, spotName, zoneLine, tz, rules }
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        spotName = try c.decode(String.self, forKey: .spotName)
+        zoneLine = try c.decode(String.self, forKey: .zoneLine)
+        tz = try c.decodeIfPresent(String.self, forKey: .tz)
+        if let l = try c.decodeIfPresent(String.self, forKey: .label) { label = l }
+        else { label = (try c.decodeIfPresent(String.self, forKey: .rules)).flatMap(RuleSet.init(rawValue:))?.short ?? "Hunt" }
+    }
+    func encode(to e: Encoder) throws {
+        var c = e.container(keyedBy: K.self)
+        try c.encode(label, forKey: .label); try c.encode(spotName, forKey: .spotName)
+        try c.encode(zoneLine, forKey: .zoneLine); try c.encodeIfPresent(tz, forKey: .tz)
+    }
 }
 
 /// What the views show, after accounting for staleness.
@@ -67,15 +93,15 @@ extension HuntPhase {
     /// A lead-in can't change once legal light passes and it freezes at 0:00,
     /// so it names the time ("Legal light at 6:14 a.m. · 0:00" reads as "it's
     /// here"; "Legal light in · 0:00" reads as broken).
-    func headline(_ s: HuntAttributes.ContentState) -> String {
-        self == .before && s.handoff ? "Legal light at \(Fmt.time(s.open))" : headline
+    func headline(_ s: HuntAttributes.ContentState, tz: TimeZone = Central.zone) -> String {
+        self == .before && s.handoff ? "Legal light at \(Fmt.time(s.open, tz: tz))" : headline
     }
 }
 
 extension HuntAttributes.ContentState {
     /// Content for a spot at `now`: waiting for the next opening, or legal until close.
-    static func at(_ now: Date, spot: Spot) -> (state: Self, stale: Date) {
-        let st = spot.status(at: now)
+    static func at(_ now: Date, spot: Spot) -> (state: Self, stale: Date)? {
+        guard let st = spot.status(at: now) else { return nil }
         switch st.state {
         case .before, .after:
             return (Self(phase: .before, open: st.hours.open, close: st.hours.close), st.hours.open)

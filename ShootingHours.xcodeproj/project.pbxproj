@@ -11,6 +11,7 @@
 		1502C63DB54602FC1B30A525 /* HuntLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4911E8F4870D8714E00FED0 /* HuntLive.swift */; };
 		1C26E255576772A99EC97510 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8534E69A8BDF49310D2A817 /* WidgetKit.framework */; };
 		1CAC043C8448FF6647CBC54C /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
+		26415D2EAE21E5E5D34A13B6 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
 		2A759598457133CC2DC258DA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
 		2B5AB078949CBDF2E925C362 /* AppIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9570181CB1B7A5E96B41BB74 /* AppIcons.swift */; };
 		34FC497298C704F72D9FD11D /* HoursWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473B520A4E570E4089DFB14 /* HoursWidget.swift */; };
@@ -24,9 +25,11 @@
 		675407A6ACFA9ABC17EEF1B4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E343CE58FD3A41F8C4C9152B /* AppModel.swift */; };
 		682520DEC49B1773F11CDF96 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A424A8DDFC0C0D2E75F17BE /* HomeView.swift */; };
 		751986F7DBCA2DC4294AB3E8 /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */; };
+		7778064079BA341357765057 /* RulesChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */; };
 		78A6D7AB93B9CF5B634BC754 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */; };
 		7AA77DC6577ECA755DA66335 /* Silkscreen-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */; };
 		7B8322DC892E8633DC2466B1 /* LocationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DFC3EABDA4BD917C469EF16 /* LocationSheet.swift */; };
+		8049A0022A033383AB67FF8E /* RulesChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */; };
 		826E3B9272349CEE146CA95D /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
 		86BF6F6969E3F198E5A33C35 /* HuntActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F082B4517A4086AB01321CB6 /* HuntActivity.swift */; };
 		8F73152C4FAA533D96FC8BBA /* MapStepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED7EDFBFF382D7846B77395 /* MapStepTests.swift */; };
@@ -43,6 +46,7 @@
 		CE5184BDC0812EB5E7B063B9 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		DB0D971DBB0BDF80E56BC7BD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C016AB87B2DFEBE4FA6F0BDA /* SwiftUI.framework */; };
 		EC8736020A5358174D2AB16E /* HoursWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A12E09640339BACF8E73044A /* HoursWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F23B8972B9E2B19117C5EB17 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
 		F8062F8CE02F0BDA69F686E4 /* HoursWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */; };
 		F82ADC24AAF3A035E46EA71E /* HuntActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F082B4517A4086AB01321CB6 /* HuntActivity.swift */; };
 		FA79B2EB94CA95931C26C086 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3A8B59DAA200BEECC95434B7 /* HoursCore */; };
@@ -109,10 +113,12 @@
 		C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoursWidgetView.swift; sourceTree = "<group>"; };
 		C83F585B6B0B105F408C0547 /* HuntButtonShot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntButtonShot.swift; sourceTree = "<group>"; };
 		CEBB79ECE728F3EB5628CE86 /* ShootingHoursUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShootingHoursUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesChoice.swift; sourceTree = "<group>"; };
 		D8534E69A8BDF49310D2A817 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		DBD5ADC04B3EF8C992197A83 /* HoursWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoursWidget.entitlements; sourceTree = "<group>"; };
 		E343CE58FD3A41F8C4C9152B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		E4911E8F4870D8714E00FED0 /* HuntLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntLive.swift; sourceTree = "<group>"; };
+		EAC98D90ECBA5288BF73CC68 /* Describe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Describe.swift; sourceTree = "<group>"; };
 		F07B139663312AEDF8B8DF03 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F082B4517A4086AB01321CB6 /* HuntActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntActivity.swift; sourceTree = "<group>"; };
 		FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Silkscreen-Regular.ttf"; sourceTree = "<group>"; };
@@ -153,7 +159,9 @@
 			isa = PBXGroup;
 			children = (
 				2252E8D9E03393AAA234E9DA /* Clock.swift */,
+				EAC98D90ECBA5288BF73CC68 /* Describe.swift */,
 				F082B4517A4086AB01321CB6 /* HuntActivity.swift */,
+				D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */,
 				0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */,
 				BD296C3ACAF001EBA8E2A6D4 /* Fonts */,
 			);
@@ -401,10 +409,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				C09C73C65C2FD7C68F6A26F4 /* Clock.swift in Sources */,
+				26415D2EAE21E5E5D34A13B6 /* Describe.swift in Sources */,
 				34FC497298C704F72D9FD11D /* HoursWidget.swift in Sources */,
 				F8062F8CE02F0BDA69F686E4 /* HoursWidgetView.swift in Sources */,
 				F82ADC24AAF3A035E46EA71E /* HuntActivity.swift in Sources */,
 				3EE28111D815167D522EE90D /* HuntLiveActivity.swift in Sources */,
+				8049A0022A033383AB67FF8E /* RulesChoice.swift in Sources */,
 				438B0571C8F4CE60C8683081 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -417,12 +427,14 @@
 				2B5AB078949CBDF2E925C362 /* AppIcons.swift in Sources */,
 				675407A6ACFA9ABC17EEF1B4 /* AppModel.swift in Sources */,
 				CD995B65C76EFC6BA328E3F7 /* Clock.swift in Sources */,
+				F23B8972B9E2B19117C5EB17 /* Describe.swift in Sources */,
 				682520DEC49B1773F11CDF96 /* HomeView.swift in Sources */,
 				C8886113A49C17BF6E4FE046 /* HoursWidgetView.swift in Sources */,
 				86BF6F6969E3F198E5A33C35 /* HuntActivity.swift in Sources */,
 				1502C63DB54602FC1B30A525 /* HuntLive.swift in Sources */,
 				AF184E486FC8FBE8A3C314C7 /* HuntLiveActivity.swift in Sources */,
 				7B8322DC892E8633DC2466B1 /* LocationSheet.swift in Sources */,
+				7778064079BA341357765057 /* RulesChoice.swift in Sources */,
 				09D61398F8AD03935DA15CA4 /* ShootingHoursApp.swift in Sources */,
 				2A759598457133CC2DC258DA /* Theme.swift in Sources */,
 				64B06F4233B9B52425C8025D /* WidgetGallery.swift in Sources */,
@@ -481,7 +493,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -495,7 +507,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -631,7 +643,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -651,7 +663,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

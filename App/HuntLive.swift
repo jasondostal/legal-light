@@ -18,8 +18,13 @@ import HoursCore
 @MainActor
 enum HuntLive {
     enum Failure: LocalizedError {
-        case disabled
-        var errorDescription: String? { "Live Activities are off for Legal Light. Turn them on in Settings → Legal Light." }
+        case disabled, nothingToCount
+        var errorDescription: String? {
+            switch self {
+            case .disabled: return "Live Activities are off for Legal Light. Turn them on in Settings → Legal Light."
+            case .nothingToCount: return "Nothing to count down: no shooting hours for this, or the spot is outside the five states."
+            }
+        }
     }
 
     static let testName = "Flip test"
@@ -32,9 +37,9 @@ enum HuntLive {
     static var current: Activity<HuntAttributes>? { all.first }
 
     static func attributes(for spot: Spot) -> HuntAttributes {
-        let z = LongitudeZone.at(lon: spot.lon)
-        return HuntAttributes(rules: spot.rules, spotName: spot.name ?? "Your spot",
-                              zoneLine: "Zone \(z.id) +\(z.minutes) · \(spot.area.rawValue)ern table")
+        let h = spot.hours(on: Central.today(Date()))
+        return HuntAttributes(label: spot.rule?.short ?? "Hunt", spotName: spot.name ?? "Your spot",
+                              zoneLine: h.map(Describe.methodLine) ?? "", tz: h?.tz.identifier)
     }
 
     /// The opening times a scheduled "legal" link will announce (so the plain
@@ -50,16 +55,16 @@ enum HuntLive {
 
     static func start(_ spot: Spot) async throws {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { throw Failure.disabled }
+        guard let st = spot.status(at: Date()) else { throw Failure.nothingToCount }
         await endAll()
-        let st = spot.status(at: Date())
         try chain(attributes(for: spot), open: st.hours.open, close: st.hours.close,
-                  legalNow: st.state == .open, rules: spot.rules, spot: spot.name ?? "your spot")
+                  legalNow: st.state == .open, spot: spot.name ?? "your spot")
         Alerts.reschedule(spot)
     }
 
     /// Request the links for one day's window.
     private static func chain(_ attrs: HuntAttributes, open: Date, close: Date, legalNow: Bool,
-                              rules: RuleSet, spot: String) throws {
+                              spot: String) throws {
         let now = Date()
         let legal = HuntAttributes.ContentState(phase: .open, open: open, close: close)
         var legalStart = open
@@ -78,8 +83,8 @@ enum HuntLive {
             _ = try Activity.request(
                 attributes: attrs, content: ActivityContent(state: legal, staleDate: close, relevanceScore: 20),
                 pushType: nil, style: .standard,
-                alertConfiguration: AlertConfiguration(title: "Legal light · \(rules.short)",
-                                                       body: "Shooting hours are open at \(spot). Closes at \(Fmt.time(close)).",
+                alertConfiguration: AlertConfiguration(title: "Legal light · \(attrs.label)",
+                                                       body: "Shooting hours are open at \(spot). Closes at \(Fmt.time(close, tz: attrs.zone)).",
                                                        sound: .default),
                 start: open)
         }
@@ -88,8 +93,8 @@ enum HuntLive {
             _ = try Activity.request(
                 attributes: attrs, content: ActivityContent(state: legal, staleDate: close, relevanceScore: 30),
                 pushType: nil, style: .standard,
-                alertConfiguration: AlertConfiguration(title: "Still legal · \(rules.short)",
-                                                       body: "Closes at \(Fmt.time(close)).", sound: .default),
+                alertConfiguration: AlertConfiguration(title: "Still legal · \(attrs.label)",
+                                                       body: "Closes at \(Fmt.time(close, tz: attrs.zone)).", sound: .default),
                 start: legalStart.addingTimeInterval(cap - 5 * 60))
         }
     }
@@ -99,8 +104,9 @@ enum HuntLive {
     static func sync(_ spot: Spot) async {
         let acts = all.filter { $0.attributes.spotName != testName }
         guard let first = acts.first else { return }
-        if first.attributes.rules != spot.rules || first.attributes.spotName != (spot.name ?? "Your spot") {
-            try? await start(spot)
+        let want = attributes(for: spot)
+        if first.attributes.label != want.label || first.attributes.spotName != want.spotName || first.attributes.zoneLine != want.zoneLine {
+            if spot.status(at: Date()) == nil { await endAll() } else { try? await start(spot) }
             return
         }
         let now = Date()
@@ -120,7 +126,7 @@ enum HuntLive {
         attrs.spotName = testName
         let now = Date()
         try chain(attrs, open: now.addingTimeInterval(45), close: now.addingTimeInterval(165), legalNow: false,
-                  rules: spot.rules, spot: testName)
+                  spot: testName)
     }
     #endif
 

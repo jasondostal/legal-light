@@ -3,7 +3,7 @@ import Foundation
 /// Bundled data, generated from the ducktyping.dev web toy by tools/gen-data.mjs.
 public enum Bundled {
     static func json<T: Decodable>(_ name: String, as: T.Type) -> T {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Resources"),
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Data"),
               let data = try? Data(contentsOf: url),
               let v = try? JSONDecoder().decode(T.self, from: data)
         else { fatalError("HoursCore: bundled \(name).json missing or malformed") }

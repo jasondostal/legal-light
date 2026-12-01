@@ -7,9 +7,13 @@ import WidgetKit
 struct HoursEntry: TimelineEntry {
     let date: Date
     let spot: Spot
-    let rules: RuleSet
-    let status: HoursStatus
+    /// nil off the map.
+    let rule: HuntRule?
+    /// nil when there's nothing to count: a no-hours rule, or off the map.
+    let status: HoursStatus?
     let hasSpot: Bool
+
+    var label: String { rule?.short ?? "Off the map" }
 }
 
 // MARK: - views
@@ -25,8 +29,64 @@ struct HoursWidgetView: View {
     var forced: WidgetFamily? = nil
     private var family: WidgetFamily { forced ?? envFamily }
 
-    private var st: HoursStatus { e.status }
+    var body: some View {
+        if let st = e.status {
+            Counting(e: e, st: st, family: family)
+        } else {
+            NoCount(e: e, family: family)
+        }
+    }
+}
+
+/// No countdown: coyote/fox/raccoon has no hours, or the spot is outside the five states.
+private struct NoCount: View {
+    let e: HoursEntry
+    let family: WidgetFamily
+    private var anytime: Bool { e.rule?.none == true }
+    private var head: String { anytime ? "No hours" : "Off the map" }
+    private var sub: String { anytime ? "Any time, day or night" : "Open Legal Light to set a spot in WI, MN, ND, IL or MI" }
+
+    var body: some View {
+        switch family {
+        case .accessoryInline:
+            Text(Image(systemName: anytime ? "moon.stars.fill" : "mappin.slash")) + Text(" \(e.label): \(anytime ? "no hours" : "off the map")")
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: 1) {
+                    Image(systemName: anytime ? "infinity" : "mappin.slash").font(.system(size: 15, weight: .semibold))
+                    Text(anytime ? "ANY TIME" : "OFF MAP").font(.pixel(7)).lineLimit(1)
+                }
+            }
+            .widgetAccentable()
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 1) {
+                Text(e.label.uppercased()).font(.pixel(10)).widgetAccentable().lineLimit(1)
+                Text(head).font(.mono(20, .bold)).lineLimit(1)
+                Text(anytime ? "day or night" : "set a spot in the app").font(.mono(12)).foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 6) {
+                Text(e.label.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone).lineLimit(2)
+                Text(head.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(anytime ? Theme.mallard : Theme.lantern)
+                Text(anytime ? "Any time" : "—").font(.mono(26, .bold)).foregroundStyle(Theme.bone).minimumScaleFactor(0.6).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(sub).font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(3)
+                Text(e.spot.name ?? "Your spot").font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+private struct Counting: View {
+    let e: HoursEntry
+    let st: HoursStatus
+    let family: WidgetFamily
+
     private var c: Color { Theme.color(st.state) }
+    private var tz: TimeZone { st.hours.tz }
     private var timer: some View {
         Text(timerInterval: e.date...max(e.date, st.target), countsDown: true).monospacedDigit()
     }
@@ -47,8 +107,8 @@ struct HoursWidgetView: View {
     private var inline: some View {
         let icon = Text(Image(systemName: st.isLegal ? "sun.max.fill" : "sunrise.fill"))
         return st.isLegal
-            ? icon + Text(" \(e.rules.short) ") + timerText + Text(" left")
-            : icon + Text(" \(e.rules.short) legal in ") + timerText
+            ? icon + Text(" \(e.label) ") + timerText + Text(" left")
+            : icon + Text(" \(e.label) legal in ") + timerText
     }
 
     // The next event's clock time: certain to render, no animation needed.
@@ -57,9 +117,9 @@ struct HoursWidgetView: View {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
                 Image(systemName: st.isLegal ? "sunset.fill" : "sunrise.fill").font(.system(size: 13, weight: .semibold))
-                Text(Fmt.time(st.target, bare: true)).font(.mono(16, .bold))
+                Text(Fmt.time(st.target, tz: tz, bare: true)).font(.mono(16, .bold))
                     .minimumScaleFactor(0.6).lineLimit(1)
-                Text(e.rules.short.uppercased()).font(.pixel(7)).lineLimit(1)
+                Text(e.label.uppercased()).font(.pixel(7)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 4)
         }
@@ -68,10 +128,10 @@ struct HoursWidgetView: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(e.rules.short.uppercased()) · \(Theme.verb(st.state).uppercased())")
-                .font(.pixel(10)).widgetAccentable()
+            Text("\(e.label.uppercased()) · \(Theme.verb(st.state).uppercased())")
+                .font(.pixel(10)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
             timer.font(.mono(25, .bold)).kerning(-1).lineLimit(1)
-            Text("\(Fmt.time(st.hours.open, bare: true)) – \(Fmt.time(st.hours.close, bare: true))\(st.state == .after ? " tmrw" : "")")
+            Text("\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(st.state == .after ? " tmrw" : "")")
                 .font(.mono(12)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -79,7 +139,7 @@ struct HoursWidgetView: View {
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(e.rules.short.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone)
+            Text(e.label.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone).lineLimit(1).minimumScaleFactor(0.7)
             Text(Theme.verb(st.state).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c)
             timer.font(.mono(30, .bold)).kerning(-1.5).foregroundStyle(Theme.countColor(st.state))
                 .minimumScaleFactor(0.6).lineLimit(1)
@@ -90,9 +150,9 @@ struct HoursWidgetView: View {
                 .tint(c)
                 .background(Theme.line, in: Capsule())
             HStack {
-                Text(Fmt.time(st.hours.open, bare: true))
+                Text(Fmt.time(st.hours.open, tz: tz, bare: true))
                 Spacer()
-                Text(Fmt.time(st.hours.close, bare: true))
+                Text(Fmt.time(st.hours.close, tz: tz, bare: true))
             }
             .font(.mono(13, .bold)).monospacedDigit().foregroundStyle(Theme.bone)
             Text(e.hasSpot ? (e.spot.name ?? "Your spot") : "Open to set spot")
@@ -107,18 +167,18 @@ struct HoursWidgetView: View {
                 Text("THIS WEEK").font(.pixel(10)).kerning(1).foregroundStyle(Theme.lantern)
                 let d0 = Central.today(e.date)
                 ForEach(0..<4, id: \.self) { i in
-                    let h = e.spot.hours(on: d0.adding(days: i), rules: e.rules)
-                    HStack {
-                        Text(i == 0 ? "Today" : Fmt.day(h.date).components(separatedBy: " ").first!)
-                            .foregroundStyle(i == 0 ? Theme.lantern : Theme.reed)
-                        Spacer()
-                        Text("\(Fmt.time(h.open, bare: true))–\(Fmt.time(h.close, bare: true))").foregroundStyle(Theme.bone)
+                    if let h = e.spot.hours(on: d0.adding(days: i), rule: e.rule) {
+                        HStack {
+                            Text(i == 0 ? "Today" : Fmt.day(h.date).components(separatedBy: " ").first!)
+                                .foregroundStyle(i == 0 ? Theme.lantern : Theme.reed)
+                            Spacer()
+                            Text("\(Fmt.time(h.open, h, bare: true))–\(Fmt.time(h.close, h, bare: true))").foregroundStyle(Theme.bone)
+                        }
+                        .font(.mono(12, i == 0 ? .bold : .regular)).monospacedDigit()
                     }
-                    .font(.mono(12, i == 0 ? .bold : .regular)).monospacedDigit()
                 }
                 Spacer(minLength: 0)
             }
         }
     }
 }
-

@@ -13,8 +13,8 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "8"
 targets:
   ShootingHours:
     type: application
@@ -44,7 +44,7 @@ targets:
         CFBundleName: Legal Light
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSLocationWhenInUseUsageDescription: Your spot decides which shooting-hours zone you're in. Your location stays on your phone.
+        NSLocationWhenInUseUsageDescription: Your spot decides which state's rules and which shooting-hours zone apply. Your location stays on your phone.
         UILaunchScreen:
           UIColorName: LaunchBackground
         UIRequiresFullScreen: true

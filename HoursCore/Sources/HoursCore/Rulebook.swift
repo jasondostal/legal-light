@@ -1,0 +1,579 @@
+import Foundation
+
+/// One rulebook per state: Wisconsin, Minnesota, North Dakota, Illinois,
+/// Michigan. A port of ducktyping's public/shooting-hours-states.js. The data
+/// (rules, printed tables, zone lists, notes) is generated from it into
+/// Resources/states.json by tools/gen-data.mjs; the five date-dependent
+/// `adjust` rules are ported by hand below, and Tests/StatesTests pins all of it
+/// against the JS's own answers.
+///
+/// How each state turns the sun into legal hours (2026-27 regulations):
+///   WI  reference-town tables plus longitude zones (`Hours`, exact to the
+///       DNR's published 2026 tables).
+///   MN  sunrise and sunset at the hunter's own spot.
+///   ND  Bismarck's printed sunrise and sunset plus 1 minute per 12.5 miles
+///       west of Bismarck (minus east), Central time statewide.
+///   IL  sunrise and sunset at the hunter's spot.
+///   MI  the DNR's printed Zone A tables plus 6 minutes per zone (A-D), zones
+///       by county, shown in Eastern time.
+
+// MARK: - the data, as generated
+
+/// A bound of the legal window: `sun` ("rise"/"set") plus `off` minutes, or a
+/// fixed `clock` time (minutes after midnight).
+public struct Bound: Decodable, Hashable, Sendable {
+    public let sun: String?
+    public let off: Int?
+    public let clock: Int?
+    init(clock: Int) { sun = nil; off = nil; self.clock = clock }
+    func minutes(rise: Int, set: Int) -> Int { clock ?? ((sun == "rise" ? rise : set) + (off ?? 0)) }
+}
+
+/// One rule set in one state ("Waterfowl", "Deer (gun)", "Coyote / fox / raccoon").
+public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
+    public let id: String
+    /// waterfowl, teal, geese, crane, deer, pheasant, upland, small, turkey, none.
+    public let kind: String
+    public let short: String
+    /// "30 minutes before sunrise to sunset" (Wisconsin's comes from `RuleSet`).
+    let ruleText: String?
+    /// What it covers and its exceptions. May hold <b>…</b>.
+    public let note: String?
+    /// Wisconsin: which DNR table method.
+    let wi: String?
+    let open: Bound?, close: Bound?
+    /// Season windows as month*100+day pairs; a window can run over New Year.
+    let season: [[Int]]?
+    let isNone: Bool
+    /// A warning that depends on the land (state sites), not the date. May hold <b>.
+    public let site: String?
+    let table: String?, tableOff: [Int]?, deerTable: Bool
+    let adjusts: Bool
+
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, none, site, table, tableOff, deerTable, adjusts }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        id = try c.decode(String.self, forKey: .id)
+        kind = try c.decode(String.self, forKey: .kind)
+        short = try c.decode(String.self, forKey: .short)
+        ruleText = try c.decodeIfPresent(String.self, forKey: .rule)
+        note = try c.decodeIfPresent(String.self, forKey: .note)
+        wi = try c.decodeIfPresent(String.self, forKey: .wi)
+        open = try c.decodeIfPresent(Bound.self, forKey: .open)
+        close = try c.decodeIfPresent(Bound.self, forKey: .close)
+        if let one = try? c.decode([Int].self, forKey: .season) { season = [one] }
+        else { season = try c.decodeIfPresent([[Int]].self, forKey: .season) }
+        isNone = try c.decodeIfPresent(Bool.self, forKey: .none) ?? false
+        site = try c.decodeIfPresent(String.self, forKey: .site)
+        table = try c.decodeIfPresent(String.self, forKey: .table)
+        tableOff = try c.decodeIfPresent([Int].self, forKey: .tableOff)
+        deerTable = try c.decodeIfPresent(Bool.self, forKey: .deerTable) ?? false
+        adjusts = try c.decodeIfPresent(Bool.self, forKey: .adjusts) ?? false
+    }
+
+    /// No shooting hours at all (coyote, fox, raccoon).
+    public var none: Bool { isNone }
+    var wiRules: RuleSet? { wi.flatMap(RuleSet.init(rawValue:)) }
+    /// The rule in words: "30 minutes before sunrise to sunset".
+    public var rule: String {
+        if let ruleText { return ruleText }
+        return wiRules.map { $0.rule.prefix(1).lowercased() + $0.rule.dropFirst() } ?? ""
+    }
+    public var hasSeason: Bool { season != nil }
+}
+
+public struct StateRules: Decodable, Sendable {
+    public enum Method: String, Decodable, Sendable { case wi, local, bismarck, mitable }
+    public struct Ref: Decodable, Sendable { public let name: String; public let lat: Double, lon: Double }
+    public struct SiteRule: Decodable, Sendable {
+        let rules: [String]
+        let from: Int, to: Int
+        let weekdays: Bool?
+        let except: [Int]?
+        let close: Bound
+        let text: String
+    }
+    /// One printed table: a start date and one value per day (minutes after midnight).
+    struct DayTable: Sendable {
+        let startDay: Int
+        let a: [Int], b: [Int]
+        func row(_ ymd: YMD) -> (Int, Int)? {
+            let i = Central.utcDays(ymd.y, ymd.m, ymd.d) - startDay
+            return i >= 0 && i < a.count && i < b.count ? (a[i], b[i]) : nil
+        }
+    }
+
+    public internal(set) var code = ""
+    public let name: String
+    public let method: Method
+    /// The town the state picker jumps to.
+    public let home: String
+    public let fidelityText: String
+    /// A note that applies to every rule in the state (time zones). May hold <b>.
+    public let stateNote: String?
+    public let rules: [HuntRule]
+    /// [title, url] pairs.
+    public let sources: [[String]]
+    let ref: Ref?
+    let ndTable: DayTable?, ndDeerFix: [Int: (Int, Int)]
+    let miTables: [String: DayTable]
+    let zoneMin: [String: Int]
+    let zoneOf: [String: String]       // county → zone (Michigan)
+    let centralCounties: Set<String>
+    let siteRules: [String: SiteRule]
+
+    enum K: String, CodingKey { case name, method, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, centralCounties, siteRules }
+    struct RawTable: Decodable { let start: Double; let rise: String?, set: String?, am: String?, pm: String?; let deerFix: [String: [Int]]? }
+
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        name = try c.decode(String.self, forKey: .name)
+        method = try c.decode(Method.self, forKey: .method)
+        home = try c.decode(String.self, forKey: .home)
+        fidelityText = try c.decode(String.self, forKey: .fidelityText)
+        stateNote = try c.decodeIfPresent(String.self, forKey: .stateNote)
+        rules = try c.decode([HuntRule].self, forKey: .rules)
+        sources = try c.decodeIfPresent([[String]].self, forKey: .sources) ?? []
+        ref = try c.decodeIfPresent(Ref.self, forKey: .ref)
+        let ints = { (s: String?) in (s ?? "").split(separator: " ").compactMap { Int($0) } }
+        let day = { (ms: Double) in Int((ms / Central.dayMs).rounded()) }
+        if let t = try c.decodeIfPresent(RawTable.self, forKey: .table) {
+            ndTable = DayTable(startDay: day(t.start), a: ints(t.rise), b: ints(t.set))
+            var fix: [Int: (Int, Int)] = [:]
+            for (k, v) in t.deerFix ?? [:] where v.count == 2 { if let n = Int(k) { fix[n] = (v[0], v[1]) } }
+            ndDeerFix = fix
+        } else { ndTable = nil; ndDeerFix = [:] }
+        var mt: [String: DayTable] = [:]
+        for (k, t) in try c.decodeIfPresent([String: RawTable].self, forKey: .tables) ?? [:] {
+            mt[k] = DayTable(startDay: day(t.start), a: ints(t.am), b: ints(t.pm))
+        }
+        miTables = mt
+        zoneMin = try c.decodeIfPresent([String: Int].self, forKey: .zoneMin) ?? [:]
+        var zo: [String: String] = [:]
+        for (z, list) in try c.decodeIfPresent([String: String].self, forKey: .zoneCounties) ?? [:] {
+            for county in list.split(separator: "|") { zo[String(county)] = z }
+        }
+        zoneOf = zo
+        centralCounties = Set(try c.decodeIfPresent([String].self, forKey: .centralCounties) ?? [])
+        siteRules = try c.decodeIfPresent([String: SiteRule].self, forKey: .siteRules) ?? [:]
+    }
+
+    /// The rule with this id, or the state's first.
+    public func rule(_ id: String?) -> HuntRule {
+        rules.first { $0.id == id } ?? rules[0]
+    }
+
+    /// The rule here closest to one picked in another state: same id, then
+    /// same kind, then geese/teal/crane fall back to waterfowl.
+    public func match(id: String, kind: String) -> HuntRule {
+        if let r = rules.first(where: { $0.id == id }) { return r }
+        if let r = rules.first(where: { $0.kind == kind }) { return r }
+        if ["geese", "teal", "crane"].contains(kind), let r = rules.first(where: { $0.kind == "waterfowl" }) { return r }
+        return rules[0]
+    }
+
+    /// Michigan's hours zone for a county.
+    public func miZone(_ county: String?) -> (id: String, minutes: Int)? {
+        guard let county, let z = zoneOf[county] else { return nil }
+        return (z, zoneMin[z] ?? 0)
+    }
+
+    /// The clock the state prints its hours in, for a county.
+    public func displayZone(county: String?) -> TimeZone {
+        if code == "MI" && !(county.map(centralCounties.contains) ?? false) { return TimeZone(identifier: "America/Detroit")! }
+        return Central.zone
+    }
+}
+
+public struct Region: Decodable, Sendable {
+    public struct Outline: Decodable, Sendable { public let name: String; public let polys: [[Ring]] }
+    public struct County: Decodable, Sendable { public let name: String; public let polys: [[Ring]]; public let at: [Double] }
+    /// A town outside Wisconsin: big = one of the state's larger places.
+    public struct Town: Decodable, Sendable, Hashable {
+        public let name: String, lat: Double, lon: Double, big: Bool
+        public init(from d: Decoder) throws {
+            var c = try d.unkeyedContainer()
+            name = try c.decode(String.self); lat = try c.decode(Double.self); lon = try c.decode(Double.self)
+            big = (try? c.decode(Int.self)).map { $0 != 0 } ?? ((try? c.decode(Bool.self)) ?? false)
+        }
+    }
+    public let order: [String]
+    public let states: [String: Outline]
+    public let counties: [String: [County]]
+    public let places: [String: [Town]]
+}
+
+public struct ZoneLayer: Decodable, Sendable {
+    public struct Feature: Decodable, Sendable { public let name: String; public let polys: [[Ring]]; public let at: [Double] }
+    public let id: String, label: String, unit: String
+    /// The rules this layer belongs to (picked by default for them).
+    public let rules: [String]?
+    public let features: [Feature]
+}
+
+/// Land with its own hours (Wisconsin NR 10.06 (6), (9)).
+public struct Site: Decodable, Sendable {
+    public let id: String, rule: String, name: String
+    public let county: String?, unit: String?
+    public let polys: [[Ring]]
+    public let bb: [Double]
+}
+
+public enum Rulebook {
+    struct File: Decodable { let order: [String]; let states: [String: StateRules] }
+    static let file: File = Bundled.json("states", as: File.self)
+    /// WI, MN, ND, IL, MI.
+    public static let order: [String] = file.order
+    public static let states: [String: StateRules] = {
+        var s = file.states
+        for k in s.keys { s[k]!.code = k }
+        return s
+    }()
+    public static let region: Region = Bundled.json("region", as: Region.self)
+    public static let zones: [String: [ZoneLayer]] = Bundled.json("zones", as: [String: [ZoneLayer]].self)
+    public static let sites: [String: [Site]] = Bundled.json("sites", as: [String: [Site]].self)
+
+    public static func state(_ code: String?) -> StateRules? { code.flatMap { states[$0] } }
+
+    /// A state's name, including the region's outline-only states (Iowa…).
+    public static func name(_ code: String?) -> String {
+        guard let code else { return "Outside the map" }
+        return states[code]?.name ?? region.states[code]?.name ?? code
+    }
+}
+
+// MARK: - date rules the regulations tie to the calendar (ported from the JS `adjust`s)
+
+struct Adjust { var open: Bound?; var close: Bound?; var why: String? }
+
+extension HuntRule {
+    func adjust(state: String, _ ymd: YMD) -> Adjust? {
+        let k = ymd.m * 100 + ymd.d, dow = ymd.weekday
+        let SAT = 6, WED = 3
+        switch (state, id) {
+        case ("WI", "pheasant"):
+            return k == 1017 ? Adjust(open: Bound(clock: 9 * 60), why: "Pheasant opener: shooting starts at <b>9:00 a.m.</b> today.") : nil
+        case ("ND", "geese"):
+            if k < 801 { return Adjust(why: "Late season: open until sunset.") }
+            if k < 926 { return Adjust(why: "Early Canada goose season: open until sunset.") }
+            if k <= 1128 && dow != SAT && dow != WED {
+                return Adjust(close: Bound(clock: 14 * 60), why: "Regular goose season: <b>2 p.m. close</b> today. Saturdays and Wednesdays run to sunset, and from Nov. 29 every day does.")
+            }
+            return Adjust(why: k <= 1128 ? "Saturday or Wednesday: open until sunset today." : "From Nov. 29 geese are open until sunset every day.")
+        case ("ND", "crane"):
+            if k >= 926 && (dow == SAT || dow == WED) { return Adjust(why: "Saturday or Wednesday after Sept. 25: open until sunset today.") }
+            return Adjust(close: Bound(clock: 14 * 60), why: "<b>2 p.m. close</b> today. From Sept. 26, Saturdays and Wednesdays run to sunset.")
+        case ("ND", "deer"):
+            let openers = [918: "Youth", 1106: "Gun", 1127: "Muzzleloader"]
+            return openers[k].map { Adjust(open: Bound(clock: 12 * 60), why: "\($0) season opener: hunting starts at <b>12 noon Central</b>.") }
+        case ("ND", "bowdeer"):
+            return k == 904 ? Adjust(open: Bound(clock: 12 * 60), why: "Bow season opener: hunting starts at <b>12 noon Central</b>.") : nil
+        default:
+            return nil
+        }
+    }
+    /// The (state, rule) pairs with a Swift `adjust`, so a test can check every JS one is ported.
+    static let ported: Set<String> = ["WI.pheasant", "ND.geese", "ND.crane", "ND.deer", "ND.bowdeer"]
+
+    /// Is the date inside this rule's season? nil when the rule has no season dates.
+    public func inSeason(_ ymd: YMD) -> Bool? {
+        guard let season else { return nil }
+        let k = ymd.m * 100 + ymd.d
+        return season.contains { w in w[0] <= w[1] ? (k >= w[0] && k <= w[1]) : (k >= w[0] || k <= w[1]) }
+    }
+}
+
+// MARK: - legal hours, any state
+
+public struct LegalHours: Equatable, Sendable {
+    public enum Source: String, Sendable {
+        /// WI: the DNR's published table / computed the DNR's way.
+        case dnr, computed
+        /// ND/MI: a printed table; ND outside it: Bismarck's sun; MN/IL (and MI off-table): the sun here.
+        case table, reference, local
+    }
+
+    public let date: YMD
+    public let state: String
+    public let rule: HuntRule
+    public let method: StateRules.Method
+    public let source: Source
+    /// Minutes after Central midnight (Michigan's printed Eastern time minus an hour).
+    public let openMin: Int, closeMin: Int
+    public let open: Date, close: Date
+    /// A clock time, not the sun (an opener, a 2 p.m. close).
+    public let fixedOpen: Bool, fixedClose: Bool
+    /// Why today differs from the usual rule. May hold <b>.
+    public let why: String?
+    /// Land-dependent warning. May hold <b>.
+    public let site: String?
+    /// Wisconsin's table details (area, longitude zone).
+    public let wi: Hours?
+    /// Michigan's hours zone.
+    public let miZone: String?, miZoneMinutes: Int
+    /// North Dakota: minutes added for distance west of Bismarck.
+    public let corr: Int
+    public let county: String?
+    /// The clock these hours are shown in (Eastern for most of Michigan).
+    public let tz: TimeZone
+    public let localSun: Sun.Times
+    /// The rule measured from the sun at the exact spot.
+    public let localOpen: Date?, localClose: Date?
+
+    public static func == (a: LegalHours, b: LegalHours) -> Bool {
+        a.date == b.date && a.state == b.state && a.rule.id == b.rule.id && a.open == b.open && a.close == b.close
+    }
+
+    public var length: TimeInterval { close.timeIntervalSince(open) }
+    public var isDST: Bool { Central.isDST(at: Central.toDate(date, minutes: 720)) }
+    /// "CT" / "ET".
+    public var tzAbbrev: String { tz.identifier == "America/Detroit" ? "ET" : "CT" }
+
+    /// Legal hours for rule `rule` of state `st` at (lat, lon) on ymd. nil for
+    /// a no-hours rule, or Michigan without a county.
+    public static func make(_ st: StateRules, _ rule: HuntRule, _ ymd: YMD, lat: Double, lon: Double,
+                            area: Area, county: String?) -> LegalHours? {
+        if rule.none { return nil }
+        let sun = Sun.times(ymd, lat: lat, lon: lon)
+        let adj = rule.adjusts ? rule.adjust(state: st.code, ymd) : nil
+        switch st.method {
+        case .wi:
+            let rs = rule.wiRules ?? .waterfowl
+            let h = Hours(ymd, lat: lat, lon: lon, area: area, rules: rs)
+            var om = h.openMin, cm = h.closeMin
+            if let o = adj?.open?.clock { om = o }
+            if let c = adj?.close?.clock { cm = c }
+            return LegalHours(date: ymd, state: st.code, rule: rule, method: .wi, source: h.source == .dnr ? .dnr : .computed,
+                              openMin: om, closeMin: cm,
+                              open: om == h.openMin ? h.open : Central.toDate(ymd, minutes: om),
+                              close: cm == h.closeMin ? h.close : Central.toDate(ymd, minutes: cm),
+                              fixedOpen: adj?.open != nil, fixedClose: adj?.close != nil, why: adj?.why, site: nil,
+                              wi: h, miZone: nil, miZoneMinutes: 0, corr: 0, county: county, tz: Central.zone,
+                              localSun: h.localSun, localOpen: h.localOpen, localClose: h.localClose)
+        case .mitable:
+            guard let z = st.miZone(county) else { return nil }
+            var om: Int, cm: Int, src: Source
+            if let t = rule.table.flatMap({ st.miTables[$0] }), let row = t.row(ymd) {
+                om = row.0 + (rule.tableOff?[0] ?? 0) + z.minutes - 60
+                cm = row.1 + (rule.tableOff?[1] ?? 0) + z.minutes - 60
+                src = .table
+            } else {
+                let rise = sun.sunrise.map(Central.roundedMinutes) ?? 0, set = sun.sunset.map(Central.roundedMinutes) ?? 0
+                om = rule.open!.minutes(rise: rise, set: set); cm = rule.close!.minutes(rise: rise, set: set); src = .local
+            }
+            return LegalHours(date: ymd, state: st.code, rule: rule, method: .mitable, source: src,
+                              openMin: om, closeMin: cm,
+                              open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
+                              fixedOpen: false, fixedClose: false, why: nil, site: rule.site,
+                              wi: nil, miZone: z.id, miZoneMinutes: z.minutes, corr: 0, county: county,
+                              tz: st.displayZone(county: county), localSun: sun,
+                              localOpen: sun.sunrise?.addingTimeInterval(Double(rule.open?.off ?? 0) * 60),
+                              localClose: sun.sunset?.addingTimeInterval(Double(rule.close?.off ?? 0) * 60))
+        case .bismarck, .local:
+            var rise: Int, set: Int, src: Source, corr = 0
+            if st.method == .bismarck, let ref = st.ref {
+                let milesWest = (ref.lon - lon) * 69.17 * cos(ref.lat * Sun.rad)
+                corr = jsRound(milesWest / 12.5)
+                let k = ymd.m * 100 + ymd.d
+                if let t = st.ndTable, let row = t.row(ymd) {
+                    let fix = rule.deerTable ? st.ndDeerFix[k] : nil
+                    rise = fix?.0 ?? row.0; set = fix?.1 ?? row.1; src = .table
+                } else {
+                    let rs = Sun.times(ymd, lat: ref.lat, lon: ref.lon)
+                    rise = rs.sunrise.map(Central.roundedMinutes) ?? 0; set = rs.sunset.map(Central.roundedMinutes) ?? 0
+                    src = .reference
+                }
+                rise += corr; set += corr
+            } else {
+                rise = sun.sunrise.map(Central.roundedMinutes) ?? 0; set = sun.sunset.map(Central.roundedMinutes) ?? 0
+                src = .local
+            }
+            let o = adj?.open ?? rule.open!, c = adj?.close ?? rule.close!
+            let om = o.minutes(rise: rise, set: set), cm = c.minutes(rise: rise, set: set)
+            let lo = rule.open?.clock != nil ? 0 : (rule.open?.off ?? 0)
+            let lc = rule.close?.clock != nil ? 0 : (rule.close?.off ?? 0)
+            return LegalHours(date: ymd, state: st.code, rule: rule, method: st.method, source: src,
+                              openMin: om, closeMin: cm,
+                              open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
+                              fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site,
+                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: Central.zone,
+                              localSun: sun,
+                              localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),
+                              localClose: sun.sunset?.addingTimeInterval(Double(lc) * 60))
+        }
+    }
+}
+
+/// JavaScript's Math.round: halves go up (toward +∞), not away from zero.
+func jsRound(_ x: Double) -> Int { Int((x + 0.5).rounded(.down)) }
+
+// MARK: - where a point is
+
+public struct Whereabouts: Equatable, Sendable {
+    /// Postal code of the state the point is in (nil = outside the map). May
+    /// be a state without rules here (Iowa…).
+    public var state: String?
+    public var inside: Bool
+    /// Off the shore (or just outside an outline): took the nearest county/state.
+    public var snapped = false
+    public var county: String?
+    /// Wisconsin only: the shooting-hours table area.
+    public var area: Area?
+    /// Outside the map: distance to the nearest state with rules.
+    public var km: Double?
+
+    /// The state's rules, if it's one of the five.
+    public var rules: StateRules? { Rulebook.state(state) }
+}
+
+public enum Locator {
+    static func inPolys(lon: Double, lat: Double, _ polys: [[Ring]]) -> Bool {
+        polys.contains { Locate.inRings(lon: lon, lat: lat, $0) }
+    }
+
+    /// Nearest-vertex search: squared degrees, longitude scaled by cos(lat).
+    static func nearest(lat: Double, lon: Double, _ polys: [[Ring]], _ best: inout Double) -> Bool {
+        let c = cos(lat * Sun.rad)
+        var hit = false
+        for p in polys { for v in p[0] {
+            let dx = (v[0] - lon) * c, dy = v[1] - lat, d = dx * dx + dy * dy
+            if d < best { best = d; hit = true }
+        } }
+        return hit
+    }
+
+    final class BoxCache: @unchecked Sendable {
+        let lock = NSLock()
+        var boxes: [String: [Double]] = [:]
+        var located: [String: Whereabouts] = [:]
+    }
+    static let cache = BoxCache()
+
+    static func bbox(_ code: String, _ o: Region.Outline) -> [Double] {
+        cache.lock.lock(); defer { cache.lock.unlock() }
+        if let b = cache.boxes[code] { return b }
+        var b = [Double.infinity, .infinity, -Double.infinity, -Double.infinity]
+        for p in o.polys { for v in p[0] {
+            b[0] = min(b[0], v[0]); b[1] = min(b[1], v[1]); b[2] = max(b[2], v[0]); b[3] = max(b[3], v[1])
+        } }
+        cache.boxes[code] = b
+        return b
+    }
+
+    /// The county a point is in, outside Wisconsin; near: else the nearest one.
+    public static func county(_ st: String, lat: Double, lon: Double, near: Bool = false) -> String? {
+        guard let cs = Rulebook.region.counties[st] else { return nil }
+        for c in cs where inPolys(lon: lon, lat: lat, c.polys) { return c.name }
+        guard near else { return nil }
+        var best: String?, bd = Double.infinity
+        for c in cs where nearest(lat: lat, lon: lon, c.polys, &bd) { best = c.name }
+        return best
+    }
+
+    /// Which state (and county) a point is in. Wisconsin goes through its own
+    /// county lookup, which snaps points on its lakes and rivers within 15 km;
+    /// a point inside another state's outline wins over that snap; else snap
+    /// to the nearest state with rules within 15 km.
+    public static func locate(lat: Double, lon: Double) -> Whereabouts {
+        let key = "\(lat),\(lon)"
+        cache.lock.lock()
+        if let w = cache.located[key] { cache.lock.unlock(); return w }
+        cache.lock.unlock()
+        let w = locateUncached(lat: lat, lon: lon)
+        cache.lock.lock()
+        if cache.located.count > 256 { cache.located.removeAll() }
+        cache.located[key] = w
+        cache.lock.unlock()
+        return w
+    }
+
+    static func locateUncached(lat: Double, lon: Double) -> Whereabouts {
+        let w = Locate.county(lat: lat, lon: lon)
+        let wi = Whereabouts(state: "WI", inside: true, snapped: w.snapped, county: w.county, area: w.area)
+        if w.inside && !w.snapped { return wi }
+        let R = Rulebook.region
+        for ab in R.order where ab != "WI" {
+            guard let s = R.states[ab] else { continue }
+            let b = bbox(ab, s)
+            if lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3] && inPolys(lon: lon, lat: lat, s.polys) {
+                return Whereabouts(state: ab, inside: true, county: Rulebook.states[ab] != nil ? county(ab, lat: lat, lon: lon) : nil)
+            }
+        }
+        if w.inside { return wi }
+        var best: String?, bd = Double.infinity
+        for ab in R.order where ab != "WI" && Rulebook.states[ab] != nil {
+            if let s = R.states[ab], nearest(lat: lat, lon: lon, s.polys, &bd) { best = ab }
+        }
+        let km = bd.squareRoot() * 111
+        if let best, km < 15 {
+            return Whereabouts(state: best, inside: true, snapped: true, county: county(best, lat: lat, lon: lon, near: true))
+        }
+        return Whereabouts(state: nil, inside: false, km: km)
+    }
+
+    public struct ZoneHit: Equatable, Sendable {
+        public let layer: String, label: String, unit: String, name: String
+    }
+
+    /// The official zones a point is in, outside Wisconsin (ND units, MI
+    /// zones), Michigan's hours zone first.
+    public static func zones(_ st: String, lat: Double, lon: Double) -> [ZoneHit] {
+        var res: [ZoneHit] = []
+        if st == "MI", let mi = Rulebook.states["MI"], let c = county("MI", lat: lat, lon: lon), let z = mi.miZone(c) {
+            res.append(ZoneHit(layer: "mi_hours", label: "Hours zones", unit: "min hours zone", name: "\(z.id) +\(z.minutes)"))
+        }
+        for l in Rulebook.zones[st] ?? [] {
+            if let f = l.features.first(where: { inPolys(lon: lon, lat: lat, $0.polys) }) {
+                res.append(ZoneHit(layer: l.id, label: l.label, unit: l.unit, name: f.name))
+            }
+        }
+        return res
+    }
+
+    /// Distance (km) from a Michigan point to the nearest county in another
+    /// hours zone (the zone lines are county lines).
+    public static func miLineKm(lat: Double, lon: Double, county: String) -> Double {
+        guard let mi = Rulebook.states["MI"], let cs = Rulebook.region.counties["MI"] else { return .infinity }
+        let z = mi.miZone(county)?.id
+        var best = Double.infinity
+        for co in cs where mi.miZone(co.name)?.id != z { _ = nearest(lat: lat, lon: lon, co.polys, &best) }
+        return best.squareRoot() * 111
+    }
+
+    public struct SiteHit: Equatable, Sendable {
+        public let id: String, name: String, county: String?, unit: String?
+        /// May hold <b>.
+        public let text: String
+        public let closeMin: Int
+        /// False when on the land and in the window, but the rule skips today.
+        public let today: Bool
+    }
+
+    /// Land at this point with its own hours for this rule on this date.
+    public static func sites(_ st: String, rule: String, _ ymd: YMD, lat: Double, lon: Double) -> [SiteHit] {
+        guard let S = Rulebook.states[st], let list = Rulebook.sites[st] else { return [] }
+        let k = ymd.m * 100 + ymd.d, dow = ymd.weekday
+        var res: [SiteHit] = []
+        for s in list {
+            guard let sr = S.siteRules[s.rule], sr.rules.contains(rule), k >= sr.from, k <= sr.to else { continue }
+            let b = s.bb
+            guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
+            let today = !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
+            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: sr.text, closeMin: sr.close.clock ?? 0, today: today))
+        }
+        return res
+    }
+
+    /// The nearest town anywhere on the map (Wisconsin's list plus the other states').
+    public static func nearestTown(lat: Double, lon: Double) -> (name: String, state: String, km: Double)? {
+        let c = cos(lat * Sun.rad)
+        var best: (String, String)?, bd = Double.infinity
+        func see(_ n: String, _ s: String, _ la: Double, _ lo: Double) {
+            let dx = (lo - lon) * c, dy = la - lat, d = dx * dx + dy * dy
+            if d < bd { bd = d; best = (n, s) }
+        }
+        for p in Bundled.geo.places { see(p.name, "WI", p.lat, p.lon) }
+        for (st, ts) in Rulebook.region.places { for t in ts { see(t.name, st, t.lat, t.lon) } }
+        return best.map { ($0.0, $0.1, bd.squareRoot() * 111) }
+    }
+}

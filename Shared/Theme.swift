@@ -78,8 +78,9 @@ struct BigTime: View {
     let date: Date
     var size: CGFloat = 34
     var color: Color = Theme.bone
+    var tz: TimeZone = Central.zone
     var body: some View {
-        let s = Fmt.time(date)
+        let s = Fmt.time(date, tz: tz)
         let parts = s.split(separator: " ", maxSplits: 1).map(String.init)
         HStack(alignment: .firstTextBaseline, spacing: size * 0.18) {
             Text(parts[0]).font(.mono(size, .bold)).kerning(-1).foregroundStyle(color)

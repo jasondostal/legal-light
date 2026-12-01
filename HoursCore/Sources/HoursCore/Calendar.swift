@@ -89,6 +89,15 @@ public enum Central {
         let p = parts(date.addingTimeInterval(30))
         return p.h * 60 + p.min
     }
+
+    /// The same in another zone (Michigan's Eastern clock).
+    public static func roundedMinutes(_ date: Date, in tz: TimeZone) -> Int {
+        if tz == zone { return roundedMinutes(date) }
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = tz
+        let p = c.dateComponents([.hour, .minute], from: date.addingTimeInterval(30))
+        return p.hour! * 60 + p.minute!
+    }
 }
 
 extension Date {

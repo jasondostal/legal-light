@@ -179,28 +179,53 @@ final class HoursCoreTests: XCTestCase {
     }
 
     func testStatusAndTransitions() {
-        let spot = Spot(lat: 43.0731, lon: -89.4012, rules: .waterfowl)
-        let today = spot.hours(on: YMD(2026, 10, 18))
+        let spot = Spot(lat: 43.0731, lon: -89.4012, ruleBy: ["WI": "waterfowl"])
+        let today = spot.hours(on: YMD(2026, 10, 18))!
         let six = Central.toDate(YMD(2026, 10, 18), minutes: 360)
-        XCTAssertEqual(spot.status(at: six).state, .before)
-        XCTAssertEqual(spot.status(at: six).target, today.open)
-        XCTAssertEqual(spot.status(at: today.open.addingTimeInterval(1)).state, .open)
-        XCTAssertEqual(spot.status(at: today.open.addingTimeInterval(1)).target, today.close)
-        let after = spot.status(at: today.close.addingTimeInterval(1))
+        XCTAssertEqual(spot.status(at: six)?.state, .before)
+        XCTAssertEqual(spot.status(at: six)?.target, today.open)
+        XCTAssertEqual(spot.status(at: today.open.addingTimeInterval(1))?.state, .open)
+        XCTAssertEqual(spot.status(at: today.open.addingTimeInterval(1))?.target, today.close)
+        let after = spot.status(at: today.close.addingTimeInterval(1))!
         XCTAssertEqual(after.state, .after)
-        XCTAssertEqual(after.target, spot.hours(on: YMD(2026, 10, 19)).open)
+        XCTAssertEqual(after.target, spot.hours(on: YMD(2026, 10, 19))!.open)
         XCTAssertEqual(after.since, today.close)
-        XCTAssertEqual(spot.status(at: six).since, spot.hours(on: YMD(2026, 10, 17)).close)
-        XCTAssertEqual(spot.status(at: today.open).progress(at: today.open), 0)
-        let spotJSON = try! JSONEncoder().encode(Spot(lat: 1, lon: 2, name: "x", gps: true, rules: .teal, areaOverride: .north))
-        XCTAssertEqual(try! JSONDecoder().decode(Spot.self, from: spotJSON), Spot(lat: 1, lon: 2, name: "x", gps: true, rules: .teal, areaOverride: .north))
+        XCTAssertEqual(spot.status(at: six)?.since, spot.hours(on: YMD(2026, 10, 17))!.close)
+        XCTAssertEqual(spot.status(at: today.open)?.progress(at: today.open), 0)
+        let s2 = Spot(lat: 1, lon: 2, name: "x", gps: true, ruleBy: ["WI": "teal", "ND": "geese"], last: RulePick(id: "geese", kind: "geese"), areaOverride: .north)
+        XCTAssertEqual(try! JSONDecoder().decode(Spot.self, from: JSONEncoder().encode(s2)), s2)
         let tr = spot.transitions(from: six, days: 3)
         XCTAssertEqual(tr.count, 6); XCTAssertEqual(tr.first, today.open)
         XCTAssertEqual(tr, tr.sorted())
         // deer opener, Stevens Point: 30 before sunrise to 20 after sunset, zone C (+8)
-        let deer = Spot.stevensPoint.hours(on: YMD(2026, 11, 21), rules: .smallgame)
-        XCTAssertEqual(deer.zone.id, "C"); XCTAssertEqual(deer.area, .south)
+        let sp = Spot.stevensPoint
+        let deer = sp.hours(on: YMD(2026, 11, 21), rule: sp.stateRules!.rule("smallgame"))!
+        XCTAssertEqual(deer.wi?.zone.id, "C"); XCTAssertEqual(deer.wi?.area, .south)
         XCTAssertEqual(deer.openMin, Self.cell("dg-south", 11, 21).0 + 8)
+    }
+
+    /// A 1.0 install saved {lat, lon, name, gps, rules: "smallgame"}: it must come
+    /// back as the same Wisconsin pick, and carry as "deer" into other states.
+    func testSpotFromVersion1() {
+        let old = #"{"lat":44.5253,"lon":-89.5504,"name":"Stevens Point","gps":false,"rules":"smallgame"}"#
+        let s = try! JSONDecoder().decode(Spot.self, from: Data(old.utf8))
+        XCTAssertEqual(s.rule?.id, "smallgame")
+        XCTAssertEqual(s.last.kind, "deer")
+        var nd = s.moved(lat: 46.81, lon: -100.78, name: "Bismarck", gps: false)
+        XCTAssertEqual(nd.stateRules?.code, "ND")
+        XCTAssertEqual(nd.rule?.id, "deer")
+        nd.pick(nd.stateRules!.rule("geese"))
+        // back in Wisconsin the Wisconsin pick stands; in Minnesota geese carry to waterfowl
+        XCTAssertEqual(nd.moved(lat: 44.52, lon: -89.57, name: nil, gps: false).rule?.id, "smallgame")
+        XCTAssertEqual(nd.moved(lat: 46.35, lon: -94.2, name: nil, gps: false).rule?.id, "waterfowl")
+        // no-hours rules and the edge of the map have no countdown
+        var c = s; c.pick(c.stateRules!.rule("nohours"))
+        XCTAssertNil(c.status(at: Date())); XCTAssertNil(c.hours(on: YMD(2026, 12, 1)))
+        XCTAssertNil(s.moved(lat: 41.59, lon: -93.62, name: "Des Moines", gps: false).status(at: Date()))
+        // Michigan formats in Eastern
+        let mq = s.moved(lat: 46.54, lon: -87.4, name: "Marquette", gps: false)
+        let h = mq.hours(on: YMD(2026, 11, 15))!
+        XCTAssertEqual(Fmt.time(h.open, tz: h.tz), Fmt.minutes(h.openMin + 60))
     }
 
     // ── 4. the web engine's own answers, ~5k cases incl. computed years ──

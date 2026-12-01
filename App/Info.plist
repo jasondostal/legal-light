@@ -23,7 +23,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Your spot decides which shooting-hours zone you're in. Your location stays on your phone.</string>
+	<string>Your spot decides which state's rules and which shooting-hours zone apply. Your location stays on your phone.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

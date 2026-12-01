@@ -5,17 +5,6 @@ import WidgetKit
 
 // MARK: - configuration: which rule set this widget counts
 
-enum RulesChoice: String, AppEnum {
-    case app, waterfowl, smallgame, teal, springturkey
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation { "Hours" }
-    static var caseDisplayRepresentations: [RulesChoice: DisplayRepresentation] {
-        [.app: "Same as the app", .waterfowl: "Ducks & geese", .smallgame: "Deer & small game",
-         .teal: "Early teal", .springturkey: "Spring turkey"]
-    }
-    var rules: RuleSet? { RuleSet(rawValue: rawValue) }
-}
-
 struct HoursConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource { "Shooting hours" }
     static var description: IntentDescription { "Counts down to legal shooting light, and to close." }
@@ -28,8 +17,8 @@ struct Provider: AppIntentTimelineProvider {
     func entry(at d: Date, _ config: HoursConfig) -> HoursEntry {
         let saved = SharedStore.load()
         let spot = saved ?? .stevensPoint
-        let rules = config.choice.rules ?? spot.rules
-        return HoursEntry(date: d, spot: spot, rules: rules, status: spot.status(at: d, rules: rules), hasSpot: saved != nil)
+        let rule = config.choice.rule(at: spot)
+        return HoursEntry(date: d, spot: spot, rule: rule, status: spot.status(at: d, rule: rule), hasSpot: saved != nil)
     }
 
     func placeholder(in context: Context) -> HoursEntry { entry(at: Date(), HoursConfig()) }
@@ -42,9 +31,10 @@ struct Provider: AppIntentTimelineProvider {
     func timeline(for config: HoursConfig, in context: Context) async -> Timeline<HoursEntry> {
         let now = Date()
         let probe = entry(at: now, config)
-        let moments = [now] + probe.spot.transitions(from: now, days: 3, rules: probe.rules)
+        let moments = [now] + probe.spot.transitions(from: now, days: 3, rule: probe.rule)
         let entries = moments.map { entry(at: $0, config) }
-        return Timeline(entries: entries, policy: .after(moments.last ?? now.addingTimeInterval(3600)))
+        // nothing to count (no-hours rule, off the map): look again in a few hours
+        return Timeline(entries: entries, policy: .after(moments.count > 1 ? moments.last! : now.addingTimeInterval(6 * 3600)))
     }
 }
 

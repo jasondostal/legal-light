@@ -10,10 +10,11 @@ public enum Fmt {
         return bare ? s : s + (h < 12 ? " a.m." : " p.m.")
     }
 
-    /// Wisconsin clock time of an instant, rounded to the minute.
-    public static func time(_ d: Date?, bare: Bool = false) -> String {
+    /// Clock time of an instant, rounded to the minute, in the state's clock
+    /// (Central unless Michigan's Eastern).
+    public static func time(_ d: Date?, tz: TimeZone = Central.zone, bare: Bool = false) -> String {
         guard let d else { return "—" }
-        return minutes(Central.roundedMinutes(d), bare: bare)
+        return minutes(Central.roundedMinutes(d, in: tz), bare: bare)
     }
 
     /// "1:02:03" or "12:34".

@@ -2,9 +2,9 @@
 // stays the single source of truth for the DNR tables and the geography.
 //   node tools/gen-data.mjs [path/to/ducktyping]   (default ../ducktyping)
 // Writes:
-//   HoursCore/Sources/HoursCore/Resources/official.json  DNR Zone A tables by year
-//   HoursCore/Sources/HoursCore/Resources/geo.json       county outlines + towns
-//   HoursCore/Sources/HoursCore/Resources/ducks.json     duck-zone line + open water
+//   HoursCore/Sources/HoursCore/Data/official.json  DNR Zone A tables by year
+//   HoursCore/Sources/HoursCore/Data/geo.json       county outlines + towns
+//   HoursCore/Sources/HoursCore/Data/ducks.json     duck-zone line + open water
 //   HoursCore/Tests/HoursCoreTests/Fixtures/fixture.json the DNR transcription (tests)
 //   HoursCore/Tests/HoursCoreTests/Fixtures/web-cases.json engine answers to diff against
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,20 +20,20 @@ const out = (p, v) => { writeFileSync(new URL('../' + p, import.meta.url), JSON.
 
 // Official tables. The engine embeds the same strings as the fixture; take the
 // fixture (it has the source URLs) and keep the engine's per-month layout.
-out('HoursCore/Sources/HoursCore/Resources/official.json', {
+out('HoursCore/Sources/HoursCore/Data/official.json', {
   source: FX._urls,
   years: { [FX.year]: {
     north: { waterfowl: FX['wf-north'], smallgame: FX['dg-north'] },
     south: { waterfowl: FX['wf-south'], smallgame: FX['dg-south'] },
   } },
 });
-out('HoursCore/Sources/HoursCore/Resources/geo.json', {
+out('HoursCore/Sources/HoursCore/Data/geo.json', {
   counties: GEO.counties.map((c) => ({ name: c.name, area: c.area, polys: c.polys })),
   places: GEO.places.map(([name, county, lat, lon, seat]) => ({ name, county, lat, lon, seat: !!seat })),
 });
-out('HoursCore/Sources/HoursCore/Resources/ducks.json', { duckLine: MD.duckLine, openWater: MD.openWater });
+out('HoursCore/Sources/HoursCore/Data/ducks.json', { duckLine: MD.duckLine, openWater: MD.openWater });
 // The zone map: neighbouring states, the northern/southern table line, county label spots.
-out('HoursCore/Sources/HoursCore/Resources/map.json', {
+out('HoursCore/Sources/HoursCore/Data/map.json', {
   neighbors: MD.neighbors.map((n) => n.polys),
   areaLine: MD.areaLine,
   countyLabels: MD.countyLabels.map(([name, lon, lat]) => ({ name, lon, lat })),
@@ -60,3 +60,92 @@ for (const [lat, lon] of pts) {
 }
 out('HoursCore/Tests/HoursCoreTests/Fixtures/web-cases.json', cases);
 console.log(cases.length, 'cross-check cases');
+
+// ── multi-state (2026-12-01): the rulebook, the region and the official layers ──
+// shooting-hours-states.js is plain data plus five small `adjust` functions
+// (WI pheasant opener, ND geese/crane/deer/bow openers), which HoursCore ports
+// by hand; JSON.stringify drops the functions. The cases below pin all of it.
+globalThis.ShootingHoursEngine = E;
+const S = load('public/shooting-hours-states.js');
+const win = (f, name) => { const w = {}; new Function('window', readFileSync(resolve(dt, f), 'utf8'))(w); return w[name]; };
+const R = win('public/shooting-hours-region.js', 'ShootingHoursRegion');
+const Z = win('public/shooting-hours-zones.js', 'ShootingHoursZones');
+const SITES = win('public/shooting-hours-sites.js', 'ShootingHoursSites');
+const noCache = (k, v) => (k.startsWith('_') ? undefined : v);
+// rules carry `adjust` functions: note which, so the Swift side can assert it ports each one
+const states = JSON.parse(JSON.stringify(S.STATES, noCache));
+for (const st of S.ORDER) S.STATES[st].rules.forEach((r, i) => { if (r.adjust) states[st].rules[i].adjusts = true; });
+out('HoursCore/Sources/HoursCore/Data/states.json', { order: S.ORDER, states });
+// key order matters (locateState walks the outlines in it); Swift dictionaries don't keep it
+out('HoursCore/Sources/HoursCore/Data/region.json', { order: Object.keys(R.states), ...R });
+out('HoursCore/Sources/HoursCore/Data/zones.json', Z);
+out('HoursCore/Sources/HoursCore/Data/sites.json', SITES);
+S.deriveZones(Z, R); // Michigan's hours zones, as the page does before zonesAt
+
+// 1. where is a point: a grid over the whole region, plus edge cases
+const where = [];
+const edge = [[46.78, -92.08], [46.75, -91.9], [47.92, -97.05], [45.82, -88.06], [46.02, -83.68], [45.84, -84.5],
+  [46.88, -102.79], [46.1, -103.9], [42.5, -90.65], [41.6, -87.4], [43.07, -89.4], [44.98, -93.27], [41.95, -87.65],
+  [45.3, -87.1], [44.2, -86.6], [47.4, -88.0], [40.0, -95.0], [48.9, -95.3], [42.0, -82.6], [44.52, -89.57]];
+const grid = [];
+for (let lat = 37.0; lat <= 49.2; lat += 0.3) for (let lon = -104.0; lon <= -82.5; lon += 0.3) grid.push([+lat.toFixed(3), +lon.toFixed(3)]);
+for (const [lat, lon] of edge.concat(grid)) {
+  const w = S.locateState(lat, lon, GEO, R);
+  const zs = w.state && w.state !== 'WI' ? S.zonesAt(w.state, lat, lon, Z).map((z) => z.layer + ':' + z.name) : [];
+  where.push({ lat, lon, state: w.state, inside: !!w.inside, snapped: !!w.snapped, county: w.county || null,
+    area: w.state === 'WI' ? w.area : null, km: w.state ? null : Math.round(w.km * 10) / 10, zones: zs,
+    miLine: w.state === 'MI' && w.county ? Math.round(S.miLineKm(lat, lon, w.county, R) * 1000) / 1000 : null });
+}
+
+// 2. hours: every rule of every state at towns across each, over dates that
+// cross every printed table's edges, the openers, goose weekdays and DST
+const dts = [];
+for (const [y, m, d] of [[2026, 1, 1], [2026, 3, 8], [2026, 4, 20], [2026, 6, 21], [2026, 8, 14], [2026, 8, 15], [2026, 8, 31], [2026, 9, 1],
+  [2026, 9, 4], [2026, 9, 9], [2026, 9, 11], [2026, 9, 12], [2026, 9, 18], [2026, 9, 19], [2026, 9, 25], [2026, 9, 26], [2026, 9, 30],
+  [2026, 10, 3], [2026, 10, 14], [2026, 10, 17], [2026, 10, 18], [2026, 10, 31], [2026, 11, 1], [2026, 11, 2], [2026, 11, 6], [2026, 11, 11],
+  [2026, 11, 21], [2026, 11, 27], [2026, 11, 28], [2026, 11, 29], [2026, 11, 30], [2026, 12, 1], [2026, 12, 2], [2026, 12, 21], [2026, 12, 31],
+  [2027, 1, 3], [2027, 1, 4], [2027, 1, 5], [2027, 2, 28], [2027, 3, 1], [2027, 3, 14], [2027, 4, 25], [2027, 10, 17], [2030, 11, 6]]) dts.push({ y, m, d });
+const spots = [];
+for (const st of S.ORDER) {
+  const ps = st === 'WI' ? GEO.places.filter((_, i) => i % 9 === 0).map((p) => [p[2], p[3]]) : R.places[st].filter((_, i) => i % Math.max(1, Math.floor(R.places[st].length / 12)) === 0).map((p) => [p[1], p[2]]);
+  ps.forEach((p) => spots.push(p));
+}
+edge.forEach((p) => spots.push(p));
+const hcases = [];
+for (const [lat, lon] of spots) {
+  const w = S.locateState(lat, lon, GEO, R);
+  if (!w.state || !S.STATES[w.state]) continue;
+  const st = w.state;
+  for (const r of S.STATES[st].rules) for (const ymd of dts) {
+    const h = S.hours(st, r.id, ymd, lat, lon, { area: w.area || 'south', county: w.county });
+    const sites = st === 'WI' ? S.sitesAt(st, r.id, ymd, lat, lon, SITES).map((s) => s.id + (s.today ? '' : '-') ) : [];
+    if (!h) { hcases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
+    if (h.none) { hcases.push({ lat, lon, st, rule: r.id, ymd, none: true }); continue; }
+    hcases.push({ lat, lon, st, rule: r.id, ymd, county: w.county || null, area: w.area || null,
+      openMin: h.openMin, closeMin: h.closeMin, open: h.open, close: h.close, source: h.source, method: h.method,
+      fixedOpen: !!h.fixedOpen, fixedClose: !!h.fixedClose, why: h.why || null, site: h.site || null,
+      tz: h.tz || null, zone: h.zone ? h.zone.id : null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), sites });
+  }
+}
+// 3. site rules: points inside every Wisconsin site, on dates around each window
+const scases = [];
+for (const s of SITES.WI) {
+  const [x0, y0, x1, y1] = s.bb;
+  let pt = null;
+  for (let i = 1; i < 40 && !pt; i++) for (let j = 1; j < 40 && !pt; j++) {
+    const lon = x0 + (x1 - x0) * i / 40, lat = y0 + (y1 - y0) * j / 40;
+    for (const k in s.polys) if (E.inRings(lon, lat, s.polys[k])) { pt = [lat, lon]; break; }
+  }
+  if (!pt) continue;
+  for (const r of S.STATES.WI.rules) for (const ymd of dts) {
+    const hit = S.sitesAt('WI', r.id, ymd, pt[0], pt[1], SITES);
+    scases.push({ lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closeMin: h.closeMin })) });
+  }
+}
+// 4. matchRule: carrying a pick from one state to the next
+const mcases = [];
+for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
+  mcases.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
+}
+out('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases });
+console.log(where.length, 'where,', hcases.length, 'hours,', scases.length, 'site,', mcases.length, 'match cases');

@@ -27,17 +27,19 @@ enum Alerts {
         let today = Central.today(now)
         let announced = MainActor.assumeIsolated { HuntLive.announcedOpens }
         for i in 0..<days {
-            let h = spot.hours(on: today.adding(days: i))
+            // nothing to announce for a no-hours rule or off the map
+            guard let h = spot.hours(on: today.adding(days: i)) else { continue }
+            let what = h.rule.short
             if wantsOpen, h.open > now, !announced.contains(h.open) {
                 add(center, id: "open-\(h.date)", at: h.open,
-                    title: "Legal light · \(spot.rules.short)",
-                    body: "Shooting hours are open at \(name). Closes at \(Fmt.time(h.close)).")
+                    title: "Legal light · \(what)",
+                    body: "Shooting hours are open at \(name). Closes at \(Fmt.time(h.close, h)).")
             }
             let warn = h.close.addingTimeInterval(-Double(lead) * 60)
             if wantsClose, warn > now {
                 add(center, id: "close-\(h.date)", at: warn,
                     title: "\(lead) minutes of legal light left",
-                    body: "\(spot.rules.short) close at \(Fmt.time(h.close)) at \(name).")
+                    body: "\(what): closes at \(Fmt.time(h.close, h)) at \(name).")
             }
         }
     }

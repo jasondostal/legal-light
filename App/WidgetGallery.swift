@@ -9,8 +9,9 @@ struct WidgetGallery: View {
     let spot: Spot
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let entries = [spot.rules, .smallgame].map { r in
-                HoursEntry(date: Clock.adjust(ctx.date), spot: spot, rules: r, status: spot.status(at: Clock.adjust(ctx.date), rules: r), hasSpot: true)
+            let rs: [HuntRule?] = [spot.rule, RulesChoice.smallgame.rule(at: spot)]
+            let entries = rs.map { r in
+                HoursEntry(date: Clock.adjust(ctx.date), spot: spot, rule: r, status: spot.status(at: Clock.adjust(ctx.date), rule: r), hasSpot: true)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
@@ -24,7 +25,8 @@ struct WidgetGallery: View {
                         HoursWidgetView(e: e, forced: .accessoryInline).frame(height: 22)
                     }
                     Text("Live Activity").font(.headline)
-                    let c = HuntAttributes.ContentState.at(Clock.adjust(ctx.date), spot: spot).state
+                    let c = HuntAttributes.ContentState.at(Clock.adjust(ctx.date), spot: spot)?.state
+                        ?? HuntAttributes.ContentState(phase: .before, open: Clock.adjust(ctx.date), close: Clock.adjust(ctx.date))
                     let attrs = HuntLive.attributes(for: spot)
                     ForEach([HuntPhase.before, .open, .closed], id: \.self) { ph in
                         HuntBanner(attrs: attrs, state: c, phase: ph)
@@ -42,13 +44,13 @@ struct WidgetGallery: View {
                     VStack(spacing: 6) {
                         HStack(alignment: .top) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(spot.rules.short.uppercased()).font(.pixel(10)).foregroundStyle(Theme.bone)
+                                Text(attrs.label.uppercased()).font(.pixel(10)).foregroundStyle(Theme.bone)
                                 Text(HuntPhase.open.headline.uppercased()).font(.pixel(9)).foregroundStyle(Theme.mallard)
                             }
                             Spacer()
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text("open \(Fmt.time(c.open, bare: true))").font(.mono(11)).foregroundStyle(Theme.reed)
-                                Text("close \(Fmt.time(c.close, bare: true))").font(.mono(11)).foregroundStyle(Theme.mallard)
+                                Text("open \(Fmt.time(c.open, tz: attrs.zone, bare: true))").font(.mono(11)).foregroundStyle(Theme.reed)
+                                Text("close \(Fmt.time(c.close, tz: attrs.zone, bare: true))").font(.mono(11)).foregroundStyle(Theme.mallard)
                             }
                         }
                         CountdownText(phase: .open, state: c, size: 40)

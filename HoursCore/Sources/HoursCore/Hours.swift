@@ -72,7 +72,7 @@ public struct HoursStatus: Equatable, Sendable {
     /// The next transition: opening (before/after) or closing (open).
     public let target: Date
     /// The day whose window `target` belongs to.
-    public let hours: Hours
+    public let hours: LegalHours
 
     public var isLegal: Bool { state == .open }
     /// 0 → 1 through the current state, for progress rings.
@@ -82,48 +82,119 @@ public struct HoursStatus: Equatable, Sendable {
     }
 }
 
-/// A spot and rule set: everything needed to answer "when is it legal?".
+/// The last rule picked, carried into the next state by id, then by kind.
+public struct RulePick: Codable, Hashable, Sendable {
+    public var id: String
+    public var kind: String
+    public init(id: String, kind: String) { self.id = id; self.kind = kind }
+}
+
+/// A spot and what you're hunting: everything needed to answer "when is it legal?".
+/// The state follows the spot; each state remembers its own pick.
 public struct Spot: Codable, Equatable, Sendable {
     public var lat: Double
     public var lon: Double
     public var name: String?
     /// The spot came from a GPS fix (refresh it when the app opens).
     public var gps: Bool
-    public var rules: RuleSet
-    /// nil = from the county lookup.
+    /// When that fix was taken.
+    public var fixedAt: Date?
+    /// The rule picked in each state: state code → rule id.
+    public var ruleBy: [String: String]
+    public var last: RulePick
+    /// Wisconsin only. nil = from the county lookup.
     public var areaOverride: Area?
 
-    public init(lat: Double, lon: Double, name: String? = nil, gps: Bool = false, rules: RuleSet = .waterfowl, areaOverride: Area? = nil) {
-        self.lat = lat; self.lon = lon; self.name = name; self.gps = gps; self.rules = rules; self.areaOverride = areaOverride
+    public init(lat: Double, lon: Double, name: String? = nil, gps: Bool = false, fixedAt: Date? = nil,
+                ruleBy: [String: String] = [:], last: RulePick = RulePick(id: "waterfowl", kind: "waterfowl"), areaOverride: Area? = nil) {
+        self.lat = lat; self.lon = lon; self.name = name; self.gps = gps; self.fixedAt = fixedAt
+        self.ruleBy = ruleBy; self.last = last; self.areaOverride = areaOverride
     }
 
-    public var whereabouts: Locate.Where { Locate.county(lat: lat, lon: lon) }
-    public var area: Area { areaOverride ?? whereabouts.area }
+    /// The same picks at a new place.
+    public func moved(lat: Double, lon: Double, name: String?, gps: Bool, fixedAt: Date? = nil) -> Spot {
+        Spot(lat: lat, lon: lon, name: name, gps: gps, fixedAt: fixedAt, ruleBy: ruleBy, last: last, areaOverride: nil)
+    }
 
-    public func hours(on ymd: YMD, rules r: RuleSet? = nil) -> Hours {
-        Hours(ymd, lat: lat, lon: lon, area: area, rules: r ?? rules)
+    enum K: String, CodingKey { case lat, lon, name, gps, fixedAt, ruleBy, last, areaOverride, rules }
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: K.self)
+        lat = try c.decode(Double.self, forKey: .lat)
+        lon = try c.decode(Double.self, forKey: .lon)
+        name = try c.decodeIfPresent(String.self, forKey: .name)
+        gps = try c.decodeIfPresent(Bool.self, forKey: .gps) ?? false
+        fixedAt = try c.decodeIfPresent(Date.self, forKey: .fixedAt)
+        areaOverride = try c.decodeIfPresent(Area.self, forKey: .areaOverride)
+        if let by = try c.decodeIfPresent([String: String].self, forKey: .ruleBy) {
+            ruleBy = by
+            last = try c.decodeIfPresent(RulePick.self, forKey: .last) ?? RulePick(id: "waterfowl", kind: "waterfowl")
+        } else {
+            // 1.0 saved one Wisconsin rule set; its ids are the Wisconsin rule ids
+            let old = try c.decodeIfPresent(String.self, forKey: .rules) ?? "waterfowl"
+            ruleBy = ["WI": old]
+            last = RulePick(id: old, kind: ["smallgame": "deer", "springturkey": "turkey"][old] ?? old)
+        }
+    }
+    public func encode(to e: Encoder) throws {
+        var c = e.container(keyedBy: K.self)
+        try c.encode(lat, forKey: .lat); try c.encode(lon, forKey: .lon)
+        try c.encodeIfPresent(name, forKey: .name); try c.encode(gps, forKey: .gps)
+        try c.encodeIfPresent(fixedAt, forKey: .fixedAt)
+        try c.encode(ruleBy, forKey: .ruleBy); try c.encode(last, forKey: .last)
+        try c.encodeIfPresent(areaOverride, forKey: .areaOverride)
+    }
+
+    public var whereabouts: Whereabouts { Locator.locate(lat: lat, lon: lon) }
+    /// The rules of the state the spot is in; nil outside the five.
+    public var stateRules: StateRules? { whereabouts.rules }
+    public var area: Area { areaOverride ?? whereabouts.area ?? .south }
+
+    /// What you're hunting here: this state's own pick, else the last pick carried over.
+    public var rule: HuntRule? {
+        guard let s = stateRules else { return nil }
+        if let id = ruleBy[s.code] { return s.rule(id) }
+        return s.match(id: last.id, kind: last.kind)
+    }
+
+    public mutating func pick(_ r: HuntRule) {
+        if let s = stateRules { ruleBy[s.code] = r.id }
+        last = RulePick(id: r.id, kind: r.kind)
+    }
+
+    /// The rule here closest to a pick (a widget's "Deer" in North Dakota).
+    public func rule(matching p: RulePick?) -> HuntRule? {
+        guard let p else { return rule }
+        return stateRules?.match(id: p.id, kind: p.kind)
+    }
+
+    /// Legal hours on a date. nil outside the five states or for a rule with no hours.
+    public func hours(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours? {
+        guard let s = stateRules, let rr = r ?? rule else { return nil }
+        let w = whereabouts
+        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county)
     }
 
     /// Status at `now`: before today's opening, open until today's close, or
-    /// after close and counting to tomorrow's opening.
-    public func status(at now: Date = Date(), rules r: RuleSet? = nil) -> HoursStatus {
+    /// after close and counting to tomorrow's opening. nil when there's
+    /// nothing to count (no hours for this rule, or outside the map).
+    public func status(at now: Date = Date(), rule r: HuntRule? = nil) -> HoursStatus? {
         let today = Central.today(now)
-        let h = hours(on: today, rules: r)
+        guard let h = hours(on: today, rule: r) else { return nil }
         if now < h.open {
-            let y = hours(on: today.adding(days: -1), rules: r)
+            guard let y = hours(on: today.adding(days: -1), rule: r) else { return nil }
             return HoursStatus(state: .before, since: y.close, target: h.open, hours: h)
         }
         if now < h.close { return HoursStatus(state: .open, since: h.open, target: h.close, hours: h) }
-        let t = hours(on: today.adding(days: 1), rules: r)
+        guard let t = hours(on: today.adding(days: 1), rule: r) else { return nil }
         return HoursStatus(state: .after, since: h.close, target: t.open, hours: t)
     }
 
     /// Every open/close instant from `from` for `days` days: the moments a
     /// widget timeline must refresh at.
-    public func transitions(from: Date, days: Int, rules r: RuleSet? = nil) -> [Date] {
+    public func transitions(from: Date, days: Int, rule r: HuntRule? = nil) -> [Date] {
         let d0 = Central.today(from)
         return (0..<days).flatMap { i -> [Date] in
-            let h = hours(on: d0.adding(days: i), rules: r)
+            guard let h = hours(on: d0.adding(days: i), rule: r) else { return [] }
             return [h.open, h.close]
         }.filter { $0 > from }
     }

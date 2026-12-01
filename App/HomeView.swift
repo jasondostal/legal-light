@@ -7,18 +7,26 @@ struct HomeView: View {
     @State private var settings = false
     @AppStorage("icon.followRules") private var followIcon = false
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
+    /// 1.1's "five states now" card, for people who had 1.0.
+    @AppStorage("seenWhatsNew.1.1") private var seenWhatsNew = false
 
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
-                if !seenDisclaimer { FirstRunNote { withAnimation(.snappy) { seenDisclaimer = true } } }
+                if !seenDisclaimer {
+                    FirstRunNote { withAnimation(.snappy) { seenDisclaimer = true; seenWhatsNew = true } }
+                } else if !seenWhatsNew {
+                    WhatsNewCard { withAnimation(.snappy) { seenWhatsNew = true } }
+                }
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
                 HuntButton(spot: model.spot)
-                RulePicker(selection: model.spot.rules) { r in
-                    model.setRules(r)
-                    if followIcon { AppIconChoice.apply(.forRules(r)) }
+                if let s = model.spot.stateRules, let r = model.spot.rule {
+                    RulePicker(state: s, selection: r) { r in
+                        model.setRule(r)
+                        if followIcon, let c = AppIconChoice.forRule(r) { IconSwitch.shared.apply(c) }
+                    }
                 }
                 DayBar(spot: model.spot).id("daybar")
                 ZoneMap(spot: model.spot) { lat, lon in model.setCoordinates(lat: lat, lon: lon) }
@@ -41,18 +49,21 @@ struct HomeView: View {
             if CommandLine.arguments.contains("-settings") { settings = true }
             if CommandLine.arguments.contains("-store") { Task { await HuntLive.endAll() } }
             if CommandLine.arguments.contains("-hunttest") { Task { try? await HuntLive.startTest(model.spot) } }
+            if CommandLine.arguments.contains("-whatsnew") { seenDisclaimer = true; seenWhatsNew = false }
             #endif
         }
         }
         .background(Theme.night.ignoresSafeArea())
+        .overlay(alignment: .top) { IconToast() }
         .sheet(isPresented: $picking) { LocationSheet().environment(model) }
         .sheet(isPresented: $settings) { SettingsSheet().environment(model) }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let code = model.spot.stateRules?.code
+        return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("// ~/wi/shooting-hours").font(.pixel(11)).foregroundStyle(Theme.mallard)
+                Text("// ~/\((code ?? "map").lowercased())/shooting-hours").font(.pixel(11)).foregroundStyle(Theme.mallard)
                 Spacer()
                 Button { settings = true } label: {
                     Image(systemName: "gearshape").font(.system(size: 21)).foregroundStyle(Theme.reed)
@@ -66,7 +77,9 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Legal Light").font(.mono(26, .bold)).foregroundStyle(Theme.bone)
-                    Text("Wisconsin shooting hours").font(.mono(14, .medium)).foregroundStyle(Theme.lantern)
+                    Text(code.map { "\(Rulebook.name($0)) shooting hours" } ?? "Shooting hours")
+                        .font(.mono(14, .medium)).foregroundStyle(Theme.lantern)
+                        .contentTransition(.opacity)
                 }
                 Spacer()
                 Button { picking = true } label: {
@@ -87,27 +100,59 @@ struct HomeView: View {
     }
 }
 
-// MARK: - shown once, on first launch (no click-through, no repeats)
+// MARK: - notes at the top, each shown once
+
+/// An amber-barred note, the web page's callout.
+struct Callout<Content: View>: View {
+    var color: Color = Theme.lantern
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) { content }
+            .padding(.vertical, 12).padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(color.opacity(0.06))
+            .overlay(alignment: .leading) { Rectangle().fill(color).frame(width: 3) }
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+struct CalloutButton: View {
+    let title: String
+    var color: Color = Theme.lantern
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(.mono(13, .bold)).foregroundStyle(Theme.ink)
+                .padding(.horizontal, 14).padding(.vertical, 7)
+                .background(color, in: RoundedRectangle(cornerRadius: 7))
+        }
+        .buttonStyle(.plain)
+    }
+}
 
 struct FirstRunNote: View {
     let dismiss: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        Callout {
             (Text("Heads up. ").bold().foregroundStyle(Theme.lantern)
-             + Text("Legal Light reads the Wisconsin DNR's published shooting hours tables, but it isn't the law. Check the regulations and season dates, and give yourself a margin."))
+             + Text("Legal Light reads each state's published shooting hours rules and tables, but it isn't the law. Check the regulations and season dates, and give yourself a margin."))
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Button(action: dismiss) {
-                Text("Got it").font(.mono(13, .bold)).foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 14).padding(.vertical, 7)
-                    .background(Theme.lantern, in: RoundedRectangle(cornerRadius: 7))
-            }
-            .buttonStyle(.plain)
+            CalloutButton(title: "Got it", action: dismiss)
         }
-        .padding(.vertical, 12).padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.lantern.opacity(0.06))
-        .overlay(alignment: .leading) { Rectangle().fill(Theme.lantern).frame(width: 3) }
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+struct WhatsNewCard: View {
+    let dismiss: () -> Void
+    var body: some View {
+        Callout(color: Theme.mallard) {
+            Text("NEW: FIVE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
+            Text("Legal Light now covers Minnesota, North Dakota, Illinois and Michigan as well as Wisconsin. The state follows your spot, and each state remembers what you hunt there.")
+                .font(.mono(12)).foregroundStyle(Theme.bone)
+            Text("Wisconsin now has every rule too: pheasant (9 a.m. opener), coyote/fox/raccoon, and the DNR properties with their own closes.")
+                .font(.mono(12)).foregroundStyle(Theme.reed)
+            CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)
+        }
     }
 }
 
@@ -119,6 +164,7 @@ struct HuntButton: View {
     @State private var error: String?
 
     var body: some View {
+        let st = spot.status(at: Clock.now)
         VStack(alignment: .leading, spacing: 6) {
             Button {
                 Task {
@@ -132,7 +178,7 @@ struct HuntButton: View {
                     Image(systemName: running ? "stop.fill" : "play.fill")
                     Text(running ? "End hunt countdown" : "Start hunt countdown")
                     Spacer()
-                    Text(running ? runningNote : "Dynamic Island + lock screen").font(.mono(11)).opacity(0.75)
+                    Text(running ? runningNote(st) : "Dynamic Island + lock screen").font(.mono(11)).opacity(0.75)
                 }
                 .font(.mono(14, .bold))
                 .foregroundStyle(running ? Theme.bone : Theme.ink)
@@ -141,39 +187,99 @@ struct HuntButton: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(running ? Theme.mallardDim : .clear))
             }
             .buttonStyle(.plain)
+            .disabled(st == nil && !running)
+            .opacity(st == nil && !running ? 0.4 : 1)
             .sensoryFeedback(.success, trigger: running)
             if let error { Text(error).font(.mono(11)).foregroundStyle(Theme.lantern) }
-            else if !running {
-                let wait = spot.status(at: Clock.now).target.timeIntervalSince(Clock.now)
-                if spot.status(at: Clock.now).state != .open && wait > 8 * 3600 {
-                    Text("Live Activities last 8 hours, so start it when you head out.").font(.mono(11)).foregroundStyle(Theme.comment)
-                }
+            else if !running, let st, st.state != .open, st.target.timeIntervalSince(Clock.now) > 8 * 3600 {
+                Text("Live Activities last 8 hours, so start it when you head out.").font(.mono(11)).foregroundStyle(Theme.comment)
             }
         }
         .onAppear { running = HuntLive.isRunning }
     }
 
     /// While a hunt runs, say what it's counting to rather than where it shows.
-    private var runningNote: String {
-        let st = spot.status(at: Clock.now)
-        return st.state == .open ? "until close at \(Fmt.time(st.target))" : "legal light at \(Fmt.time(st.target))"
+    private func runningNote(_ st: HoursStatus?) -> String {
+        guard let st else { return "" }
+        return st.state == .open ? "until close at \(Fmt.time(st.target, st.hours))" : "legal light at \(Fmt.time(st.target, st.hours))"
     }
 }
 
-// MARK: - rule sets
+// MARK: - rule sets: the state's own
 
 struct RulePicker: View {
-    let selection: RuleSet
-    let pick: (RuleSet) -> Void
+    let state: StateRules
+    let selection: HuntRule
+    let pick: (HuntRule) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Segmented(items: RuleSet.allCases.map { ($0.rawValue, $0.short) }, selected: selection.rawValue) {
-                pick(RuleSet(rawValue: $0)!)
+        let today = Central.today(Clock.now)
+        VStack(alignment: .leading, spacing: 8) {
+            Chips(items: state.rules.map { ($0.id, $0.short) }, selected: selection.id) { id in
+                if let r = state.rules.first(where: { $0.id == id }) { pick(r) }
             }
-            Text("\(selection.covers). \(selection.rule).")
-                .font(.mono(12)).foregroundStyle(Theme.comment)
+            Group {
+                if let n = selection.note { Text(Describe.rich(n)) }
+                if selection.inSeason(today) == false {
+                    Text("Today is outside that season.").foregroundStyle(Theme.lantern)
+                }
+                if today.y != 2026 && today.y != 2027 {
+                    Text("Season dates and day rules follow the 2026-27 regulations.").foregroundStyle(Theme.lantern)
+                }
+            }
+            .font(.mono(12)).foregroundStyle(Theme.comment)
         }
+        .animation(.snappy, value: selection.id)
+    }
+}
+
+/// Wrapping chips: up to seven rule sets per state, any width.
+struct Chips: View {
+    let items: [(id: String, label: String)]
+    let selected: String
+    let pick: (String) -> Void
+    var body: some View {
+        Flow(spacing: 6) {
+            ForEach(items, id: \.id) { it in
+                let on = it.id == selected
+                Button { pick(it.id) } label: {
+                    Text(it.label)
+                        .font(.mono(13, on ? .bold : .regular))
+                        .foregroundStyle(on ? Theme.ink : Theme.bone)
+                        .lineLimit(1)
+                        .padding(.horizontal, 12).frame(minHeight: 36)
+                        .background(on ? Theme.lantern : Theme.night, in: RoundedRectangle(cornerRadius: 7))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(on ? .clear : Theme.line))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("rule-\(it.id)")
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+/// Left-to-right, wrapping to the next line when a row fills.
+struct Flow: Layout {
+    var spacing: CGFloat = 6
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        rows(proposal.width ?? .infinity, subviews).size
+    }
+    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (i, p) in rows(b.width, subviews).points.enumerated() {
+            subviews[i].place(at: CGPoint(x: b.minX + p.x, y: b.minY + p.y), proposal: .unspecified)
+        }
+    }
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> (points: [CGPoint], size: CGSize) {
+        var pts: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, maxX: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > width { x = 0; y += rowH + spacing; rowH = 0 }
+            pts.append(CGPoint(x: x, y: y))
+            x += s.width + spacing; rowH = max(rowH, s.height); maxX = max(maxX, x - spacing)
+        }
+        return (pts, CGSize(width: maxX, height: y + rowH))
     }
 }
 
@@ -186,65 +292,146 @@ struct CountdownCard: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
-            let st = spot.status(at: Clock.adjust(ctx.date))
-            let c = Theme.color(st.state)
-            let w = spot.whereabouts
-            let z = LongitudeZone.at(lon: spot.lon)
+            let now = Clock.adjust(ctx.date)
+            let st = spot.status(at: now)
             VStack(spacing: 0) {
-                VStack(spacing: 4) {
-                    Text(spot.rules.label.uppercased()).font(.pixel(11)).kerning(1.5).foregroundStyle(Theme.bone)
-                    if isDefault {
-                        Button(action: setSpot) {
-                            Text("\(spot.name ?? "Stevens Point"), the default. Set your spot").font(.mono(12)).foregroundStyle(Theme.lantern)
-                        }.buttonStyle(.plain)
-                    } else if !w.inside {
-                        Text("Outside Wisconsin: these are Wisconsin hours").font(.mono(12)).foregroundStyle(Theme.lantern)
-                    } else {
-                        Text("\(spot.name ?? "Your spot") · \(w.county ?? "") Co.").font(.mono(12)).foregroundStyle(Theme.reed)
-                    }
-                }
-                .padding(.bottom, 10)
-                .frame(maxWidth: .infinity)
-                .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
-
-                Text(st.state == .open ? "SHOOTING HOURS" : st.state == .before ? "LEGAL LIGHT IN" : "DONE FOR TODAY")
-                    .font(.pixel(13)).kerning(2).foregroundStyle(c)
-                    .padding(.top, 14)
-                Text(Fmt.duration(st.target.timeIntervalSince(Clock.adjust(ctx.date))))
-                    .font(.mono(72, .bold)).kerning(-2)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.countColor(st.state))
-                    .minimumScaleFactor(0.5).lineLimit(1)
-                Text(st.state == .open ? "closes at \(Fmt.time(st.target))" : "opens at \(Fmt.time(st.target))\(st.state == .after ? " tomorrow" : "")")
-                    .font(.mono(14)).foregroundStyle(Theme.reed)
-                    .padding(.bottom, 14)
-
-                HStack(alignment: .top) {
-                    VStack(spacing: 2) {
-                        Text("OPENS").font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.reed)
-                        BigTime(date: st.hours.open, size: 34, color: st.state == .open ? Theme.bone : c)
-                    }.frame(maxWidth: .infinity)
-                    VStack(spacing: 2) {
-                        Text("CLOSES").font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.reed)
-                        BigTime(date: st.hours.close, size: 34, color: st.state == .open ? c : Theme.bone)
-                    }.frame(maxWidth: .infinity)
-                }
-                .padding(.top, 12)
-                .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-
-                Text("\(spot.area.name) area (\(spot.area.reference.name) table), zone \(z.id), +\(z.minutes) min.")
-                    .font(.mono(11)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
-                    .padding(.top, 10)
-                Text(st.hours.source == .dnr ? "Read from the DNR's published \(String(st.hours.date.y)) table."
-                                             : "Computed the DNR's way: no \(String(st.hours.date.y)) table in the app yet.")
-                    .font(.mono(10)).foregroundStyle(st.hours.source == .dnr ? Theme.comment : Theme.lantern)
-                    .padding(.top, 2)
+                context(now)
+                    .padding(.bottom, 10)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
+                if let st { counting(st, now) }
+                else if spot.rule?.none == true { anytime }
+                else { offMap }
             }
             .padding(16)
             .frame(maxWidth: .infinity)
             .background(Theme.panel, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Theme.line))
         }
+    }
+
+    /// Which game and which spot these times are for, on top of the board, so
+    /// nobody has to scroll down to trust the big number.
+    @ViewBuilder private func context(_ now: Date) -> some View {
+        let w = spot.whereabouts
+        VStack(spacing: 4) {
+            Text(([Rulebook.name(w.state)] + (spot.rule.map { [$0.short] } ?? [])).joined(separator: " · ").uppercased())
+                .font(.pixel(11)).kerning(1.5).foregroundStyle(Theme.bone).multilineTextAlignment(.center)
+            if isDefault {
+                Button(action: setSpot) {
+                    Text("\(spot.name ?? "Stevens Point"), the default. Set your spot").font(.mono(12)).foregroundStyle(Theme.lantern)
+                }.buttonStyle(.plain)
+            } else {
+                let place = [spot.name ?? "Your spot", w.county.map { "\($0) Co." }].compactMap { $0 }.joined(separator: " · ")
+                if spot.gps, let at = spot.fixedAt {
+                    let age = now.timeIntervalSince(at)
+                    (Text(place) + Text(" · GPS \(Self.ago(age))").foregroundStyle(age > 6 * 3600 ? Theme.lantern : Theme.reed))
+                        .font(.mono(12)).foregroundStyle(Theme.reed)
+                } else {
+                    Text(place).font(.mono(12)).foregroundStyle(Theme.reed)
+                }
+                if w.snapped { Text("On the water: hours from the nearest county").font(.mono(11)).foregroundStyle(Theme.comment) }
+            }
+        }
+    }
+
+    static func ago(_ t: TimeInterval) -> String {
+        let m = Int(t / 60)
+        return m < 1 ? "just now" : m < 60 ? "\(m) min ago" : m < 1440 ? "\(m / 60) hr ago" : "\(m / 1440) d ago"
+    }
+
+    @ViewBuilder private func counting(_ st: HoursStatus, _ now: Date) -> some View {
+        let c = Theme.color(st.state)
+        let h = st.hours
+        Text(st.state == .open ? "SHOOTING HOURS" : st.state == .before ? "LEGAL LIGHT IN" : "DONE FOR TODAY")
+            .font(.pixel(13)).kerning(2).foregroundStyle(c)
+            .padding(.top, 14)
+        Text(Fmt.duration(st.target.timeIntervalSince(now)))
+            .font(.mono(72, .bold)).kerning(-2)
+            .monospacedDigit()
+            .foregroundStyle(Theme.countColor(st.state))
+            .minimumScaleFactor(0.5).lineLimit(1)
+        Text(st.state == .open ? "closes at \(Fmt.time(st.target, h))" : "opens at \(Fmt.time(st.target, h))\(st.state == .after ? " tomorrow" : "")")
+            .font(.mono(14)).foregroundStyle(Theme.reed)
+            .padding(.bottom, 14)
+
+        HStack(alignment: .top) {
+            tile(st.state == .after ? "OPENS TOMORROW" : "OPENS", h.open, h, fixed: h.fixedOpen, color: st.state == .open ? Theme.bone : c)
+            tile(st.state == .after ? "CLOSES TOMORROW" : "CLOSES", h.close, h, fixed: h.fixedClose, color: st.state == .open ? c : Theme.bone)
+        }
+        .padding(.top, 12)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+
+        let notes = Self.notes(spot: spot, h: h)
+        if !notes.isEmpty {
+            Callout {
+                ForEach(notes.indices, id: \.self) { i in Text(Describe.rich(notes[i])).font(.mono(12)).foregroundStyle(Theme.bone) }
+            }
+            .padding(.top, 12)
+        }
+
+        let how = Describe.how(h)
+        VStack(spacing: 2) {
+            Text(how.method).font(.mono(11)).foregroundStyle(Theme.reed)
+            Text(how.source).font(.mono(10))
+                .foregroundStyle(h.source == .computed || h.source == .reference ? Theme.lantern : Theme.comment)
+        }
+        .multilineTextAlignment(.center)
+        .padding(.top, 10)
+    }
+
+    private func tile(_ label: String, _ d: Date, _ h: LegalHours, fixed: Bool, color: Color) -> some View {
+        VStack(spacing: 2) {
+            Text(label).font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.reed)
+            BigTime(date: d, size: 34, color: color, tz: h.tz)
+            if fixed { Text("FIXED TIME").font(.pixel(8)).kerning(1).foregroundStyle(Theme.lantern) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The lines that belong next to the big number when today isn't the usual
+    /// rule or the land can change it (web: renderAlert).
+    static func notes(spot: Spot, h: LegalHours) -> [String] {
+        var out: [String] = []
+        for s in Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon) {
+            let t = s.closeMin == 720 ? "noon." : Fmt.minutes(s.closeMin)
+            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text +
+                       (s.today ? ". <b>Today it closes at \(t)</b>" : ". Not today."))
+        }
+        if let why = h.why, h.fixedOpen || h.fixedClose { out.append(why) }
+        if let site = h.site { out.append(site) }
+        if h.method == .mitable, let county = h.county, let z = h.miZone {
+            let w = spot.whereabouts
+            let km = Locator.miLineKm(lat: spot.lat, lon: spot.lon, county: county)
+            if w.snapped {
+                out.append("On the water: zone \(z) comes from the nearest county, \(county). Zone lines on the lakes are only drawn on the DNR's map.")
+            } else if km < 1.5 {
+                out.append("You're \(km < 0.1 ? "right at" : String(format: "%.1f km from", km)) a zone line. Michigan's zones follow county lines: you're in \(county) County, zone \(z). The next county over is 6 minutes different.")
+            }
+        }
+        if let n = Rulebook.states[h.state]?.stateNote { out.append(n) }
+        return out
+    }
+
+    private var anytime: some View {
+        VStack(spacing: 6) {
+            Text("NO SHOOTING HOURS").font(.pixel(13)).kerning(2).foregroundStyle(Theme.mallard).padding(.top, 14)
+            Text("Any time").font(.mono(56, .bold)).kerning(-2).foregroundStyle(Theme.bone).minimumScaleFactor(0.5).lineLimit(1)
+            Text("day or night, with the exceptions under the buttons below").font(.mono(13)).foregroundStyle(Theme.reed)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.bottom, 6)
+    }
+
+    private var offMap: some View {
+        VStack(spacing: 8) {
+            Text("OUTSIDE THE MAP").font(.pixel(13)).kerning(2).foregroundStyle(Theme.lantern).padding(.top, 14)
+            Text("—").font(.mono(56, .bold)).foregroundStyle(Theme.reed)
+            Text("Legal Light covers Wisconsin, Minnesota, North Dakota, Illinois and Michigan. Pick a spot in one of them.")
+                .font(.mono(13)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
+            CalloutButton(title: "Set your spot", action: setSpot).padding(.top, 4)
+        }
+        .padding(.bottom, 6)
     }
 }
 
@@ -256,57 +443,63 @@ struct DayBar: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { ctx in
             let today = Central.today(Clock.adjust(ctx.date))
-            let h = spot.hours(on: today)
-            let sun = h.localSun
-            let t0 = h.open.addingTimeInterval(-75 * 60), t1 = h.close.addingTimeInterval(75 * 60)
-            VStack(alignment: .leading, spacing: 8) {
-                SectionHead(text: "Today, \(Fmt.day(today))")
-                GeometryReader { g in
-                    let W = g.size.width
-                    let x = { (d: Date?) -> CGFloat in
-                        guard let d else { return 0 }
-                        return max(0, min(W, CGFloat(d.timeIntervalSince(t0) / t1.timeIntervalSince(t0)) * W))
-                    }
-                    ZStack(alignment: .topLeading) {
-                        Rectangle().fill(Theme.darkFill).frame(height: 22).offset(y: 18)
-                        Rectangle().fill(Theme.twilight)
-                            .frame(width: x(sun.civilDusk) - x(sun.civilDawn), height: 22).offset(x: x(sun.civilDawn), y: 18)
-                        Rectangle().fill(Theme.dayFill)
-                            .frame(width: x(sun.sunset) - x(sun.sunrise), height: 22).offset(x: x(sun.sunrise), y: 18)
-                        Rectangle().fill(Theme.mallard)
-                            .frame(width: x(h.close) - x(h.open), height: 6).offset(x: x(h.open), y: 26)
-                        Text(Fmt.time(h.open, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
-                            .fixedSize().position(x: x(h.open), y: 7)
-                        Text(Fmt.time(h.close, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
-                            .fixedSize().position(x: x(h.close), y: 7)
-                        if Clock.adjust(ctx.date) > t0 && Clock.adjust(ctx.date) < t1 {
-                            Rectangle().fill(Theme.lantern).frame(width: 2, height: 30).offset(x: x(Clock.adjust(ctx.date)) - 1, y: 14)
-                        }
-                        ForEach(ticks(t0, t1), id: \.self) { t in
-                            Text(hourLabel(t)).font(.mono(9)).foregroundStyle(Theme.comment)
-                                .fixedSize().position(x: x(t), y: 52)
-                        }
-                    }
-                }
-                .frame(height: 60)
-                HStack(spacing: 12) {
-                    key(Theme.mallard, "legal"); key(Theme.dayFill, "sun up"); key(Theme.twilight, "civil twilight"); key(Theme.lantern, "now")
-                }
-                .font(.mono(10)).foregroundStyle(Theme.reed)
+            if let h = spot.hours(on: today) {
+                bar(h, today, Clock.adjust(ctx.date))
             }
-            .panel()
         }
     }
 
-    private func ticks(_ a: Date, _ b: Date) -> [Date] {
-        let cal = Central.calendar
+    private func bar(_ h: LegalHours, _ today: YMD, _ now: Date) -> some View {
+        let sun = h.localSun
+        let t0 = h.open.addingTimeInterval(-75 * 60), t1 = h.close.addingTimeInterval(75 * 60)
+        return VStack(alignment: .leading, spacing: 8) {
+            SectionHead(text: "Today, \(Fmt.day(today))")
+            GeometryReader { g in
+                let W = g.size.width
+                let x = { (d: Date?) -> CGFloat in
+                    guard let d else { return 0 }
+                    return max(0, min(W, CGFloat(d.timeIntervalSince(t0) / t1.timeIntervalSince(t0)) * W))
+                }
+                ZStack(alignment: .topLeading) {
+                    Rectangle().fill(Theme.darkFill).frame(height: 22).offset(y: 18)
+                    Rectangle().fill(Theme.twilight)
+                        .frame(width: x(sun.civilDusk) - x(sun.civilDawn), height: 22).offset(x: x(sun.civilDawn), y: 18)
+                    Rectangle().fill(Theme.dayFill)
+                        .frame(width: x(sun.sunset) - x(sun.sunrise), height: 22).offset(x: x(sun.sunrise), y: 18)
+                    Rectangle().fill(Theme.mallard)
+                        .frame(width: x(h.close) - x(h.open), height: 6).offset(x: x(h.open), y: 26)
+                    Text(Fmt.time(h.open, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
+                        .fixedSize().position(x: x(h.open), y: 7)
+                    Text(Fmt.time(h.close, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
+                        .fixedSize().position(x: x(h.close), y: 7)
+                    if now > t0 && now < t1 {
+                        Rectangle().fill(Theme.lantern).frame(width: 2, height: 30).offset(x: x(now) - 1, y: 14)
+                    }
+                    ForEach(ticks(t0, t1, h.tz), id: \.self) { t in
+                        Text(hourLabel(t, h.tz)).font(.mono(9)).foregroundStyle(Theme.comment)
+                            .fixedSize().position(x: x(t), y: 52)
+                    }
+                }
+            }
+            .frame(height: 60)
+            HStack(spacing: 12) {
+                key(Theme.mallard, "legal"); key(Theme.dayFill, "sun up"); key(Theme.twilight, "civil twilight"); key(Theme.lantern, "now")
+            }
+            .font(.mono(10)).foregroundStyle(Theme.reed)
+        }
+        .panel()
+    }
+
+    private func cal(_ tz: TimeZone) -> Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = tz; return c }
+    private func ticks(_ a: Date, _ b: Date, _ tz: TimeZone) -> [Date] {
+        let cal = cal(tz)
         var t = cal.nextDate(after: a, matching: DateComponents(minute: 0), matchingPolicy: .nextTime)!
         var out: [Date] = []
         while t < b { if cal.component(.hour, from: t) % 2 == 1 { out.append(t) }; t = t.addingTimeInterval(3600) }
         return out
     }
-    private func hourLabel(_ d: Date) -> String {
-        let h = Central.calendar.component(.hour, from: d)
+    private func hourLabel(_ d: Date, _ tz: TimeZone) -> String {
+        let h = cal(tz).component(.hour, from: d)
         return "\(h % 12 == 0 ? 12 : h % 12)\(h < 12 ? "a" : "p")"
     }
     private func key(_ c: Color, _ s: String) -> some View {
@@ -326,9 +519,14 @@ struct WeekCard: View {
 
     var body: some View {
         let days = (0..<7).map { first.adding(days: $0) }
-        let hours = days.map { spot.hours(on: $0) }
-        let computed = Set(hours.filter { $0.source == .computed }.map { $0.date.y })
-        VStack(alignment: .leading, spacing: 0) {
+        let hours = days.compactMap { spot.hours(on: $0) }
+        if hours.count == 7 { card(days, hours) }
+    }
+
+    private func card(_ days: [YMD], _ hours: [LegalHours]) -> some View {
+        let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .mitable && $0.source == .local) }
+        let anyFixed = hours.contains { $0.fixedOpen || $0.fixedClose }
+        return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 SectionHead(text: first == today ? "This week" : "Week of \(Fmt.day(first))")
                 Spacer()
@@ -349,25 +547,38 @@ struct WeekCard: View {
             ForEach(Array(zip(days, hours).enumerated()), id: \.offset) { i, pair in
                 let (d, h) = pair
                 let isToday = d == today
+                let est = estimated.contains(h)
                 HStack {
                     Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
                     Spacer()
-                    Text(Fmt.time(h.open) + (h.source == .computed ? "*" : " ")).frame(width: 84, alignment: .leading)
-                    Text(Fmt.time(h.close)).frame(width: 84, alignment: .leading)
+                    Text(Fmt.time(h.open, h) + (est ? "*" : " ")).frame(width: 84, alignment: .leading)
+                        .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
+                    Text(Fmt.time(h.close, h)).frame(width: 84, alignment: .leading)
+                        .foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
                 }
                 .font(.mono(13, isToday ? .bold : .regular)).monospacedDigit()
-                .foregroundStyle(Theme.bone)
                 .padding(.vertical, 8).padding(.horizontal, 6)
                 .background(isToday ? Theme.lantern.opacity(0.07) : .clear, in: RoundedRectangle(cornerRadius: 4))
                 .overlay(alignment: .bottom) { if i < 6 { Rectangle().fill(Theme.line).frame(height: 1) } }
             }
-            if !computed.isEmpty {
-                Text("* Computed the DNR's way: the app has no \(computed.sorted().map(String.init).joined(separator: "/")) table yet. Check the official one before you hunt.")
-                    .font(.mono(10)).foregroundStyle(Theme.lantern).padding(.top, 8)
+            if anyFixed {
+                Text("Amber: a fixed clock time that day (an opener, a 2 p.m. close).")
+                    .font(.mono(10)).foregroundStyle(Theme.comment).padding(.top, 8)
+            }
+            if let e = estimated.first {
+                Text(Self.estimateNote(e)).font(.mono(10)).foregroundStyle(Theme.lantern).padding(.top, 8)
             }
         }
         .panel()
         .sensoryFeedback(.selection, trigger: first)
+    }
+
+    static func estimateNote(_ h: LegalHours) -> String {
+        switch h.method {
+        case .wi: return "* Computed the DNR's way: the app has no \(String(h.date.y)) table yet. Check the official one before you hunt."
+        case .bismarck: return "* Outside NDGF's printed Bismarck table: computed from Bismarck's sun, can differ by 1-3 min."
+        default: return "* No printed table for these dates: sunrise and sunset at your spot, as the digest says."
+        }
     }
 
     /// ‹ week · date picker · week ›
@@ -407,25 +618,36 @@ struct SunCard: View {
     let spot: Spot
 
     var body: some View {
-        let h = spot.hours(on: Central.today(Clock.now))
-        let s = h.localSun
+        let today = Central.today(Clock.now)
+        let h = spot.hours(on: today)
+        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county) ?? Central.zone
+        let s = h?.localSun ?? Sun.times(today, lat: spot.lat, lon: spot.lon)
         let moon = Moon.phase(Clock.now)
         VStack(alignment: .leading, spacing: 8) {
             SectionHead(text: "Sun and moon here")
             Grid(alignment: .leading, verticalSpacing: 6) {
-                row("Civil dawn", Fmt.time(s.civilDawn))
-                row("Sunrise", Fmt.time(s.sunrise))
-                row("Sunset", Fmt.time(s.sunset))
-                row("Civil dusk", Fmt.time(s.civilDusk))
+                row("Civil dawn", Fmt.time(s.civilDawn, tz: tz))
+                row("Sunrise", Fmt.time(s.sunrise, tz: tz))
+                row("Sunset", Fmt.time(s.sunset, tz: tz))
+                row("Civil dusk", Fmt.time(s.civilDusk, tz: tz))
                 row("Moon", "\(moon.name), \(Int((moon.lit * 100).rounded()))% lit")
             }
-            if let lo = h.localOpen {
-                let diff = Int((h.open.timeIntervalSince(lo) / 60).rounded())
-                Text("Measured from the sun at your exact spot. The legal table opens \(diff == 0 ? "the same minute" : "\(abs(diff)) min \(diff > 0 ? "later" : "earlier")"), because it uses a reference town and whole-degree zones.")
-                    .font(.mono(10)).foregroundStyle(Theme.comment)
-            }
+            if let h { Text(Self.note(h)).font(.mono(10)).foregroundStyle(Theme.comment) }
         }
         .panel()
+    }
+
+    static func note(_ h: LegalHours) -> String {
+        if h.method == .local { return "This state uses the sun at your own spot: these are the same sunrise and sunset the legal times start from." }
+        guard let lo = h.localOpen else { return "" }
+        let diff = Int((h.open.timeIntervalSince(lo) / 60).rounded())
+        let why: String
+        switch h.method {
+        case .bismarck: why = "it uses Bismarck's sun and a distance correction"
+        case .mitable: why = "it uses one printed table for all of Zone A and whole-zone minutes"
+        default: why = "it uses a reference town and whole-degree zones"
+        }
+        return "Measured from the sun at your exact spot. The legal time opens \(diff == 0 ? "the same minute" : "\(abs(diff)) min \(diff > 0 ? "later" : "earlier")"), because \(why)."
     }
 
     @ViewBuilder private func row(_ k: String, _ v: String) -> some View {
@@ -450,23 +672,33 @@ enum Moon {
     }
 }
 
-// MARK: - the fine print
+// MARK: - the fine print, and where it all comes from
 
 struct Disclaimer: View {
     let spot: Spot
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let s = spot.stateRules
+        Callout {
             (Text("Not the law. ").bold().foregroundStyle(Theme.lantern)
-             + Text("The Wisconsin DNR's regulations and its published shooting hours tables govern. This app reads those tables and adds your zone's minutes; check the season dates and rules before you shoot, and allow yourself the margin."))
-            if spot.rules == .teal {
-                Text("Early teal is a short season in early September. Check this year's dates.")
+             + Text("\(Describe.agency(s?.code).prefix(1).uppercased() + Describe.agency(s?.code).dropFirst())'s regulations govern. This app reads their published rules and tables; check the season dates and rules before you shoot, and allow yourself the margin."))
+                .font(.mono(12)).foregroundStyle(Theme.bone)
+            if let s, !s.sources.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("SOURCES").font(.pixel(9)).kerning(1).foregroundStyle(Theme.reed)
+                    ForEach(s.sources.indices, id: \.self) { i in
+                        let src = s.sources[i]
+                        if src.count == 2, let url = URL(string: src[1]) {
+                            Link(destination: url) {
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Image(systemName: "arrow.up.right.square").font(.system(size: 11))
+                                    Text(src[0]).multilineTextAlignment(.leading)
+                                }
+                                .font(.mono(11)).foregroundStyle(Theme.mallard)
+                            }
+                        }
+                    }
+                }
             }
         }
-        .font(.mono(12)).foregroundStyle(Theme.bone)
-        .padding(.vertical, 10).padding(.horizontal, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.lantern.opacity(0.06))
-        .overlay(alignment: .leading) { Rectangle().fill(Theme.lantern).frame(width: 3) }
-        .clipShape(RoundedRectangle(cornerRadius: 6))
     }
 }

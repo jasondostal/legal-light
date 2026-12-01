@@ -22,32 +22,41 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         manager.delegate = self
         #if DEBUG
         let args = CommandLine.arguments
-        if let i = args.firstIndex(of: "-place"), i + 1 < args.count,
-           let p = Bundled.geo.places.first(where: { $0.name == args[i + 1] }) {
-            spot = Spot(lat: p.lat, lon: p.lon, name: p.name, rules: spot.rules); isDefaultSpot = false
+        // -place Town, or -place ST:Town for the other states
+        if let i = args.firstIndex(of: "-place"), i + 1 < args.count, let t = Towns.find(args[i + 1]) {
+            spot = spot.moved(lat: t.lat, lon: t.lon, name: t.name, gps: false); isDefaultSpot = false
         }
-        if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let r = RuleSet(rawValue: args[i + 1]) { spot.rules = r }
+        if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
+           let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
         if let i = args.firstIndex(of: "-layer"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: "map.layer") }
         #endif
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
 
-    var whereabouts: Locate.Where { spot.whereabouts }
-    var duckZone: (zone: Locate.DuckZone, km: Double?)? { Locate.duckZone(lat: spot.lat, lon: spot.lon, where: whereabouts) }
+    var whereabouts: Whereabouts { spot.whereabouts }
 
-    func setRules(_ r: RuleSet) { spot.rules = r }
+    func setRule(_ r: HuntRule) { spot.pick(r) }
 
-    func setPlace(_ p: Geo.Place) {
-        spot = Spot(lat: p.lat, lon: p.lon, name: p.name, gps: false, rules: spot.rules)
+    func setTown(_ t: Towns.Town) {
+        spot = spot.moved(lat: t.lat, lon: t.lon, name: t.name, gps: false)
         isDefaultSpot = false
+    }
+
+    /// Jump to a state (its home town), keeping the picks.
+    func goTo(state code: String) {
+        guard let s = Rulebook.states[code], let t = Towns.find("\(code):\(s.home)") else { return }
+        setTown(t)
     }
 
     /// A spot tapped on the map.
     func setCoordinates(lat: Double, lon: Double) {
-        let near = Locate.nearestPlace(lat: lat, lon: lon)
-        let name = near.map { $0.km < 3 ? $0.place.name : "Near \($0.place.name)" } ?? "Map pin"
-        spot = Spot(lat: lat, lon: lon, name: name, gps: false, rules: spot.rules)
+        spot = spot.moved(lat: lat, lon: lon, name: Self.label(lat: lat, lon: lon) ?? "Map pin", gps: false)
         isDefaultSpot = false
+    }
+
+    /// "Baraboo", or "Near Baraboo" when the nearest town is more than 3 km off.
+    static func label(lat: Double, lon: Double) -> String? {
+        Locator.nearestTown(lat: lat, lon: lon).map { $0.km < 3 ? $0.name : "Near \($0.name)" }
     }
 
     /// One-shot GPS fix. Called from the button, and on launch when the saved
@@ -96,9 +105,7 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         guard let l = locs.last else { return }
         locating = false
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
-        let near = Locate.nearestPlace(lat: lat, lon: lon)
-        let name = near.map { $0.km < 3 ? $0.place.name : "Near \($0.place.name)" }
-        spot = Spot(lat: lat, lon: lon, name: name, gps: true, rules: spot.rules)
+        spot = spot.moved(lat: lat, lon: lon, name: Self.label(lat: lat, lon: lon), gps: true, fixedAt: l.timestamp)
         isDefaultSpot = false
     }
 

@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [.library(name: "HoursCore", targets: ["HoursCore"])],
     targets: [
-        .target(name: "HoursCore", resources: [.copy("Resources")]),
+        .target(name: "HoursCore", resources: [.copy("Data")]),
         .testTarget(name: "HoursCoreTests", dependencies: ["HoursCore"], resources: [.copy("Fixtures")]),
     ]
 )
