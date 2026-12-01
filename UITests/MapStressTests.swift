@@ -54,10 +54,18 @@ final class MapStressTests: XCTestCase {
 
             bringMapIntoView()
             // probe: the app must still answer, promptly
+            // The map pans across all five states now, so "Use this spot" can land
+            // outside Wisconsin, where the WI layer picker gives way to the state's.
+            let you = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'You:'")).firstMatch
+            XCTAssertTrue(you.waitForExistence(timeout: 5), "round \(round): app stopped answering")
+            print("STEP round \(round): \(you.label)")
             let duck = app.buttons["Duck zones"]
-            XCTAssertTrue(duck.waitForExistence(timeout: 5), "round \(round): app stopped answering")
-            duck.tap()
-            app.buttons["Hours zones"].tap()
+            if duck.exists {
+                duck.tap()
+                app.buttons["Hours zones"].tap()
+            } else {
+                XCTAssertTrue(app.buttons["Zoom in"].isHittable, "round \(round): map controls gone")
+            }
         }
     }
 }
