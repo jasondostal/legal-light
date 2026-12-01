@@ -21,7 +21,9 @@ struct ShootingHoursApp: App {
             root
                 .environment(model)
                 .preferredColorScheme(.dark)
-                .onChange(of: phase) { _, p in if p == .active { model.foreground() } }
+                .onChange(of: phase) { _, p in
+                    if p == .active { model.foreground() }
+                }
         }
     }
 }

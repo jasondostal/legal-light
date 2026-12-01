@@ -51,50 +51,32 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 
 }
 
-/// Changes the icon and says so with a small toast that fades by itself.
-@MainActor @Observable
+/// Changes the app icon. iOS confirms every change with its own modal "You
+/// have changed the icon" alert, drawn by the system outside the app: no
+/// public API suppresses it, and iOS cancels a change made while the app is
+/// leaving the foreground (tested 2026-12-01, error 3072). So the only lever
+/// is how often it fires: a change that follows the rule chips waits until
+/// the taps settle, so flicking through five rules costs one alert, not five,
+/// and nothing happens when the icon wouldn't change.
+@MainActor
 final class IconSwitch {
     static let shared = IconSwitch()
-    /// The icon just switched to, while the toast shows.
-    private(set) var toast: AppIconChoice?
-    private var hide: Task<Void, Never>?
+    private var settle: Task<Void, Never>?
 
+    /// A pick made in Settings: right away.
     func apply(_ c: AppIconChoice) {
+        settle?.cancel()
         guard UIApplication.shared.supportsAlternateIcons, c != AppIconChoice.current else { return }
         UIApplication.shared.setAlternateIconName(c.assetName) { _ in }
-        show(c)
     }
 
-    private func show(_ c: AppIconChoice) {
-        hide?.cancel()
-        withAnimation(.snappy) { toast = c }
-        hide = Task {
-            try? await Task.sleep(for: .seconds(1.8))
-            guard !Task.isCancelled else { return }
-            withAnimation(.easeOut(duration: 0.4)) { toast = nil }
-        }
-    }
-}
-
-/// "Icon → Mallard", with the icon, at the top of the screen; no tap needed.
-struct IconToast: View {
-    @State private var sw = IconSwitch.shared
-    var body: some View {
-        if let c = sw.toast {
-            HStack(spacing: 10) {
-                Image(c.preview).resizable().interpolation(.none)
-                    .frame(width: 28, height: 28)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                Text("Icon: \(c.label)").font(.mono(13, .bold)).foregroundStyle(Theme.bone)
-            }
-            .padding(.leading, 8).padding(.trailing, 14).padding(.vertical, 7)
-            .background(Theme.panel, in: Capsule())
-            .overlay(Capsule().stroke(Theme.line))
-            .shadow(color: .black.opacity(0.4), radius: 10, y: 4)
-            .padding(.top, 6)
-            .transition(.move(edge: .top).combined(with: .opacity))
-            .allowsHitTesting(false)
-            .accessibilityLabel("App icon changed to \(c.label)")
+    /// Following the rule chips: once the taps stop.
+    func follow(_ c: AppIconChoice) {
+        settle?.cancel()
+        settle = Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled, UIApplication.shared.applicationState == .active else { return }
+            apply(c)
         }
     }
 }
@@ -134,7 +116,7 @@ struct SettingsSheet: View {
                         Toggle(isOn: $follow) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Match what I'm hunting").font(.mono(14, .medium)).foregroundStyle(Theme.bone)
-                                Text("Waterfowl → mallard, deer → whitetail (or the squirrel if you picked it), small game & upland → squirrel, turkey → tom, teal → teal.")
+                                Text("Waterfowl → mallard, deer → whitetail (or the squirrel if you picked it), small game & upland → squirrel, turkey → tom, teal → teal. iOS confirms every icon change with its own alert, so it waits until you've settled on what you're hunting.")
                                     .font(.mono(11)).foregroundStyle(Theme.comment)
                             }
                         }

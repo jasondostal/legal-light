@@ -21,11 +21,11 @@ struct HomeView: View {
                     WhatsNewCard { withAnimation(.snappy) { seenWhatsNew = true } }
                 }
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
-                HuntButton(spot: model.spot)
+                if model.spot.status(at: Clock.now) != nil || HuntLive.isRunning { HuntButton(spot: model.spot) }
                 if let s = model.spot.stateRules, let r = model.spot.rule {
                     RulePicker(state: s, selection: r) { r in
                         model.setRule(r)
-                        if followIcon, let c = AppIconChoice.forRule(r) { IconSwitch.shared.apply(c) }
+                        if followIcon, let c = AppIconChoice.forRule(r) { IconSwitch.shared.follow(c) }
                     }
                 }
                 DayBar(spot: model.spot).id("daybar")
@@ -50,11 +50,15 @@ struct HomeView: View {
             if CommandLine.arguments.contains("-store") { Task { await HuntLive.endAll() } }
             if CommandLine.arguments.contains("-hunttest") { Task { try? await HuntLive.startTest(model.spot) } }
             if CommandLine.arguments.contains("-whatsnew") { seenDisclaimer = true; seenWhatsNew = false }
+            // -icon mallard: switch the app icon a second in (checks the toast, and iOS's own alert)
+            if let i = CommandLine.arguments.firstIndex(of: "-icon"), i + 1 < CommandLine.arguments.count,
+               let c = AppIconChoice(rawValue: CommandLine.arguments[i + 1]) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { IconSwitch.shared.apply(c) }
+            }
             #endif
         }
         }
         .background(Theme.night.ignoresSafeArea())
-        .overlay(alignment: .top) { IconToast() }
         .sheet(isPresented: $picking) { LocationSheet().environment(model) }
         .sheet(isPresented: $settings) { SettingsSheet().environment(model) }
     }
@@ -176,9 +180,10 @@ struct HuntButton: View {
             } label: {
                 HStack(spacing: 8) {
                     Image(systemName: running ? "stop.fill" : "play.fill")
-                    Text(running ? "End hunt countdown" : "Start hunt countdown")
-                    Spacer()
-                    Text(running ? runningNote(st) : "Dynamic Island + lock screen").font(.mono(11)).opacity(0.75)
+                    Text(running ? "End hunt countdown" : "Start hunt countdown").lineLimit(1).layoutPriority(1)
+                    Spacer(minLength: 6)
+                    Text(running ? runningNote(st) : "Island + lock screen").font(.mono(11)).opacity(0.75)
+                        .lineLimit(2).multilineTextAlignment(.trailing).minimumScaleFactor(0.8)
                 }
                 .font(.mono(14, .bold))
                 .foregroundStyle(running ? Theme.bone : Theme.ink)
