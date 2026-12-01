@@ -47,6 +47,7 @@ struct HomeView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .top) }
             }
             if CommandLine.arguments.contains("-settings") { settings = true }
+            if CommandLine.arguments.contains("-picker") { picking = true }
             if CommandLine.arguments.contains("-store") { Task { await HuntLive.endAll() } }
             if CommandLine.arguments.contains("-hunttest") { Task { try? await HuntLive.startTest(model.spot) } }
             if CommandLine.arguments.contains("-whatsnew") { seenDisclaimer = true; seenWhatsNew = false }

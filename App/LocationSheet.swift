@@ -78,7 +78,7 @@ struct LocationSheet: View {
                             HStack {
                                 Text(t.name).foregroundStyle(Theme.bone)
                                 Spacer()
-                                Text(t.county.map { "\($0) Co." } ?? Rulebook.name(t.state)).foregroundStyle(Theme.reed)
+                                Text(t.county.map { "\($0) Co.\(query.isEmpty ? "" : ", WI")" } ?? (query.isEmpty ? "" : t.state)).foregroundStyle(Theme.reed)
                             }
                         }
                     }
