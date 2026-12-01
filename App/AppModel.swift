@@ -26,6 +26,11 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         if let i = args.firstIndex(of: "-place"), i + 1 < args.count, let t = Towns.find(args[i + 1]) {
             spot = spot.moved(lat: t.lat, lon: t.lon, name: t.name, gps: false); isDefaultSpot = false
         }
+        // -at 44.70,-90.02: a spot by coordinates (store shots, map checks)
+        if let i = args.firstIndex(of: "-at"), i + 1 < args.count {
+            let c = args[i + 1].split(separator: ",").compactMap { Double($0) }
+            if c.count == 2 { spot = spot.moved(lat: c[0], lon: c[1], name: Self.label(lat: c[0], lon: c[1]), gps: false); isDefaultSpot = false }
+        }
         if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
            let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
         if let i = args.firstIndex(of: "-layer"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: "map.layer") }

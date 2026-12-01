@@ -121,7 +121,14 @@ struct ZoneMap: View {
             legend(st, zl)
         }
         .panel()
-        .onAppear { pulse = true; if shown == nil { shown = Self.context(spot) } }
+        .onAppear {
+            pulse = true; if shown == nil { shown = Self.context(spot) }
+            #if DEBUG
+            // -mapzoom 6: open zoomed in on the spot (screenshots)
+            if let i = CommandLine.arguments.firstIndex(of: "-mapzoom"), i + 1 < CommandLine.arguments.count,
+               let z = Double(CommandLine.arguments[i + 1]) { zoom = CGFloat(z); center = spotKm }
+            #endif
+        }
         // Follow the spot: after a GPS fix or a town pick, a zoomed-in map stayed
         // parked wherever you'd left it (east coast, in Jason's case). A spot in
         // another state flies the map there.
@@ -314,6 +321,7 @@ struct ZoneMap: View {
         }
         return VStack(alignment: .leading, spacing: 4) {
             t.font(.mono(12))
+            siteLines("WI", lat: lat, lon: lon)
             if d?.zone == .open {
                 Text("Open Water starts 500 ft off the mainland shore, rooted vegetation included. Closer in is the southern zone.")
                     .font(.mono(11)).foregroundStyle(Theme.comment)
@@ -340,12 +348,25 @@ struct ZoneMap: View {
                 : Text(q.name).bold().foregroundStyle(Theme.bone) + Text(" " + q.unit).foregroundStyle(Theme.reed)
             zt = i == 0 ? one : zt! + Text(" · ").foregroundStyle(Theme.reed) + one
         }
+        let onSite = !Locator.sitesAnyRule(st, lat: lat, lon: lon).isEmpty
         return VStack(alignment: .leading, spacing: 4) {
             t.font(.mono(12))
             if let zt { zt.font(.mono(12)) }
-            if st == "IL" && info != nil {
-                Text("State sites set their own, earlier closes.").font(.mono(11)).foregroundStyle(Theme.lantern)
+            siteLines(st, lat: lat, lon: lon)
+            if st == "IL" && info != nil && !onSite {
+                Text("State sites set their own, earlier closes; the hatched ones are on the map.").font(.mono(11)).foregroundStyle(Theme.lantern)
             }
+        }
+    }
+
+    /// The property a point is on and its own rule: "George W. Mead Wildlife
+    /// Area: waterfowl hunting closes at 1:00 p.m. daily (rest period…)".
+    @ViewBuilder private func siteLines(_ st: String, lat: Double, lon: Double) -> some View {
+        ForEach(Array(Locator.sitesAnyRule(st, lat: lat, lon: lon).enumerated()), id: \.offset) { _, x in
+            (Text(x.name).bold().foregroundStyle(Theme.lantern)
+             + Text(": " + (x.unit.map { "if you're on \($0), " } ?? "")).foregroundStyle(Theme.reed)
+             + Text(Describe.rich(x.text + ".")).foregroundStyle(Theme.bone))
+                .font(.mono(11))
         }
     }
 
@@ -367,8 +388,20 @@ struct ZoneMap: View {
         }
     }
 
+    @ViewBuilder private func legend(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
+        legendZones(st, zl)
+        if st == "WI" || st == "IL" {
+            HStack(spacing: 5) {
+                RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
+                    .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
+                    .frame(width: 10, height: 10)
+                Text("state property with its own hours")
+            }
+            .font(.mono(10)).foregroundStyle(Theme.reed)
+        }
+    }
     @ViewBuilder
-    private func legend(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
+    private func legendZones(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
         if st == "WI" {
             HStack(spacing: 14) {
                 switch layer {
@@ -517,6 +550,7 @@ extension MapScene {
                 ctx.stroke(dl, with: .color(Theme.bone), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
             }
         }
+        drawSites(&ctx, v)
         if let pick {
             let q = v.point(lat: pick.lat, lon: pick.lon)
             var cross = Path()
@@ -528,6 +562,29 @@ extension MapScene {
             ctx.fill(Path(ellipseIn: CGRect(x: q.x - 2.5, y: q.y - 2.5, width: 5, height: 5)), with: .color(Theme.bone))
         }
         drawLabels(&ctx, v)
+    }
+
+    /// Land with its own hours, hatched amber with a dashed edge: the state in
+    /// use bright, its neighbours' faint. One clip and one set of hatch lines
+    /// for everything on screen, so it costs the same however many there are.
+    private func drawSites(_ ctx: inout GraphicsContext, _ v: ZoneMap.ViewXf) {
+        let g = MapGeometry.shared, t = v.affine, vis = v.visible
+        for (st, list) in g.sites {
+            let on = st == self.ctx
+            var all = Path()
+            for x in list where x.box.intersects(vis) { all.addPath(x.path.applying(t)) }
+            guard !all.isEmpty else { continue }
+            ctx.drawLayer { c in
+                c.clip(to: all)
+                c.fill(all, with: .color(Theme.lantern.opacity(on ? 0.10 : 0.05)))
+                var hatch = Path()
+                let w = v.size.width, h = v.size.height, step: CGFloat = 6
+                var x0: CGFloat = -h
+                while x0 < w { hatch.move(to: CGPoint(x: x0, y: h)); hatch.addLine(to: CGPoint(x: x0 + h, y: 0)); x0 += step }
+                c.stroke(hatch, with: .color(Theme.lantern.opacity(on ? 0.55 : 0.25)), lineWidth: 1.2)
+            }
+            ctx.stroke(all, with: .color(Theme.lantern.opacity(on ? 0.9 : 0.4)), style: StrokeStyle(lineWidth: 1.1, dash: [3, 2]))
+        }
     }
 
     /// Where each state's name goes while zoomed out (the web page's), and a
@@ -657,6 +714,17 @@ extension MapScene {
             let q = v.point(lat: c.0, lon: c.1), n = Rulebook.name(self.ctx).uppercased()
             for dy in [0, -26, 28, -52, 54] as [CGFloat] {
                 if label(n, CGPoint(x: q.x, y: q.y + dy), size: 12, color: Theme.lantern, bold: true, kern: 1.5) { break }
+            }
+        }
+        // land with its own hours, by name, once zoomed in on its state
+        if v.zoom >= 2.4 {
+            let mine = Set(Locator.sitesAnyRule(self.ctx, lat: spot.lat, lon: spot.lon).map(\.name))
+            for x in MapGeometry.shared.sites[self.ctx] ?? [] {
+                let q = CGPoint(x: x.mid.x * v.s + v.tx, y: x.mid.y * v.s + v.ty)
+                guard q.x > -40, q.x < v.size.width + 40, q.y > -20, q.y < v.size.height + 20 else { continue }
+                let c = mine.contains(x.name) ? Theme.lantern : Theme.lantern.opacity(0.8)
+                _ = label(x.short, q, size: 10, color: c, bold: mine.contains(x.name))
+                    || label(x.short, CGPoint(x: q.x, y: q.y + 14), size: 10, color: c, bold: mine.contains(x.name))
             }
         }
         if v.zoom < 3 {
@@ -794,6 +862,22 @@ final class MapGeometry {
     let region: CGRect
     /// Official zone layers outside Wisconsin, Michigan's hours zones first.
     let zoneLayers: [String: [Zones]]
+    /// Land with its own hours (WI DNR properties, IL DNR sites), per state.
+    struct Site { let name: String; let short: String; let path: Path; let box: CGRect; let mid: CGPoint }
+    let sites: [String: [Site]]
+
+    /// "Horseshoe Lake SFWA": a site's name, short enough for the map.
+    static func siteShort(_ n: String) -> String {
+        var s = String(n.split(separator: ",").first ?? Substring(n))
+        s = s.replacingOccurrences(of: " (Alexander Co.)", with: "").replacingOccurrences(of: " (Madison Co.)", with: "")
+        for (a, b) in [("State Fish and Wildlife Management Area", "SFWMA"), ("State Fish and Wildlife Area", "SFWA"),
+                       ("State Wildlife Management Area", "SWMA"), ("State Natural Area", "SNA"), ("State Recreation Area", "SRA"),
+                       ("State Habitat Area", "SHA"), ("State Conservation Area", "SCA"), ("Fish and Wildlife Area", "FWA"),
+                       ("Wildlife Area", "WA"), ("State Park", "SP"), (" Project Lands and Waters", "")] {
+            s = s.replacingOccurrences(of: a, with: b)
+        }
+        return s
+    }
 
     func box(_ st: String) -> CGRect { boxes[st] ?? bounds }
 
@@ -908,6 +992,15 @@ final class MapGeometry {
             }
         }
         zoneLayers = zl
+
+        var ss: [String: [Site]] = [:]
+        for (st, list) in Rulebook.sites {
+            ss[st] = list.map { x in
+                let p = Self.polys(x.polys), b = p.boundingRect
+                return Site(name: x.name, short: Self.siteShort(x.name), path: p, box: b, mid: CGPoint(x: b.midX, y: b.midY))
+            }
+        }
+        sites = ss
     }
 }
 

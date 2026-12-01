@@ -19,8 +19,8 @@ final class StatesTests: XCTestCase {
             let inSeason: Bool?
             let sites: [String]?
         }
-        struct SHit: Decodable { let id: String; let today: Bool; let closeMin: Int }
-        struct S: Decodable { let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
+        struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int; let text: String }
+        struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
         let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]
     }
@@ -68,8 +68,9 @@ final class StatesTests: XCTestCase {
                     && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason
                 if c.st == "MI" { ok = ok && h.miZone == c.zone && h.tzAbbrev == c.tz }
                 if c.st == "WI" { ok = ok && h.wi?.zone.id == c.zone }
-                if c.st == "WI", let want = c.sites {
-                    let got = Locator.sites("WI", rule: r.id, c.ymd, lat: c.lat, lon: c.lon).map { $0.id + ($0.today ? "" : "-") }
+                if let want = c.sites {
+                    let got = Locator.sites(c.st, rule: r.id, c.ymd, lat: c.lat, lon: c.lon)
+                        .map { $0.id + ($0.today == nil ? "?" : $0.today! ? "" : "-") + "@\($0.closeMin)" }
                     ok = ok && got == want
                 }
             } else { ok = false }
@@ -84,16 +85,21 @@ final class StatesTests: XCTestCase {
     }
 
     func testSitesWithTheirOwnHours() {
-        var bad = 0, hits = 0
+        var bad = 0, hits = 0, ilHits = 0
         for c in Self.C.sites {
-            let got = Locator.sites("WI", rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)
+            let got = Locator.sites(c.st, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)
             hits += got.count
-            let a = got.map { "\($0.id)/\($0.today)/\($0.closeMin)" }, b = c.hits.map { "\($0.id)/\($0.today)/\($0.closeMin)" }
+            if c.st == "IL" { ilHits += got.count }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closeMin)/\($0.text)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closeMin)/\($0.text)" }
             if a != b { bad += 1; if bad < 10 { XCTFail("site \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0)
         XCTAssertGreaterThan(hits, 50)
         XCTAssertEqual(Rulebook.sites["WI"]?.count, 23)
+        XCTAssertGreaterThanOrEqual(Rulebook.sites["IL"]?.count ?? 0, 60)
+        XCTAssertGreaterThan(ilHits, 50)
+        XCTAssertTrue(Rulebook.states["IL"]!.rule("waterfowl").siteKnown)
     }
 
     func testCarryingAPickAcrossTheLine() {

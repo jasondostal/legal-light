@@ -49,8 +49,11 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     public let site: String?
     let table: String?, tableOff: [Int]?, deerTable: Bool
     let adjusts: Bool
+    /// The state's site layer covers this rule's land warning (Illinois
+    /// waterfowl): on a known site, its own line replaces `site`.
+    public let siteKnown: Bool
 
-    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, none, site, table, tableOff, deerTable, adjusts }
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, none, site, table, tableOff, deerTable, adjusts, siteKnown }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         id = try c.decode(String.self, forKey: .id)
@@ -69,6 +72,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         tableOff = try c.decodeIfPresent([Int].self, forKey: .tableOff)
         deerTable = try c.decodeIfPresent(Bool.self, forKey: .deerTable) ?? false
         adjusts = try c.decodeIfPresent(Bool.self, forKey: .adjusts) ?? false
+        siteKnown = try c.decodeIfPresent(Bool.self, forKey: .siteKnown) ?? false
     }
 
     /// No shooting hours at all (coyote, fox, raccoon).
@@ -90,8 +94,11 @@ public struct StateRules: Decodable, Sendable {
         let from: Int, to: Int
         let weekdays: Bool?
         let except: [Int]?
-        let close: Bound
-        let text: String
+        /// Wisconsin's rules carry the close and text; Illinois sites carry their own.
+        let close: Bound?
+        let text: String?
+        /// The sites name a seasonal time, not today's (Illinois).
+        let own: Bool?
     }
     /// One printed table: a start date and one value per day (minutes after midnight).
     struct DayTable: Sendable {
@@ -211,10 +218,14 @@ public struct ZoneLayer: Decodable, Sendable {
     public let features: [Feature]
 }
 
-/// Land with its own hours (Wisconsin NR 10.06 (6), (9)).
+/// Land with its own hours: Wisconsin DNR properties (NR 10.06 (6), (9)) and
+/// Illinois DNR sites whose waterfowl hours end early (17 Ill. Adm. Code 590).
 public struct Site: Decodable, Sendable {
     public let id: String, rule: String, name: String
     public let county: String?, unit: String?
+    /// Illinois: the site's own close (minutes after midnight) and text.
+    public let close: Int?
+    public let text: String?
     public let polys: [[Ring]]
     public let bb: [Double]
 }
@@ -545,8 +556,21 @@ public enum Locator {
         /// May hold <b>.
         public let text: String
         public let closeMin: Int
-        /// False when on the land and in the window, but the rule skips today.
-        public let today: Bool
+        /// False when on the land and in the window, but the rule skips today;
+        /// nil when the rule names a time for the season, not the day (Illinois).
+        public let today: Bool?
+    }
+
+    /// Every property at a point with its own hours, whatever the rule or date
+    /// (for the map's readout): name, unit, and its rule in words.
+    public static func sitesAnyRule(_ st: String, lat: Double, lon: Double) -> [(name: String, unit: String?, text: String)] {
+        guard let list = Rulebook.sites[st] else { return [] }
+        let S = Rulebook.states[st]
+        return list.compactMap { s in
+            let b = s.bb
+            guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { return nil }
+            return (s.name, s.unit, s.text ?? S?.siteRules[s.rule]?.text ?? "")
+        }
     }
 
     /// Land at this point with its own hours for this rule on this date.
@@ -558,8 +582,9 @@ public enum Locator {
             guard let sr = S.siteRules[s.rule], sr.rules.contains(rule), k >= sr.from, k <= sr.to else { continue }
             let b = s.bb
             guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
-            let today = !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
-            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: sr.text, closeMin: sr.close.clock ?? 0, today: today))
+            let today: Bool? = (sr.own ?? false) ? nil : !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
+            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: s.text ?? sr.text ?? "",
+                               closeMin: s.close ?? sr.close?.clock ?? 0, today: today))
         }
         return res
     }

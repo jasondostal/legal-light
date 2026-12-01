@@ -111,6 +111,14 @@ for (const st of S.ORDER) {
   ps.forEach((p) => spots.push(p));
 }
 edge.forEach((p) => spots.push(p));
+// a point inside some Illinois sites, so the hours cases carry Illinois site hits too
+for (const s of (SITES.IL || []).filter((_, i) => i % 8 === 0)) {
+  const [x0, y0, x1, y1] = s.bb;
+  search: for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) {
+    const lon = x0 + (x1 - x0) * i / 40, lat = y0 + (y1 - y0) * j / 40;
+    if (s.polys.some((p) => E.inRings(lon, lat, p))) { spots.push([lat, lon]); break search; }
+  }
+}
 const hcases = [];
 for (const [lat, lon] of spots) {
   const w = S.locateState(lat, lon, GEO, R);
@@ -118,7 +126,7 @@ for (const [lat, lon] of spots) {
   const st = w.state;
   for (const r of S.STATES[st].rules) for (const ymd of dts) {
     const h = S.hours(st, r.id, ymd, lat, lon, { area: w.area || 'south', county: w.county });
-    const sites = st === 'WI' ? S.sitesAt(st, r.id, ymd, lat, lon, SITES).map((s) => s.id + (s.today ? '' : '-') ) : [];
+    const sites = S.sitesAt(st, r.id, ymd, lat, lon, SITES).map((s) => s.id + (s.today === null ? '?' : s.today ? '' : '-') + '@' + s.closeMin);
     if (!h) { hcases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
     if (h.none) { hcases.push({ lat, lon, st, rule: r.id, ymd, none: true }); continue; }
     hcases.push({ lat, lon, st, rule: r.id, ymd, county: w.county || null, area: w.area || null,
@@ -127,9 +135,10 @@ for (const [lat, lon] of spots) {
       tz: h.tz || null, zone: h.zone ? h.zone.id : null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), sites });
   }
 }
-// 3. site rules: points inside every Wisconsin site, on dates around each window
+// 3. site rules: points inside every Wisconsin and Illinois site, on dates around each window
 const scases = [];
-for (const s of SITES.WI) {
+for (const s of SITES.WI.concat((SITES.IL || []).map((x) => ({ ...x, st: 'IL' })))) {
+  const st = s.st || 'WI';
   const [x0, y0, x1, y1] = s.bb;
   let pt = null;
   for (let i = 1; i < 40 && !pt; i++) for (let j = 1; j < 40 && !pt; j++) {
@@ -137,9 +146,9 @@ for (const s of SITES.WI) {
     for (const k in s.polys) if (E.inRings(lon, lat, s.polys[k])) { pt = [lat, lon]; break; }
   }
   if (!pt) continue;
-  for (const r of S.STATES.WI.rules) for (const ymd of dts) {
-    const hit = S.sitesAt('WI', r.id, ymd, pt[0], pt[1], SITES);
-    scases.push({ lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closeMin: h.closeMin })) });
+  for (const r of S.STATES[st].rules) for (const ymd of (st === 'WI' ? dts : dts.filter((_, i) => i % 4 === 0))) {
+    const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES);
+    scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closeMin: h.closeMin, text: h.text })) });
   }
 }
 // 4. matchRule: carrying a pick from one state to the next
