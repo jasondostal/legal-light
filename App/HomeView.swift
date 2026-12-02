@@ -9,6 +9,8 @@ struct HomeView: View {
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
     /// 1.1's "five states now" card, for people who had 1.0.
     @AppStorage("seenWhatsNew.1.1") private var seenWhatsNew = false
+    /// The dropdown open now (state or game), drawn over everything.
+    @State private var menu: DropKind? = nil
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -23,10 +25,7 @@ struct HomeView: View {
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
                 if model.spot.status(at: Clock.now) != nil || HuntLive.isRunning { HuntButton(spot: model.spot) }
                 if let s = model.spot.stateRules, let r = model.spot.rule {
-                    RulePicker(state: s, selection: r) { r in
-                        model.setRule(r)
-                        if followIcon, let c = AppIconChoice.forRule(r) { IconSwitch.shared.follow(c) }
-                    }
+                    RulePicker(state: s, selection: r, open: menu == .rule) { withAnimation(.snappy(duration: 0.22)) { menu = .rule } }
                 }
                 DayBar(spot: model.spot).id("daybar")
                 ZoneMap(spot: model.spot) { lat, lon in model.setCoordinates(lat: lat, lon: lon) }
@@ -60,8 +59,42 @@ struct HomeView: View {
         }
         }
         .background(Theme.night.ignoresSafeArea())
+        // the dropdowns: positioned from their triggers, over everything
+        .overlayPreferenceValue(DropAnchorKey.self) { anchors in
+            GeometryReader { g in
+                if let m = menu, let a = anchors[m] {
+                    DropOverlay(anchor: g[a], size: g.size, width: m == .rule ? g[a].width : 280,
+                                items: dropItems(m), selected: dropSelected(m)) { id in
+                        withAnimation(.snappy(duration: 0.2)) { menu = nil }
+                        if let id { choose(m, id) }
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $picking) { LocationSheet().environment(model) }
         .sheet(isPresented: $settings) { SettingsSheet().environment(model) }
+    }
+
+    private func dropItems(_ m: DropKind) -> [DropItem] {
+        switch m {
+        case .state:
+            return Rulebook.order.map { st in DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st].map { "Jump to \($0.home)" }) }
+        case .rule:
+            return (model.spot.stateRules?.rules ?? []).map { r in
+                DropItem(id: r.id, title: r.short, detail: r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
+            }
+        }
+    }
+    private func dropSelected(_ m: DropKind) -> String? { m == .state ? model.spot.stateRules?.code : model.spot.rule?.id }
+    private func choose(_ m: DropKind, _ id: String) {
+        switch m {
+        case .state:
+            if id != model.spot.stateRules?.code { model.goTo(state: id) }
+        case .rule:
+            guard let r = model.spot.stateRules?.rules.first(where: { $0.id == id }), r.id != model.spot.rule?.id else { return }
+            model.setRule(r)
+            if followIcon, let c = AppIconChoice.forRule(r) { IconSwitch.shared.follow(c) }
+        }
     }
 
     private var header: some View {
@@ -80,10 +113,7 @@ struct HomeView: View {
                 .accessibilityLabel("Settings")
             }
             HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Legal Light").font(.mono(26, .bold)).foregroundStyle(Theme.bone)
-                    StateMenu(current: code) { model.goTo(state: $0) }
-                }
+                Text("Legal Light").font(.mono(26, .bold)).foregroundStyle(Theme.bone)
                 Spacer()
                 Button { picking = true } label: {
                     HStack(spacing: 5) {
@@ -98,6 +128,8 @@ struct HomeView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("spotButton")
             }
+            // its own row, so a long town on the spot button can't squeeze it into two lines
+            StateMenu(current: code, open: menu == .state) { withAnimation(.snappy(duration: 0.22)) { menu = .state } }
         }
         .padding(.top, 8)
     }
@@ -209,29 +241,41 @@ struct HuntButton: View {
     }
 }
 
-// MARK: - which state, which game: one-tap menus
+// MARK: - which state, which game: dropdowns in the app's own look
+// (Jason, 2026-12-01: the stock iOS menus shifted the checked row's text over
+// and didn't look like the app)
 
-/// "Wisconsin shooting hours ⌄": the state the app is in, and the way to
-/// another one (it jumps to that state's home town, keeping each state's game).
+enum DropKind: Hashable { case state, rule }
+
+/// Where each dropdown's trigger is, so the panel can open from it.
+struct DropAnchorKey: PreferenceKey {
+    static var defaultValue: [DropKind: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [DropKind: Anchor<CGRect>], nextValue: () -> [DropKind: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+struct DropItem: Identifiable { let id: String; let title: String; let detail: String? }
+
+/// "Wisconsin shooting hours ⌄": the state the app is in, and the way to another.
 struct StateMenu: View {
     let current: String?
-    let go: (String) -> Void
+    let open: Bool
+    let tap: () -> Void
     var body: some View {
-        Menu {
-            ForEach(Rulebook.order, id: \.self) { st in
-                Button { if st != current { go(st) } } label: {
-                    if st == current { Label(Rulebook.name(st), systemImage: "checkmark") } else { Text(Rulebook.name(st)) }
-                    if let s = Rulebook.states[st] { Text("Jump to \(s.home)") }
-                }
-            }
-        } label: {
+        Button(action: tap) {
             HStack(spacing: 6) {
                 Text(current.map { "\(Rulebook.name($0)) shooting hours" } ?? "Shooting hours")
+                    .lineLimit(1).minimumScaleFactor(0.85)
                 Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
+                    .rotationEffect(.degrees(open ? 180 : 0))
             }
             .font(.mono(14, .medium)).foregroundStyle(Theme.lantern)
+            .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .anchorPreference(key: DropAnchorKey.self, value: .bounds) { [.state: $0] }
         .accessibilityLabel("State: \(current.map(Rulebook.name) ?? "none")")
         .accessibilityHint("Choose another state")
         .accessibilityIdentifier("stateMenu")
@@ -243,29 +287,26 @@ struct StateMenu: View {
 struct RulePicker: View {
     let state: StateRules
     let selection: HuntRule
-    let pick: (HuntRule) -> Void
+    let open: Bool
+    let tap: () -> Void
 
     var body: some View {
         let today = Central.today(Clock.now)
         VStack(alignment: .leading, spacing: 8) {
-            Menu {
-                ForEach(state.rules) { r in
-                    Button { if r.id != selection.id { pick(r) } } label: {
-                        if r.id == selection.id { Label(r.short, systemImage: "checkmark") } else { Text(r.short) }
-                        Text(r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
-                    }
-                }
-            } label: {
+            Button(action: tap) {
                 HStack(spacing: 10) {
                     Text("HUNTING").font(.pixel(10)).kerning(1).foregroundStyle(Theme.ink.opacity(0.6))
                     Text(selection.short).font(.mono(16, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
                     Spacer(minLength: 6)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
+                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
+                        .rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .padding(.horizontal, 14).frame(minHeight: 46)
                 .background(Theme.lantern, in: RoundedRectangle(cornerRadius: 8))
                 .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .anchorPreference(key: DropAnchorKey.self, value: .bounds) { [.rule: $0] }
             .accessibilityLabel("Hunting: \(selection.short)")
             .accessibilityHint("Choose what you're hunting")
             .accessibilityIdentifier("ruleMenu")
@@ -282,6 +323,79 @@ struct RulePicker: View {
         }
         .sensoryFeedback(.selection, trigger: selection.id)
         .animation(.snappy, value: selection.id)
+    }
+}
+
+/// The dropdown: a marsh panel under its trigger (or over it, near the bottom
+/// of the screen), every row aligned the same; the current one marked with an
+/// amber bar and amber text, not a checkmark that shoves it over. Tap outside
+/// to close.
+struct DropOverlay: View {
+    let anchor: CGRect
+    let size: CGSize
+    let width: CGFloat
+    let items: [DropItem]
+    let selected: String?
+    let done: (String?) -> Void
+
+    var body: some View {
+        let below = anchor.maxY < size.height * 0.58
+        let x = min(max(12, anchor.minX), size.width - width - 12)
+        ZStack(alignment: .topLeading) {
+            Color.black.opacity(0.35).ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { done(nil) }
+                .accessibilityLabel("Close")
+                .accessibilityAddTraits(.isButton)
+            Group {
+                if below {
+                    panel.offset(x: x, y: anchor.maxY + 6)
+                } else {
+                    VStack(spacing: 0) { Spacer(minLength: 0); panel }
+                        .frame(height: max(0, anchor.minY - 6))
+                        .offset(x: x)
+                }
+            }
+            .transition(.opacity.combined(with: .scale(scale: 0.96, anchor: below ? .top : .bottom)))
+        }
+    }
+
+    private var panel: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
+                let on = it.id == selected
+                Button { done(it.id) } label: {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(on ? Theme.lantern : .clear).frame(width: 3)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(it.title).font(.mono(15, on ? .bold : .medium))
+                                .foregroundStyle(on ? Theme.lantern : Theme.bone)
+                            if let d = it.detail {
+                                Text(d).font(.mono(11)).foregroundStyle(Theme.comment)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(on ? Theme.lantern.opacity(0.08) : .clear)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(it.title)
+                .accessibilityValue(on ? "selected" : "")
+                .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("drop-\(it.id)")
+                if i < items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+            }
+        }
+        .frame(width: width)
+        .fixedSize(horizontal: false, vertical: true)   // rows at their own height, not the screen's
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
     }
 }
 

@@ -12,13 +12,13 @@ final class MenuTests: XCTestCase {
         let state = app.buttons["stateMenu"]
         XCTAssertTrue(state.waitForExistence(timeout: 10))
         state.tap(); sleep(1); shot("state-open")
-        item("Minnesota").tap(); sleep(2)
+        app.buttons["drop-MN"].tap(); sleep(2)
         XCTAssertTrue(app.staticTexts["Minnesota shooting hours"].exists || app.buttons["stateMenu"].label.contains("Minnesota"), "jumped to Minnesota")
         XCTAssertTrue(app.buttons["spotButton"].label.contains("Brainerd"), "at Minnesota's home town")
         let game = app.buttons["ruleMenu"]
         game.swipeUp(); if !game.isHittable { app.swipeUp() }
         game.tap(); sleep(1); shot("game-open")
-        item("Pheasant").tap(); sleep(1)
+        app.buttons["drop-pheasant"].tap(); sleep(1)
         XCTAssertTrue(app.buttons["ruleMenu"].label.contains("Pheasant"), "picked pheasant")
         shot("game-picked")
     }
