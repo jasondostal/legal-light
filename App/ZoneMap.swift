@@ -22,9 +22,12 @@ struct ZoneMap: View {
     let spot: Spot
     var useSpot: (Double, Double) -> Void
 
+    /// 1.0's single Wisconsin choice (hours/duck/both): the default until you toggle.
     @AppStorage("map.layer") private var layerRaw = Layer.hours.rawValue
-    /// The zone layer picked per state (layer id or "none"), for this run, as on the web.
-    @State private var picks: [String: String] = [:]
+    /// The layers on, per state, in the order you turned them on (the last is
+    /// shaded, the rest outlined): "WI=hours,duck;ND=nd_goose". A state that
+    /// isn't here hasn't been touched and follows its default.
+    @AppStorage("map.layers") private var layersRaw = ""
     /// Wisconsin-relative zoom (1 = Wisconsin fills the box); nil = fit the state.
     @State private var zoom: CGFloat? = nil
     @State private var center: CGPoint? = nil   // km; nil = the state's middle
@@ -41,7 +44,9 @@ struct ZoneMap: View {
     /// The spot is about to move because of "Use this spot": don't fly away.
     @State private var usedFromMap = false
 
-    private var layer: Layer { Layer(rawValue: layerRaw) ?? .hours }
+    private var legacyWI: [String] {
+        switch Layer(rawValue: layerRaw) ?? .hours { case .hours: return ["hours"]; case .duck: return ["duck"]; case .both: return ["hours", "duck"] }
+    }
     private static let geo = MapGeometry.shared
     private static let zmax: CGFloat = 40
 
@@ -49,34 +54,61 @@ struct ZoneMap: View {
     static func context(_ s: Spot) -> String { s.whereabouts.state ?? "WI" }
     private var ctx: String { shown ?? Self.context(spot) }
 
-    // MARK: zone layer choice (the web page's chooseZl)
+    // MARK: layers: toggles, any number on; the last turned on is shaded
 
-    private func setPick(_ st: String, _ id: String) { picks[st] = id }
-    /// The picked layer, else the first whose rules include the rule in use, else the first.
-    private func zoneLayer(_ st: String) -> MapGeometry.Zones? {
-        guard st != "WI", let ls = Self.geo.zoneLayers[st], !ls.isEmpty else { return nil }
-        let p = picks[st]
-        if p == "none" { return nil }
-        if let p, let l = ls.first(where: { $0.id == p }) { return l }
-        if let r = spot.rule?.id, let l = ls.first(where: { $0.rules.contains(r) }) { return l }
-        return ls[0]
+    private static func parse(_ raw: String) -> [String: [String]] {
+        var out: [String: [String]] = [:]
+        for part in raw.split(separator: ";") {
+            let kv = part.split(separator: "=", maxSplits: 1)
+            guard let k = kv.first else { continue }
+            out[String(k)] = kv.count > 1 ? kv[1].split(separator: ",").map(String.init) : []
+        }
+        return out
+    }
+    /// Toggle chips for a state: Wisconsin's two, or its official layers.
+    private func chips(_ st: String) -> [(id: String, label: String)] {
+        if st == "WI" { return [("hours", "Hours zones"), ("duck", "Duck zones")] }
+        return (Self.geo.zoneLayers[st] ?? []).map { ($0.id, $0.label) }
+    }
+    /// The layers on in a state, in the order turned on (the last is shaded).
+    /// Untouched: Wisconsin keeps 1.0's choice; elsewhere the layer for the rule in use.
+    private func onLayers(_ st: String) -> [String] {
+        let valid = Set(chips(st).map(\.id))
+        if let saved = Self.parse(layersRaw)[st] { return saved.filter(valid.contains) }
+        if st == "WI" { return legacyWI }
+        guard let ls = Self.geo.zoneLayers[st], !ls.isEmpty else { return [] }
+        if let r = spot.rule?.id, let l = ls.first(where: { $0.rules.contains(r) }) { return [l.id] }
+        return [ls[0].id]
+    }
+    /// On → off; off → on and shaded (to the front).
+    private func toggle(_ st: String, _ id: String) {
+        var on = onLayers(st)
+        if let i = on.firstIndex(of: id) { on.remove(at: i) } else { on.append(id) }
+        var all = Self.parse(layersRaw)
+        all[st] = on
+        layersRaw = all.keys.sorted().map { "\($0)=\(all[$0]!.joined(separator: ","))" }.joined(separator: ";")
+    }
+    private func wiLayers(_ st: String) -> WILayers {
+        let on = st == "WI" ? onLayers("WI") : []
+        return WILayers(hours: on.contains("hours"), duck: on.contains("duck"), front: on.last)
+    }
+    /// The official layers on, shaded one last.
+    private func zoneLayers(_ st: String) -> [MapGeometry.Zones] {
+        guard st != "WI", let ls = Self.geo.zoneLayers[st] else { return [] }
+        return onLayers(st).compactMap { id in ls.first { $0.id == id } }
     }
 
     var body: some View {
         let st = ctx
-        let zl = zoneLayer(st)
+        let zls = zoneLayers(st), wi = wiLayers(st)
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 SectionHead(text: "The map")
                 Spacer()
                 SectionHead(text: Rulebook.name(st), color: Theme.reed)
             }
-            if st == "WI" {
-                LayerPicker(selection: layer) { layerRaw = $0.rawValue }
-            } else if let ls = Self.geo.zoneLayers[st], !ls.isEmpty {
-                Segmented(items: ls.map { ($0.id, $0.short) } + [("none", "None")], selected: zl?.id ?? "none") {
-                    setPick(st, $0)
-                }
+            if !chips(st).isEmpty {
+                LayerToggles(items: chips(st), on: onLayers(st)) { id in withAnimation(.snappy) { toggle(st, id) } }
             }
             GeometryReader { gp in
                 let size = gp.size
@@ -88,15 +120,14 @@ struct ZoneMap: View {
                     // layer: its tap gestures swallowed every tap meant for them
                     // (Jason, 2026-11-09: "the double arrow button does nothing").
                     MapPaint(lz: log(r.zoom), cx: r.center.x, cy: r.center.y, s0: s0, size: size, pulse: pulse,
-                             scene: MapScene(spot: spot, ctx: st, layer: layer, zl: zl, pick: pick, busy: interacting))
-                        .contentShape(Rectangle())
-                        .gesture(magnify(size), including: .all)
-                        .simultaneousGesture(drag(size), including: canPan(size) ? .all : .subviews)
-                        .gesture(SpatialTapGesture(count: 2).onEnded { e in zoomAt(e.location, by: 2, size) }
-                            .exclusively(before: SpatialTapGesture().onEnded { e in
-                                let p = v.unproject(e.location)
-                                withAnimation(.snappy) { pick = (p.lat, p.lon) }
-                            }))
+                             scene: MapScene(spot: spot, ctx: st, wi: wi, zls: zls, pick: pick, busy: interacting))
+                        .allowsHitTesting(false)
+                    // touches: UIKit, so a pinch beats the page's scroll (see MapTouch)
+                    MapTouch(canPan: { canPan(mapSize) },
+                             pinch: { ph, at, scale, moved in pinchStep(ph, at, scale, moved, size) },
+                             pan: { ph, t in panStep(ph, t, size) },
+                             tap: { at in let p = v.unproject(at); withAnimation(.snappy) { pick = (p.lat, p.lon) } },
+                             doubleTap: { at in zoomAt(at, by: 2, size) })
                     zoomButtons(size).padding(8)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                         .allowsHitTesting(true)
@@ -118,7 +149,7 @@ struct ZoneMap: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Theme.line))
             readout
-            legend(st, zl)
+            legend(st, wi, zls)
         }
         .panel()
         .onAppear {
@@ -220,24 +251,39 @@ struct ZoneMap: View {
         } else { zoom = z; center = clamped(c) }
     }
 
-    private func magnify(_ size: CGSize) -> some Gesture {
-        MagnifyGesture()
-            .onChanged { g in
-                if pinchStart == nil { pinchStart = resolved(size); interacting = true }
-                zoomAt(g.startLocation, by: g.magnification, size, from: pinchStart)
-            }
-            .onEnded { _ in pinchStart = nil; interacting = false }
+    /// A pinch: zoom by `scale` around where the fingers started, and follow
+    /// them as their middle moves.
+    private func pinchStep(_ ph: MapTouch.Phase, _ at: CGPoint, _ scale: CGFloat, _ moved: CGSize, _ size: CGSize) {
+        switch ph {
+        case .began:
+            pinchStart = resolved(size); interacting = true; dragStart = nil
+        case .changed:
+            guard let b = pinchStart else { return }
+            let s0 = refScale(size), s = s0 * b.zoom
+            // the km point under the fingers at the start...
+            let k = CGPoint(x: (at.x - size.width / 2) / s + b.center.x, y: (at.y - size.height / 2) / s + b.center.y)
+            let z = min(Self.zmax, max(minZoom(size), b.zoom * scale)), s2 = s0 * z
+            // ...stays under them wherever they've moved to
+            let now = CGPoint(x: at.x + moved.width, y: at.y + moved.height)
+            zoom = z
+            center = clamped(CGPoint(x: k.x - (now.x - size.width / 2) / s2, y: k.y - (now.y - size.height / 2) / s2))
+        case .ended:
+            pinchStart = nil; interacting = false
+        }
     }
-
-    private func drag(_ size: CGSize) -> some Gesture {
-        DragGesture(minimumDistance: 6)
-            .onChanged { g in
-                guard canPan(size) || dragStart != nil else { return }
-                if dragStart == nil { let r = resolved(size); dragStart = r.center; zoom = r.zoom; interacting = true }
-                let s = refScale(size) * resolved(size).zoom
-                center = clamped(CGPoint(x: dragStart!.x - g.translation.width / s, y: dragStart!.y - g.translation.height / s))
-            }
-            .onEnded { _ in dragStart = nil; interacting = false }
+    /// One finger, zoomed in: move the map with it.
+    private func panStep(_ ph: MapTouch.Phase, _ t: CGSize, _ size: CGSize) {
+        switch ph {
+        case .began:
+            guard pinchStart == nil else { return }
+            let r = resolved(size); dragStart = r.center; zoom = r.zoom; interacting = true
+        case .changed:
+            guard pinchStart == nil, let d = dragStart else { return }
+            let s = refScale(size) * resolved(size).zoom
+            center = clamped(CGPoint(x: d.x - t.width / s, y: d.y - t.height / s))
+        case .ended:
+            dragStart = nil; if pinchStart == nil { interacting = false }
+        }
     }
 
     private func zoomButtons(_ size: CGSize) -> some View {
@@ -388,43 +434,45 @@ struct ZoneMap: View {
         }
     }
 
-    @ViewBuilder private func legend(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
-        legendZones(st, zl)
-        if st == "WI" || st == "IL" {
-            HStack(spacing: 5) {
-                RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
-                    .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
-                    .frame(width: 10, height: 10)
-                Text("state property with its own hours")
+    /// What's on the map: the shaded layer's colours, the outlined ones' lines.
+    @ViewBuilder private func legend(_ st: String, _ wi: WILayers, _ zls: [MapGeometry.Zones]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if st == "WI" {
+                Flow(spacing: 14) {
+                    if wi.front == "hours" { swatch(Theme.mallard.opacity(0.4), "zones A–F, +4 min per degree west") }
+                    else if wi.hours { dashed(Theme.mallard, "zones A–F") }
+                    if wi.hours { line(Theme.lantern, "table line") }
+                    if wi.front == "duck" { swatch(Theme.duckNorth, "northern"); swatch(Theme.duckSouth, "southern"); swatch(Theme.openWater, "open water") }
+                    else if wi.duck { line(Theme.bone, "US 10 / US 41 duck line") }
+                }
+            } else if let front = zls.last {
+                // wraps: North Dakota's nonresident zones run to six
+                front.features.enumerated().reduce(Text(front.label + ": ").foregroundStyle(Theme.reed)) { t, e in
+                    t + Text(Image(systemName: "square.fill")).foregroundStyle(MapGeometry.zoneColor(e.offset, alpha: 0.6)) + Text(" ")
+                      + Text(e.element.name + (e.offset < front.features.count - 1 ? "   " : "")).foregroundStyle(Theme.reed)
+                }
+                Flow(spacing: 14) {
+                    ForEach(zls.dropLast(), id: \.id) { l in dashed(MapGeometry.layerInk(l.id, in: st), l.label.lowercased()) }
+                }
+            } else if st != "WI" {
+                Flow(spacing: 14) { line(Theme.county, "county lines"); swatch(Theme.land, Rulebook.name(st).lowercased()) }
             }
-            .font(.mono(10)).foregroundStyle(Theme.reed)
-        }
-    }
-    @ViewBuilder
-    private func legendZones(_ st: String, _ zl: MapGeometry.Zones?) -> some View {
-        if st == "WI" {
-            HStack(spacing: 14) {
-                switch layer {
-                case .hours:
-                    swatch(Theme.mallard.opacity(0.4), "zones A–F, +4 min per degree west")
-                    line(Theme.lantern, "table line")
-                case .duck, .both:
-                    swatch(Theme.duckNorth, "northern"); swatch(Theme.duckSouth, "southern"); swatch(Theme.openWater, "open water")
+            if st == "WI" || st == "IL" {
+                HStack(spacing: 5) {
+                    RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
+                        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
+                        .frame(width: 10, height: 10)
+                    Text("state property with its own hours")
                 }
             }
-            .font(.mono(10)).foregroundStyle(Theme.reed)
-            .lineLimit(1).minimumScaleFactor(0.7)
-        } else if let zl {
-            // wraps: North Dakota's nonresident zones run to six
-            zl.features.enumerated().reduce(Text(zl.label + ": ").foregroundStyle(Theme.reed)) { t, e in
-                t + Text(Image(systemName: "square.fill")).foregroundStyle(MapGeometry.zoneColor(e.offset, alpha: 0.6)) + Text(" ")
-                  + Text(e.element.name + (e.offset < zl.features.count - 1 ? "   " : "")).foregroundStyle(Theme.reed)
-            }
-            .font(.mono(10))
-        } else {
-            HStack(spacing: 14) { line(Theme.county, "county lines"); swatch(Theme.land, Rulebook.name(st).lowercased()) }
-                .font(.mono(10)).foregroundStyle(Theme.reed)
-                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .font(.mono(10)).foregroundStyle(Theme.reed)
+    }
+    private func dashed(_ c: Color, _ s: String) -> some View {
+        HStack(spacing: 5) {
+            Path { p in p.move(to: CGPoint(x: 0, y: 1.5)); p.addLine(to: CGPoint(x: 14, y: 1.5)) }
+                .stroke(c, style: StrokeStyle(lineWidth: 2, dash: [3, 2])).frame(width: 14, height: 3)
+            Text(s)
         }
     }
     private func swatch(_ c: Color, _ s: String) -> some View {
@@ -436,11 +484,20 @@ struct ZoneMap: View {
 }
 
 /// Everything the canvas draws besides where it's looking.
+/// Wisconsin's two layers: which are on, and which is shaded.
+struct WILayers: Equatable {
+    var hours: Bool, duck: Bool
+    var front: String?
+    var hoursShaded: Bool { hours && front == "hours" }
+    var duckShaded: Bool { duck && front == "duck" }
+}
+
 struct MapScene {
     let spot: Spot
     let ctx: String
-    let layer: ZoneMap.Layer
-    let zl: MapGeometry.Zones?
+    let wi: WILayers
+    /// The official layers on (other states), the shaded one last.
+    let zls: [MapGeometry.Zones]
     let pick: (lat: Double, lon: Double)?
     let busy: Bool
 }
@@ -492,9 +549,9 @@ extension MapScene {
             ctx.fill(p, with: .color(Theme.neighbor))
             ctx.stroke(p, with: .color(Theme.neighborEdge), lineWidth: 1)
         }
-        if isWI && layer != .hours {
+        if isWI && wi.duck {
             let ow = g.openWater.applying(t)
-            ctx.fill(ow, with: .color(Theme.openWater))
+            if wi.duckShaded { ctx.fill(ow, with: .color(Theme.openWater)) }
             ctx.stroke(ow, with: .color(Theme.openWaterEdge), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
         }
         let wi = g.wi.applying(t)
@@ -506,8 +563,8 @@ extension MapScene {
             ctx.fill(p, with: .color(Theme.land))
             ctx.stroke(p, with: .color(MapGeometry.ctxEdge), lineWidth: 1.4)
         }
-        // its official zone layer, under the county lines
-        if !isWI, let zl {
+        // the shaded official layer, under the county lines
+        if !isWI, let zl = zls.last {
             for (i, f) in zl.features.enumerated() where f.box.intersects(vis) {
                 ctx.fill(f.path.applying(t), with: .color(MapGeometry.zoneColor(i)), style: FillStyle(eoFill: true))
             }
@@ -516,24 +573,31 @@ extension MapScene {
         for co in g.counties where co.box.intersects(vis) && !(isWI && co.code == "WI") && (co.code == self.ctx || v.zoom >= 1.8) {
             ctx.stroke(co.path.applying(t), with: .color(co.code == self.ctx ? Theme.county : MapGeometry.farCounty), lineWidth: 0.7)
         }
-        if !isWI, let zl {
+        // the others outlined, each in its own ink, then the shaded one's border on top
+        if !isWI {
+            for l in zls.dropLast() {
+                ctx.stroke(l.border.applying(t), with: .color(MapGeometry.layerInk(l.id, in: self.ctx)),
+                           style: StrokeStyle(lineWidth: 1.8, lineJoin: .round, dash: [6, 3]))
+            }
+        }
+        if !isWI, let zl = zls.last {
             ctx.stroke(zl.border.applying(t), with: .color(Theme.bone.opacity(0.75)), style: StrokeStyle(lineWidth: 1.6, lineJoin: .round))
         }
 
         if isWI {
-            if layer != .duck {
+            if self.wi.hours {
                 ctx.drawLayer { c in
                     c.clip(to: wi)
-                    if layer == .hours {
+                    if self.wi.hoursShaded {
                         for (i, band) in g.bands.enumerated() {
                             c.fill(Path(band).applying(t), with: .color(Theme.mallard.opacity(0.03 + 0.04 * Double(i))))
                         }
                     }
-                    c.stroke(g.meridians.applying(t), with: .color(Theme.mallard.opacity(layer == .both ? 0.9 : 0.7)),
-                             style: StrokeStyle(lineWidth: layer == .both ? 1.4 : 1.2, dash: [5, 4]))
+                    c.stroke(g.meridians.applying(t), with: .color(Theme.mallard.opacity(self.wi.hoursShaded ? 0.7 : 0.9)),
+                             style: StrokeStyle(lineWidth: self.wi.hoursShaded ? 1.2 : 1.4, dash: [5, 4]))
                 }
             }
-            if layer != .hours {
+            if self.wi.duckShaded {
                 ctx.fill(wi, with: .color(Theme.duckSouth))
                 ctx.drawLayer { c in
                     c.clip(to: g.northClip.applying(t))
@@ -541,10 +605,10 @@ extension MapScene {
                 }
             }
             ctx.stroke(wi, with: .color(Theme.county), lineWidth: 0.7)
-            if layer != .duck {
+            if self.wi.hours {
                 ctx.stroke(g.areaLine.applying(t), with: .color(Theme.lantern), lineWidth: 2.2)
             }
-            if layer != .hours {
+            if self.wi.duck {
                 let dl = g.duckLine.applying(t)
                 ctx.stroke(dl, with: .color(Theme.night), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
                 ctx.stroke(dl, with: .color(Theme.bone), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
@@ -649,7 +713,7 @@ extension MapScene {
             let myDuck = me.duck?.zone
             let myArea = spot.areaOverride ?? me.w.area
             // zone headlines pinned to the top edge
-            if layer != .duck {
+            if wi.hours {
                 for (k, b) in MapGeometry.bandLons.enumerated() {
                     let x0 = max(4, MapGeometry.px(b.1) * v.s + v.tx), x1 = min(v.size.width - 4, MapGeometry.px(b.0) * v.s + v.tx)
                     guard x1 - x0 >= 34 else { continue }
@@ -660,7 +724,7 @@ extension MapScene {
             }
             // big area labels: the first candidate spot with room wins
             typealias Big = (String, Bool, [(Double, Double)], String?)
-            let big: [Big] = layer != .hours ? [
+            let big: [Big] = wi.front == nil ? [] : wi.front == "duck" ? [
                 ("NORTHERN ZONE", myDuck == .north, [(45.75, -90.25), (46.1, -89.5)], nil),
                 ("SOUTHERN ZONE", myDuck == .south, [(43.35, -89.85), (42.85, -90.6), (43.7, -88.9)], nil),
                 ("OPEN WATER", myDuck == .open, [(43.75, -87.35), (44.3, -87.25)], nil),
@@ -679,7 +743,7 @@ extension MapScene {
                     }
                 }
             }
-            if layer != .hours {
+            if wi.duck {
                 let g = MapGeometry.shared
                 for (pt, n) in [(g.shield10, "10"), (g.shield41, "41")] {
                     let q = v.point(lat: pt.y, lon: pt.x)
@@ -692,10 +756,11 @@ extension MapScene {
                     }
                 }
             }
-        } else if let zl {
-            // the zone layer's names; a narrow zone's label point can sit under
+        } else if let zl = zls.last {
+            // the shaded layer's names; a narrow zone's label point can sit under
             // the marker, so try above and below it too
-            let mine = MapLookup.zones(self.ctx, spot.lat, spot.lon).first { $0.layer == zl.id }?.name
+            let here = MapLookup.zones(self.ctx, spot.lat, spot.lon)
+            let mine = here.first { $0.layer == zl.id }?.name
             for f in zl.features {
                 let q = CGPoint(x: f.at.x * v.s + v.tx, y: f.at.y * v.s + v.ty)
                 let s = f.name.uppercased(), col = f.name == mine ? Theme.lantern : Theme.bone, fs: CGFloat = v.zoom < 2 ? 11 : 12
@@ -703,14 +768,24 @@ extension MapScene {
                     if label(s, CGPoint(x: q.x, y: q.y + dy), size: fs, color: col, bold: true, kern: 1.5) { break }
                 }
             }
+            for l in zls.dropLast() {
+                let ink = MapGeometry.layerInk(l.id, in: self.ctx)
+                let mineHere = here.first { $0.layer == l.id }?.name
+                for f in l.features {
+                    let q = CGPoint(x: f.at.x * v.s + v.tx, y: f.at.y * v.s + v.ty)
+                    for dy in [16, -16, 40] as [CGFloat] {
+                        if label(f.name, CGPoint(x: q.x, y: q.y + dy), size: 10, color: ink, bold: f.name == mineHere) { break }
+                    }
+                }
+            }
         }
         if busy { return }
         for (lat, lon, n) in [(46.95, -90.2, "LAKE SUPERIOR"), (43.05, -87.35, "LAKE MICHIGAN"), (45.05, -87.55, "GREEN BAY")] {
-            if isWI && layer != .hours && n == "LAKE MICHIGAN" { continue }
+            if isWI && wi.duck && n == "LAKE MICHIGAN" { continue }
             _ = label(n, v.point(lat: lat, lon: lon), size: 10, color: Theme.waterLabel, kern: 1.5, halo: false)
         }
         // the state in use by name (when no zone layer names its parts), the rest by abbreviation
-        if !isWI && zl == nil && v.zoom < 2.4, let c = Self.stateLabel[self.ctx] {
+        if !isWI && zls.isEmpty && v.zoom < 2.4, let c = Self.stateLabel[self.ctx] {
             let q = v.point(lat: c.0, lon: c.1), n = Rulebook.name(self.ctx).uppercased()
             for dy in [0, -26, 28, -52, 54] as [CGFloat] {
                 if label(n, CGPoint(x: q.x, y: q.y + dy), size: 12, color: Theme.lantern, bold: true, kern: 1.5) { break }
@@ -767,13 +842,35 @@ extension MapScene {
 }
 
 /// The segmented control from the web page: marsh-line track, lantern selection.
-struct LayerPicker: View {
-    let selection: ZoneMap.Layer
-    let pick: (ZoneMap.Layer) -> Void
+/// The map's layers as toggles: tap on, tap off, any number at once. The one
+/// shaded on the map (the last turned on) is filled; the others are outlined,
+/// like their lines on the map.
+struct LayerToggles: View {
+    let items: [(id: String, label: String)]
+    let on: [String]
+    let toggle: (String) -> Void
     var body: some View {
-        Segmented(items: ZoneMap.Layer.allCases.map { ($0.rawValue, $0.label) }, selected: selection.rawValue) {
-            pick(ZoneMap.Layer(rawValue: $0)!)
+        Flow(spacing: 6) {
+            ForEach(items, id: \.id) { it in
+                let isOn = on.contains(it.id), front = on.last == it.id
+                Button { toggle(it.id) } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: isOn ? (front ? "square.fill" : "square.dashed") : "square")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text(it.label).font(.mono(13, isOn ? .bold : .regular)).lineLimit(1)
+                    }
+                    .foregroundStyle(front ? Theme.ink : isOn ? Theme.lantern : Theme.reed)
+                    .padding(.horizontal, 11).frame(minHeight: 36)
+                    .background(front ? Theme.lantern : Theme.night, in: RoundedRectangle(cornerRadius: 7))
+                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(isOn && !front ? Theme.lantern : front ? .clear : Theme.line))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(it.label)
+                .accessibilityValue(isOn ? (front ? "on, shaded" : "on, outlined") : "off")
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
         }
+        .sensoryFeedback(.selection, trigger: on)
     }
 }
 
@@ -822,6 +919,13 @@ final class MapGeometry {
         (43, 217, 142, 0.16), (255, 180, 84, 0.14), (96, 170, 255, 0.18),
         (200, 140, 255, 0.15), (255, 120, 120, 0.13), (230, 230, 120, 0.12),
     ]
+    /// An outlined layer's line colour: its place in the state's list, so a
+    /// layer keeps its colour whatever else is on.
+    static func layerInk(_ id: String, in st: String) -> Color {
+        let inks: [UInt32] = [0x5fe0a8, 0xffb454, 0x7fb8ff, 0xd0a0ff, 0xff8a8a, 0xe8e07a]
+        let i = shared.zoneLayers[st]?.firstIndex { $0.id == id } ?? 0
+        return Color(hex: inks[i % inks.count])
+    }
     static func zoneColor(_ i: Int, alpha: Double? = nil) -> Color {
         let c = zonePalette[i % zonePalette.count]
         return Color(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255).opacity(alpha ?? c.3)

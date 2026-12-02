@@ -45,6 +45,7 @@
 		CC0462E5ACAA088D2BAFEB58 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		CD995B65C76EFC6BA328E3F7 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2252E8D9E03393AAA234E9DA /* Clock.swift */; };
 		CE5184BDC0812EB5E7B063B9 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
+		D53EB5779D3DB12326197895 /* MapTouch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A698512ED274A4C76479BB3D /* MapTouch.swift */; };
 		DB0D971DBB0BDF80E56BC7BD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C016AB87B2DFEBE4FA6F0BDA /* SwiftUI.framework */; };
 		EC8736020A5358174D2AB16E /* HoursWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A12E09640339BACF8E73044A /* HoursWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F23B8972B9E2B19117C5EB17 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
@@ -106,6 +107,7 @@
 		99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-JetBrainsMono.txt"; sourceTree = "<group>"; };
 		A035F6FD6652517334D327F9 /* WidgetGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGallery.swift; sourceTree = "<group>"; };
 		A12E09640339BACF8E73044A /* HoursWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HoursWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A698512ED274A4C76479BB3D /* MapTouch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTouch.swift; sourceTree = "<group>"; };
 		ABC83079C79ABB50C94238FC /* MapStressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStressTests.swift; sourceTree = "<group>"; };
 		AC8A4068BB209513318D6414 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AED7EDFBFF382D7846B77395 /* MapStepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStepTests.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 				E4911E8F4870D8714E00FED0 /* HuntLive.swift */,
 				AC8A4068BB209513318D6414 /* Info.plist */,
 				8DFC3EABDA4BD917C469EF16 /* LocationSheet.swift */,
+				A698512ED274A4C76479BB3D /* MapTouch.swift */,
 				86D0C40CEB51DA9AEB8805FC /* ShootingHours.entitlements */,
 				7038B9AC44EFCD2B62458D11 /* ShootingHoursApp.swift */,
 				A035F6FD6652517334D327F9 /* WidgetGallery.swift */,
@@ -438,6 +441,7 @@
 				1502C63DB54602FC1B30A525 /* HuntLive.swift in Sources */,
 				AF184E486FC8FBE8A3C314C7 /* HuntLiveActivity.swift in Sources */,
 				7B8322DC892E8633DC2466B1 /* LocationSheet.swift in Sources */,
+				D53EB5779D3DB12326197895 /* MapTouch.swift in Sources */,
 				7778064079BA341357765057 /* RulesChoice.swift in Sources */,
 				09D61398F8AD03935DA15CA4 /* ShootingHoursApp.swift in Sources */,
 				2A759598457133CC2DC258DA /* Theme.swift in Sources */,
@@ -497,7 +501,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -647,7 +651,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 8;
+				CURRENT_PROJECT_VERSION = 9;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

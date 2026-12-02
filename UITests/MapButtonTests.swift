@@ -6,7 +6,7 @@ import XCTest
 final class MapButtonTests: XCTestCase {
     func testButtonsAfterChangingSpot() {
         let app = XCUIApplication()
-        app.launchArguments = ["-store", "-place", "Sheboygan", "-rules", "waterfowl", "-scroll", "daybar"]
+        app.launchArguments = ["-store", "-layers", "", "-place", "Sheboygan", "-rules", "waterfowl", "-scroll", "daybar"]
         app.launch()
         let map = app.descendants(matching: .any)["zonemap"]
         XCTAssertTrue(map.waitForExistence(timeout: 10))

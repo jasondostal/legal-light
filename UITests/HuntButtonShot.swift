@@ -4,7 +4,7 @@ import XCTest
 final class HuntButtonShot: XCTestCase {
     func testHuntButtonStates() {
         let app = XCUIApplication()
-        app.launchArguments = ["-store", "-place", "Stevens Point", "-rules", "waterfowl"]
+        app.launchArguments = ["-store", "-layers", "", "-place", "Stevens Point", "-rules", "waterfowl"]
         app.launch()
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Start hunt'")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 10))

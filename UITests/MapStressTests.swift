@@ -9,7 +9,7 @@ final class MapStressTests: XCTestCase {
 
     func testMapSurvivesBrowsing() {
         let app = XCUIApplication()
-        app.launchArguments = ["-store", "-place", "Horicon", "-rules", "waterfowl", "-scroll", "daybar"]
+        app.launchArguments = ["-store", "-layers", "", "-place", "Horicon", "-rules", "waterfowl", "-scroll", "daybar"]
         app.launch()
         let map = app.descendants(matching: .any)["zonemap"]
         XCTAssertTrue(map.waitForExistence(timeout: 10), "map not found")

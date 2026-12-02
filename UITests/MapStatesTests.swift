@@ -8,7 +8,7 @@ final class MapStatesTests: XCTestCase {
 
     func testMapAcrossStates() {
         let app = XCUIApplication()
-        app.launchArguments = ["-store", "-place", "ND:Bismarck", "-rules", "ducks", "-scroll", "map"]
+        app.launchArguments = ["-store", "-layers", "", "-place", "ND:Bismarck", "-rules", "ducks", "-scroll", "map"]
         app.launch()
         let map = app.descendants(matching: .any)["zonemap"]
         XCTAssertTrue(map.waitForExistence(timeout: 10))
@@ -17,7 +17,7 @@ final class MapStatesTests: XCTestCase {
         func shot(_ n: String) { try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/claude-501/mapstates-\(n).png")) }
 
         XCTAssertTrue(text("NORTH DAKOTA").exists, "header names the state")
-        XCTAssertTrue(app.buttons["Duck"].isSelected, "ducks picks the duck units by default")
+        XCTAssertTrue(app.buttons["Duck units"].isSelected, "ducks picks the duck units by default")
         print("STEP North Dakota fit: \(z())")
 
         // read a spot in eastern North Dakota
@@ -29,9 +29,17 @@ final class MapStatesTests: XCTestCase {
         XCTAssertTrue(text("crane Unit").exists, "cranes read the web's way: crane Unit N")
         shot("nd-pick")
 
-        // another zone layer
-        app.buttons["Crane"].tap()
-        XCTAssertTrue(app.buttons["Crane"].isSelected)
+        // layers are toggles: a second one on top, both on; tap again, it's off
+        app.buttons["Crane units"].tap()
+        XCTAssertTrue(app.buttons["Crane units"].isSelected)
+        XCTAssertTrue(app.buttons["Duck units"].isSelected, "turning one on leaves the other on")
+        XCTAssertEqual(app.buttons["Crane units"].value as? String, "on, shaded")
+        XCTAssertEqual(app.buttons["Duck units"].value as? String, "on, outlined")
+        app.buttons["Crane units"].tap()
+        XCTAssertFalse(app.buttons["Crane units"].isSelected, "a second tap turns it off")
+        app.buttons["Duck units"].tap()
+        XCTAssertFalse(app.buttons["Duck units"].isSelected, "none on is allowed")
+        app.buttons["Duck units"].tap()
         app.buttons["Clear"].tap()
 
         // out to see Minnesota, read it, use it: the map stays put (you're looking at it)
@@ -69,7 +77,7 @@ final class MapStatesTests: XCTestCase {
     func testZoomedShots() {
         for (place, name) in [("MI:Marquette", "mi"), ("IL:Peoria", "il"), ("ND:Bismarck", "nd")] {
             let app = XCUIApplication()
-            app.launchArguments = ["-store", "-place", place, "-scroll", "map"]
+            app.launchArguments = ["-store", "-layers", "", "-place", place, "-scroll", "map"]
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["zonemap"].waitForExistence(timeout: 10))
             app.buttons["Center on your spot"].tap(); sleep(1)
@@ -77,9 +85,9 @@ final class MapStatesTests: XCTestCase {
             if name == "mi" {
                 app.buttons["Whole state"].tap()
                 // the rule picker has a "Waterfowl" too; the map's picker comes after it
-                app.buttons.matching(NSPredicate(format: "label == 'Waterfowl'")).allElementsBoundByIndex.last!.tap(); sleep(1)
+                app.buttons["Waterfowl zones"].tap(); sleep(1)
                 try? app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/claude-501/mapzoom-mi-waterfowl.png"))
-                app.buttons["Hours"].tap()
+                app.buttons["Waterfowl zones"].tap()
             }
             app.terminate()
         }

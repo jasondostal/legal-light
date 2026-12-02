@@ -33,7 +33,12 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         }
         if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
            let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
-        if let i = args.firstIndex(of: "-layer"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: "map.layer") }
+        if let i = args.firstIndex(of: "-layer"), i + 1 < args.count {
+            UserDefaults.standard.set(args[i + 1], forKey: "map.layer")
+            UserDefaults.standard.removeObject(forKey: "map.layers")   // back to the default sets
+        }
+        // -layers "ND=nd_nonres,nd_goose;WI=duck,hours": map layers on, the last shaded
+        if let i = args.firstIndex(of: "-layers"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: "map.layers") }
         #endif
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
     }
