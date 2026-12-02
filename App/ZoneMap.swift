@@ -457,6 +457,9 @@ struct ZoneMap: View {
             } else if st != "WI" {
                 Flow(spacing: 14) { line(Theme.county, "county lines"); swatch(Theme.land, Rulebook.name(st).lowercased()) }
             }
+            if (st == "WI" && wi.hours && wi.duck) || zls.count > 1 {
+                dashed(Theme.reed, "more than one layer on: the last one you turned on is shaded, the rest are outlined")
+            }
             if st == "WI" || st == "IL" {
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
@@ -842,9 +845,10 @@ extension MapScene {
 }
 
 /// The segmented control from the web page: marsh-line track, lantern selection.
-/// The map's layers as toggles: tap on, tap off, any number at once. The one
-/// shaded on the map (the last turned on) is filled; the others are outlined,
-/// like their lines on the map.
+/// The map's layers as toggles: tap on, tap off, any number at once. Two looks
+/// only, on and off (Jason, 2026-12-01: a third "on but outlined" look read as
+/// a different state). Which one the map shades, the last turned on, is the
+/// map's business and the legend's.
 struct LayerToggles: View {
     let items: [(id: String, label: String)]
     let on: [String]
@@ -852,21 +856,18 @@ struct LayerToggles: View {
     var body: some View {
         Flow(spacing: 6) {
             ForEach(items, id: \.id) { it in
-                let isOn = on.contains(it.id), front = on.last == it.id
+                let isOn = on.contains(it.id)
                 Button { toggle(it.id) } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: isOn ? (front ? "square.fill" : "square.dashed") : "square")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text(it.label).font(.mono(13, isOn ? .bold : .regular)).lineLimit(1)
-                    }
-                    .foregroundStyle(front ? Theme.ink : isOn ? Theme.lantern : Theme.reed)
-                    .padding(.horizontal, 11).frame(minHeight: 36)
-                    .background(front ? Theme.lantern : Theme.night, in: RoundedRectangle(cornerRadius: 7))
-                    .overlay(RoundedRectangle(cornerRadius: 7).stroke(isOn && !front ? Theme.lantern : front ? .clear : Theme.line))
+                    Text(it.label).font(.mono(13, isOn ? .bold : .regular)).lineLimit(1)
+                        .foregroundStyle(isOn ? Theme.ink : Theme.bone)
+                        .padding(.horizontal, 12).frame(minHeight: 36)
+                        .background(isOn ? Theme.lantern : Theme.night, in: RoundedRectangle(cornerRadius: 7))
+                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(isOn ? .clear : Theme.line))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(it.label)
-                .accessibilityValue(isOn ? (front ? "on, shaded" : "on, outlined") : "off")
+                // VoiceOver still hears which one the map shades
+                .accessibilityValue(isOn ? (on.count > 1 && on.last == it.id ? "on, shaded" : on.count > 1 ? "on, outlined" : "on, shaded") : "off")
                 .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
