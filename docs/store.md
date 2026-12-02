@@ -121,9 +121,10 @@ spot. Location is optional: without it the app shows Stevens Point, WI; tap the 
 (top right) to pick a town in any of the five states (the state buttons switch the list), or tap
 the map ("Use this spot").
 
-New in 1.1: the four other states, and every Wisconsin rule. To see them quickly, pick
-"Bismarck" (ND) or "Marquette" (MI) from the location button; Michigan times are shown in
-Eastern time, as the Michigan DNR prints them.
+New in 1.1: the four other states, and every Wisconsin rule. To see them quickly, tap the
+orange "Wisconsin shooting hours" line under the title and pick a state (it jumps to that
+state's home town); the HUNTING row picks the game. Michigan times are shown in Eastern time,
+as the Michigan DNR prints them.
 
 Widgets: add "Legal Light" from the home or lock screen widget gallery; each widget can be set to
 a kind of game (long-press → Edit Widget).
