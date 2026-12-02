@@ -7,6 +7,9 @@
 #   AppIcon-Deer     whitetail buck, head-on
 #   AppIcon-Squirrel fox squirrel on a log, acorn in hand
 #   AppIcon-Turkey   strutting tom, fan up
+#   AppIcon-Pheasant ring-necked rooster: green head, red face, white collar
+#   AppIcon-Goose    Canada goose: long black neck, white chinstrap
+#   AppIcon-Crane    sandhill crane standing in the shallows, red crown
 # Writes the asset catalog icon sets plus small previews for the in-app picker.
 #   uv run --with pillow tools/gen-icons.py
 import json, os, math
@@ -250,8 +253,100 @@ def squirrel():
     rect(img, 7, 16, 2, 2, "#e9a862"); rect(img, 7, 18, 2, 1, "#c06a34")
     return img
 
+
+def ell(img, cx, cy, rx, ry, c, test=None):
+    for y in range(N):
+        for x in range(N):
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 and (test is None or test(x, y)):
+                put(img, x, y, c)
+
+def stroke(img, pts, w, c):
+    """A thick polyline: every pixel within w/2 of the path."""
+    for y in range(N):
+        for x in range(N):
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                dx, dy = bx - ax, by - ay
+                t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1)))
+                if math.hypot(x - ax - t * dx, y - ay - t * dy) <= w / 2:
+                    put(img, x, y, c); break
+
+def pheasant():
+    """Ring-necked rooster, a bust at the mallard's scale: green head with ear
+    tufts, the red face, white collar, copper breast."""
+    img = backdrop()
+    # copper breast to the bottom edge, dark scale marks in rows
+    for y in range(19, N):
+        half = 7 + (y - 19) // 3
+        for x in range(16 - half, 16 + half):
+            put(img, x, y, "#c06a2c" if (x + y) % 5 else "#5a2a14")
+    for y in range(19, N):
+        put(img, 16 - 7 - (y - 19) // 3, y, "#8a4420")
+    # white collar
+    rect(img, 10, 17, 13, 2, "#f0f5f1"); rect(img, 11, 19, 11, 1, "#dfe8e2")
+    # head: iridescent green, purple low, two ear tufts
+    for (x, y, w, h) in [(11, 5, 9, 2), (9, 7, 13, 2), (8, 9, 15, 2), (8, 11, 15, 2), (8, 13, 14, 2), (10, 15, 11, 2)]:
+        rect(img, x, y, w, h, "#1f8a5a")
+    for (x, y, w, h) in [(11, 5, 6, 2), (9, 7, 7, 2), (8, 9, 5, 2)]:
+        rect(img, x, y, w, h, "#2bd98e")
+    rect(img, 8, 13, 6, 4, "#3a2c6a"); rect(img, 9, 15, 5, 2, "#2c2258")
+    rect(img, 11, 2, 2, 3, "#1f6a5a"); rect(img, 16, 3, 2, 2, "#1f6a5a")      # ear tufts
+    # red face wattle round the eye
+    rect(img, 16, 8, 6, 6, "#d0423a"); rect(img, 17, 14, 4, 1, "#b0302a")
+    rect(img, 18, 10, 2, 2, "#06110d"); put(img, 18, 10, "#bfe6d3")
+    # pale bill
+    rect(img, 22, 10, 5, 2, "#e8d9a8"); rect(img, 22, 12, 4, 1, "#c9b48a"); put(img, 26, 11, "#c9b48a")
+    return img
+
+def goose():
+    """Canada goose, a bust: black head and neck, white chinstrap from the
+    cheek to the throat, tan breast below."""
+    img = backdrop()
+    # tan breast and brown sides to the bottom edge
+    for y in range(20, N):
+        half = 8 + (y - 20) // 2
+        for x in range(15 - half, 15 + half + 1):
+            put(img, x, y, "#c9b08a" if abs(x - 15) < half - 3 else "#7a5c3c")
+    for x in range(7, 24, 3): put(img, x, 27, "#a8906a")
+    # the long black neck
+    rect(img, 11, 12, 7, 10, "#141210")
+    rect(img, 12, 21, 6, 1, "#2a2420")
+    # head
+    for (x, y, w, h) in [(11, 3, 9, 2), (9, 5, 13, 2), (9, 7, 14, 2), (9, 9, 13, 2), (10, 11, 10, 2)]:
+        rect(img, x, y, w, h, "#141210")
+    # the white chinstrap: cheek under the eye, down round the throat
+    rect(img, 12, 8, 7, 3, "#f0f5f1"); rect(img, 13, 11, 6, 2, "#f0f5f1"); rect(img, 15, 13, 3, 1, "#dfe8e2")
+    rect(img, 17, 5, 2, 2, "#06110d"); put(img, 17, 5, "#bfe6d3")     # eye, above the strap
+    # dark bill
+    rect(img, 22, 6, 6, 2, "#2a2420"); rect(img, 22, 8, 5, 1, "#1a1612"); put(img, 27, 6, "#141210")
+    return img
+
+def crane():
+    """Sandhill crane standing in the shallows: grey, red crown, long bill, bustle."""
+    img = backdrop()
+    # legs into the water, and their reflection
+    for x in (14, 17):
+        rect(img, x, 22, 1, 8, "#2a2a2a")
+        for y in range(30, N): put(img, x, y, "#1c2626")
+    for x in range(10, 22, 2): put(img, x, 30, "#16302c")
+    # body: grey, rust-stained back, drooping bustle of feathers off the tail
+    ell(img, 15, 18, 8, 5, "#8a9096")
+    ell(img, 13.5, 17, 5, 2.8, "#a08a70")                     # rusty staining
+    ell(img, 16.5, 19.5, 5, 2.6, "#9aa0a6")
+    stroke(img, [(9, 18), (5, 21), (3, 24)], 3.0, "#6e7479")   # bustle
+    stroke(img, [(10, 19), (7, 23)], 2.2, "#5e6469")
+    # the long neck, curving up to the right
+    stroke(img, [(20, 16), (22, 11), (22, 7)], 3.2, "#9aa0a6")
+    # head: grey, white cheek, red crown
+    ell(img, 22.5, 5.8, 2.6, 2.1, "#a8aeb4")
+    put(img, 21, 7, "#e8eef0"); put(img, 22, 7, "#e8eef0")
+    rect(img, 22, 4, 3, 2, "#d0423a")                          # red crown
+    put(img, 23, 5, "#06110d")                                 # eye
+    stroke(img, [(24.5, 6), (30, 7.5)], 1.4, "#3a3a3a")        # long dark bill
+    return img
+
 ICONS = [("AppIcon", dawn), ("AppIcon-Mallard", mallard), ("AppIcon-Teal", teal),
-         ("AppIcon-Deer", deer), ("AppIcon-Squirrel", squirrel), ("AppIcon-Turkey", turkey)]
+         ("AppIcon-Deer", deer), ("AppIcon-Squirrel", squirrel), ("AppIcon-Turkey", turkey),
+         ("AppIcon-Pheasant", pheasant), ("AppIcon-Goose", goose), ("AppIcon-Crane", crane)]
 
 def write_icon(name, art):
     small = Image.new("RGBA", (N, N))

@@ -5,7 +5,7 @@ import HoursCore
 /// Selectable app icons (Jason, 2026-11-08: pick one for your sport, or let it
 /// follow the rule set you're hunting). Art comes from tools/gen-icons.py.
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case dawn, mallard, teal, deer, squirrel, turkey
+    case dawn, mallard, teal, deer, squirrel, turkey, pheasant, goose, crane
     var id: String { rawValue }
 
     /// nil = the primary icon.
@@ -17,6 +17,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .deer: return "AppIcon-Deer"
         case .squirrel: return "AppIcon-Squirrel"
         case .turkey: return "AppIcon-Turkey"
+        case .pheasant: return "AppIcon-Pheasant"
+        case .goose: return "AppIcon-Goose"
+        case .crane: return "AppIcon-Crane"
         }
     }
     var preview: String { "Preview-" + (assetName ?? "AppIcon") }
@@ -28,6 +31,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         case .deer: return "Whitetail"
         case .squirrel: return "Fox squirrel"
         case .turkey: return "Tom"
+        case .pheasant: return "Rooster"
+        case .goose: return "Canada goose"
+        case .crane: return "Sandhill"
         }
     }
 
@@ -35,10 +41,13 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     static func forRule(_ r: HuntRule?) -> AppIconChoice? {
         let squirrelFan = UserDefaults.standard.string(forKey: "icon.smallgame") == "squirrel"
         switch r?.kind {
-        case "waterfowl", "geese", "crane": return .mallard
+        case "waterfowl": return .mallard
+        case "geese": return .goose
+        case "crane": return .crane
+        case "pheasant": return .pheasant
         case "teal": return .teal
         case "deer": return squirrelFan && r?.id == "smallgame" ? .squirrel : .deer
-        case "upland", "small", "pheasant": return .squirrel
+        case "upland", "small": return .squirrel
         case "turkey": return .turkey
         default: return nil   // coyote/fox/raccoon, off the map: keep what's there
         }
@@ -116,7 +125,7 @@ struct SettingsSheet: View {
                         Toggle(isOn: $follow) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Match what I'm hunting").font(.mono(14, .medium)).foregroundStyle(Theme.bone)
-                                Text("Waterfowl → mallard, deer → whitetail (or the squirrel if you picked it), small game & upland → squirrel, turkey → tom, teal → teal. iOS confirms every icon change with its own alert, so it waits until you've settled on what you're hunting.")
+                                Text("Waterfowl → mallard, geese → Canada goose, cranes → sandhill, teal → teal, deer → whitetail (or the squirrel if you picked it), pheasant → rooster, small game & upland → squirrel, turkey → tom. iOS confirms every icon change with its own alert, so it waits until you've settled on what you're hunting.")
                                     .font(.mono(11)).foregroundStyle(Theme.comment)
                             }
                         }
