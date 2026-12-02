@@ -82,9 +82,7 @@ struct HomeView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Legal Light").font(.mono(26, .bold)).foregroundStyle(Theme.bone)
-                    Text(code.map { "\(Rulebook.name($0)) shooting hours" } ?? "Shooting hours")
-                        .font(.mono(14, .medium)).foregroundStyle(Theme.lantern)
-                        .contentTransition(.opacity)
+                    StateMenu(current: code) { model.goTo(state: $0) }
                 }
                 Spacer()
                 Button { picking = true } label: {
@@ -211,8 +209,37 @@ struct HuntButton: View {
     }
 }
 
-// MARK: - rule sets: the state's own
+// MARK: - which state, which game: one-tap menus
 
+/// "Wisconsin shooting hours ⌄": the state the app is in, and the way to
+/// another one (it jumps to that state's home town, keeping each state's game).
+struct StateMenu: View {
+    let current: String?
+    let go: (String) -> Void
+    var body: some View {
+        Menu {
+            ForEach(Rulebook.order, id: \.self) { st in
+                Button { if st != current { go(st) } } label: {
+                    if st == current { Label(Rulebook.name(st), systemImage: "checkmark") } else { Text(Rulebook.name(st)) }
+                    if let s = Rulebook.states[st] { Text("Jump to \(s.home)") }
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(current.map { "\(Rulebook.name($0)) shooting hours" } ?? "Shooting hours")
+                Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold))
+            }
+            .font(.mono(14, .medium)).foregroundStyle(Theme.lantern)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("State: \(current.map(Rulebook.name) ?? "none")")
+        .accessibilityHint("Choose another state")
+        .accessibilityIdentifier("stateMenu")
+    }
+}
+
+/// "HUNTING  Waterfowl ⌄" and what the rule covers: one row instead of up to
+/// seven chips (Jason, 2026-12-01: "the buttons are getting a little cluttery").
 struct RulePicker: View {
     let state: StateRules
     let selection: HuntRule
@@ -221,9 +248,27 @@ struct RulePicker: View {
     var body: some View {
         let today = Central.today(Clock.now)
         VStack(alignment: .leading, spacing: 8) {
-            Chips(items: state.rules.map { ($0.id, $0.short) }, selected: selection.id) { id in
-                if let r = state.rules.first(where: { $0.id == id }) { pick(r) }
+            Menu {
+                ForEach(state.rules) { r in
+                    Button { if r.id != selection.id { pick(r) } } label: {
+                        if r.id == selection.id { Label(r.short, systemImage: "checkmark") } else { Text(r.short) }
+                        Text(r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
+                    }
+                }
+            } label: {
+                HStack(spacing: 10) {
+                    Text("HUNTING").font(.pixel(10)).kerning(1).foregroundStyle(Theme.ink.opacity(0.6))
+                    Text(selection.short).font(.mono(16, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
+                    Spacer(minLength: 6)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
+                }
+                .padding(.horizontal, 14).frame(minHeight: 46)
+                .background(Theme.lantern, in: RoundedRectangle(cornerRadius: 8))
+                .contentShape(Rectangle())
             }
+            .accessibilityLabel("Hunting: \(selection.short)")
+            .accessibilityHint("Choose what you're hunting")
+            .accessibilityIdentifier("ruleMenu")
             Group {
                 if let n = selection.note { Text(Describe.rich(n)) }
                 if selection.inSeason(today) == false {
@@ -235,34 +280,8 @@ struct RulePicker: View {
             }
             .font(.mono(12)).foregroundStyle(Theme.comment)
         }
+        .sensoryFeedback(.selection, trigger: selection.id)
         .animation(.snappy, value: selection.id)
-    }
-}
-
-/// Wrapping chips: up to seven rule sets per state, any width.
-struct Chips: View {
-    let items: [(id: String, label: String)]
-    let selected: String
-    let pick: (String) -> Void
-    var body: some View {
-        Flow(spacing: 6) {
-            ForEach(items, id: \.id) { it in
-                let on = it.id == selected
-                Button { pick(it.id) } label: {
-                    Text(it.label)
-                        .font(.mono(13, on ? .bold : .regular))
-                        .foregroundStyle(on ? Theme.ink : Theme.bone)
-                        .lineLimit(1)
-                        .padding(.horizontal, 12).frame(minHeight: 36)
-                        .background(on ? Theme.lantern : Theme.night, in: RoundedRectangle(cornerRadius: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(on ? .clear : Theme.line))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityIdentifier("rule-\(it.id)")
-            }
-        }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 

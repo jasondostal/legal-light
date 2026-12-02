@@ -36,6 +36,7 @@
 		8F73152C4FAA533D96FC8BBA /* MapStepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED7EDFBFF382D7846B77395 /* MapStepTests.swift */; };
 		A81862995B555005BA9A802E /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */; };
 		AF184E486FC8FBE8A3C314C7 /* HuntLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454CC4339798B12CE35F66C2 /* HuntLiveActivity.swift */; };
+		AF3F9CDA04C95D1829985D6A /* MenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CAE79A0255F909D9208306 /* MenuTests.swift */; };
 		B85582BE8759F250DA30B9C7 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3EDC63B9E82A5504EA2BD170 /* HoursCore */; };
 		C01A233A58789AE1F58196B8 /* MapStressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC83079C79ABB50C94238FC /* MapStressTests.swift */; };
 		C0595A8E2677A52AEAE9667F /* HuntButtonShot.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83F585B6B0B105F408C0547 /* HuntButtonShot.swift */; };
@@ -100,6 +101,7 @@
 		6B8BAF2F1A33D57D2FCDEDD9 /* Alerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alerts.swift; sourceTree = "<group>"; };
 		7038B9AC44EFCD2B62458D11 /* ShootingHoursApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShootingHoursApp.swift; sourceTree = "<group>"; };
 		7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = JetBrainsMono.ttf; sourceTree = "<group>"; };
+		79CAE79A0255F909D9208306 /* MenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuTests.swift; sourceTree = "<group>"; };
 		86D0C40CEB51DA9AEB8805FC /* ShootingHours.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShootingHours.entitlements; sourceTree = "<group>"; };
 		8DFC3EABDA4BD917C469EF16 /* LocationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSheet.swift; sourceTree = "<group>"; };
 		92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Silkscreen.txt"; sourceTree = "<group>"; };
@@ -212,6 +214,7 @@
 				F4120401B0DA777F41579027 /* MapStatesTests.swift */,
 				AED7EDFBFF382D7846B77395 /* MapStepTests.swift */,
 				ABC83079C79ABB50C94238FC /* MapStressTests.swift */,
+				79CAE79A0255F909D9208306 /* MenuTests.swift */,
 			);
 			path = UITests;
 			sourceTree = "<group>";
@@ -408,6 +411,7 @@
 				7B9C9DACB766D31793F07221 /* MapStatesTests.swift in Sources */,
 				8F73152C4FAA533D96FC8BBA /* MapStepTests.swift in Sources */,
 				C01A233A58789AE1F58196B8 /* MapStressTests.swift in Sources */,
+				AF3F9CDA04C95D1829985D6A /* MenuTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -501,7 +505,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -651,7 +655,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
