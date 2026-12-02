@@ -19,7 +19,7 @@ final class StatesTests: XCTestCase {
             let inSeason: Bool?
             let sites: [String]?
         }
-        struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int; let text: String }
+        struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
         let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]
@@ -70,7 +70,7 @@ final class StatesTests: XCTestCase {
                 if c.st == "WI" { ok = ok && h.wi?.zone.id == c.zone }
                 if let want = c.sites {
                     let got = Locator.sites(c.st, rule: r.id, c.ymd, lat: c.lat, lon: c.lon)
-                        .map { $0.id + ($0.today == nil ? "?" : $0.today! ? "" : "-") + "@\($0.closeMin)" }
+                        .map { $0.id + ($0.today == nil ? "?" : $0.today! ? "" : "-") + "@" + ($0.closeMin.map(String.init) ?? "null") }
                     ok = ok && got == want
                 }
             } else { ok = false }
@@ -90,8 +90,8 @@ final class StatesTests: XCTestCase {
             let got = Locator.sites(c.st, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)
             hits += got.count
             if c.st == "IL" { ilHits += got.count }
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closeMin)/\($0.text)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closeMin)/\($0.text)" }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\(String(describing: $0.closeMin))/\($0.text)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\(String(describing: $0.closeMin))/\($0.text)" }
             if a != b { bad += 1; if bad < 10 { XCTFail("site \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0)
@@ -100,6 +100,9 @@ final class StatesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Rulebook.sites["IL"]?.count ?? 0, 60)
         XCTAssertGreaterThan(ilHits, 50)
         XCTAssertTrue(Rulebook.states["IL"]!.rule("waterfowl").siteKnown)
+        XCTAssertGreaterThanOrEqual(Rulebook.sites["MI"]?.count ?? 0, 7)
+        XCTAssertEqual(Rulebook.sites["ND"]?.count, 2)
+        XCTAssertTrue(Self.C.sites.contains { $0.st == "ND" && $0.hits.contains { $0.closeMin == nil } }, "closures checked")
     }
 
     func testCarryingAPickAcrossTheLine() {

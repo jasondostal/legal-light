@@ -91,7 +91,9 @@ public struct StateRules: Decodable, Sendable {
     public struct Ref: Decodable, Sendable { public let name: String; public let lat: Double, lon: Double }
     public struct SiteRule: Decodable, Sendable {
         let rules: [String]
-        let from: Int, to: Int
+        /// One window (from…to) or several (`windows`); a window can run over New Year.
+        let from: Int?, to: Int?
+        let windows: [[Int]]?
         let weekdays: Bool?
         let except: [Int]?
         /// Wisconsin's rules carry the close and text; Illinois sites carry their own.
@@ -555,7 +557,8 @@ public enum Locator {
         public let id: String, name: String, county: String?, unit: String?
         /// May hold <b>.
         public let text: String
-        public let closeMin: Int
+        /// nil for a closure (no hunting there at all, for this rule).
+        public let closeMin: Int?
         /// False when on the land and in the window, but the rule skips today;
         /// nil when the rule names a time for the season, not the day (Illinois).
         public let today: Bool?
@@ -579,12 +582,14 @@ public enum Locator {
         let k = ymd.m * 100 + ymd.d, dow = ymd.weekday
         var res: [SiteHit] = []
         for s in list {
-            guard let sr = S.siteRules[s.rule], sr.rules.contains(rule), k >= sr.from, k <= sr.to else { continue }
+            guard let sr = S.siteRules[s.rule], sr.rules.contains(rule) else { continue }
+            let wins = sr.windows ?? [[sr.from ?? 101, sr.to ?? 1231]]
+            guard wins.contains(where: { $0[0] <= $0[1] ? (k >= $0[0] && k <= $0[1]) : (k >= $0[0] || k <= $0[1]) }) else { continue }
             let b = s.bb
             guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
             let today: Bool? = (sr.own ?? false) ? nil : !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
             res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: s.text ?? sr.text ?? "",
-                               closeMin: s.close ?? sr.close?.clock ?? 0, today: today))
+                               closeMin: s.close ?? sr.close?.clock, today: today))
         }
         return res
     }

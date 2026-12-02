@@ -111,8 +111,9 @@ for (const st of S.ORDER) {
   ps.forEach((p) => spots.push(p));
 }
 edge.forEach((p) => spots.push(p));
-// a point inside some Illinois sites, so the hours cases carry Illinois site hits too
-for (const s of (SITES.IL || []).filter((_, i) => i % 8 === 0)) {
+// a point inside some Illinois sites and every Michigan / North Dakota one, so
+// the hours cases carry their site hits too
+for (const s of (SITES.IL || []).filter((_, i) => i % 8 === 0).concat(SITES.MI || [], SITES.ND || [])) {
   const [x0, y0, x1, y1] = s.bb;
   search: for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) {
     const lon = x0 + (x1 - x0) * i / 40, lat = y0 + (y1 - y0) * j / 40;
@@ -137,8 +138,8 @@ for (const [lat, lon] of spots) {
 }
 // 3. site rules: points inside every Wisconsin and Illinois site, on dates around each window
 const scases = [];
-for (const s of SITES.WI.concat((SITES.IL || []).map((x) => ({ ...x, st: 'IL' })))) {
-  const st = s.st || 'WI';
+for (const s of Object.keys(SITES).flatMap((k) => SITES[k].map((x) => ({ ...x, st: k })))) {
+  const st = s.st;
   const [x0, y0, x1, y1] = s.bb;
   let pt = null;
   for (let i = 1; i < 40 && !pt; i++) for (let j = 1; j < 40 && !pt; j++) {

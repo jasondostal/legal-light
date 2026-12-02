@@ -42,7 +42,7 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
         let squirrelFan = UserDefaults.standard.string(forKey: "icon.smallgame") == "squirrel"
         switch r?.kind {
         case "waterfowl": return .mallard
-        case "geese": return .goose
+        case "geese", "lightgoose": return .goose
         case "crane": return .crane
         case "pheasant": return .pheasant
         case "teal": return .teal

@@ -401,8 +401,8 @@ struct CountdownCard: View {
         var out: [String] = []
         let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
         for s in hits {
-            let t = s.closeMin == 720 ? "noon." : Fmt.minutes(s.closeMin)
-            let tail = s.today == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
+            let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""
+            let tail = s.today == nil || s.closeMin == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
             out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + tail)
         }
         if let why = h.why, h.fixedOpen || h.fixedClose { out.append(why) }

@@ -71,7 +71,10 @@ enum Describe {
             return (rule, method, source)
         case .mitable:
             let zone = h.miZoneMinutes > 0 ? "Zone A table +\(h.miZoneMinutes) min" : "Zone A table as printed"
-            let method = "\(h.county ?? "?") County, zone \(h.miZone ?? "?") (\(zone)), " + (h.tzAbbrev == "CT" ? "Central time (the printed Eastern time minus an hour)." : "Eastern time.")
+            let clock = h.tzAbbrev == "CT" ? "Central time" : "Eastern time"
+            // off the printed tables the zone doesn't apply: it's the sun at your spot
+            let method = h.source == .local ? "\(h.county ?? "?") County, \(clock)."
+                : "\(h.county ?? "?") County, zone \(h.miZone ?? "?") (\(zone)), " + (h.tzAbbrev == "CT" ? "Central time (the printed Eastern time minus an hour)." : "Eastern time.")
             let source = h.source == .table ? "Read from the Michigan DNR's printed 2026-27 Zone A table." : "No printed table covers this date: sunrise and sunset at your spot, as the digest says to use."
             return (rule, method, source)
         case .bismarck:

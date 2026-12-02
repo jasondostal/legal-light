@@ -23,7 +23,9 @@ Five states. Legal Light now covers Minnesota, North Dakota, Illinois and Michig
 
 • Every Wisconsin rule: pheasant (9 a.m. on the opener), coyote, fox and raccoon (no hours), and the DNR properties with their own closes (pheasant noon areas, Mead, Zeloski)
 • Illinois DNR sites where waterfowl hunting ends early (1 p.m., noon or 3:30 p.m.): 64 of them, from the state's rule
-• Those properties are on the map, hatched, in Wisconsin and Illinois; stand on one and its close shows under the countdown
+• Michigan places with their own early closes (Allegan's Ottawa Marsh, Muskegon wastewater, Shiawassee NWR, Sterling, Pontiac Lake, Ionia), Isle Royale closed, and North Dakota's waterfowl rest areas
+• Those properties are on the map, hatched; stand on one and its rule shows under the countdown
+• Michigan spring turkey (closes half an hour before sunset) and the spring light goose seasons in Minnesota and North Dakota
 • North Dakota: NDGF's printed Bismarck table plus your distance west, the 2 p.m. goose and crane closes, and noon deer openers
 • Michigan: the DNR's printed Zone A tables plus your zone, shown in Eastern time
 • Minnesota and Illinois: sunrise and sunset at your spot
@@ -45,7 +47,7 @@ THE COUNTDOWN
 • The state follows your spot, and each state has its own rule sets: waterfowl, geese, early teal, deer, bear, small game, upland, pheasant, turkey, and the animals with no hours at all
 • Openers, 2 p.m. closes and other day-specific rules show up on the day they apply, with the reason
 • Your county and zone, with warnings near a zone line
-• State properties with their own closes, drawn on the map: Wisconsin's pheasant noon areas, Mead and Zeloski, and 64 Illinois DNR sites where waterfowl hunting ends at 1 p.m., noon or 3:30 p.m. On one, the close shows under the countdown
+• State properties with their own hours, drawn on the map: Wisconsin's pheasant noon areas, Mead and Zeloski; 64 Illinois DNR sites where waterfowl hunting ends at 1 p.m., noon or 3:30 p.m.; Michigan's early-close areas; North Dakota's waterfowl rest areas. On one, its rule shows under the countdown
 • Use your location, pick a town, or tap the map
 
 EACH STATE'S OWN RULES

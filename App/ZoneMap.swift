@@ -460,7 +460,7 @@ struct ZoneMap: View {
             if (st == "WI" && wi.hours && wi.duck) || zls.count > 1 {
                 dashed(Theme.reed, "more than one layer on: the last one you turned on is shaded, the rest are outlined")
             }
-            if st == "WI" || st == "IL" {
+            if ["WI", "IL", "MI", "ND"].contains(st) {
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
                         .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
