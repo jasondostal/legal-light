@@ -17,6 +17,7 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 header
+                if let s = model.spot.stateRules, Describe.behind(s, now: Clock.now) { OutOfDateCard(state: s) }
                 if !seenDisclaimer {
                     FirstRunNote { withAnimation(.snappy) { seenDisclaimer = true; seenWhatsNew = true } }
                 } else if !seenWhatsNew {
@@ -162,6 +163,24 @@ struct CalloutButton: View {
                 .background(color, in: RoundedRectangle(cornerRadius: 7))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// The app is behind: today is past the regulation year its rules came from.
+/// Not dismissable; an update is what clears it.
+struct OutOfDateCard: View {
+    let state: StateRules
+    @Environment(\.openURL) private var openURL
+    var body: some View {
+        Callout(color: Theme.rust) {
+            (Text("These rules are out of date. ").bold().foregroundStyle(Theme.rust)
+             + Text("This version of Legal Light carries \(state.name)'s \(state.regs.label) regulations, which ran through \(Fmt.date(state.regs.lastDay)). Until you update, the times are \(Describe.generalOnly). Check \(Describe.agency(state.code))'s current regulations before you hunt."))
+                .font(.mono(12)).foregroundStyle(Theme.bone)
+            CalloutButton(title: "Update Legal Light", color: Theme.rust) {
+                if let url = URL(string: "https://apps.apple.com/app/id6832333458") { openURL(url) }
+            }
+        }
+        .accessibilityIdentifier("outOfDate")
     }
 }
 
@@ -315,8 +334,8 @@ struct RulePicker: View {
                 if selection.inSeason(today) == false {
                     Text("Today is outside that season.").foregroundStyle(Theme.lantern)
                 }
-                if today.y != 2026 && today.y != 2027 {
-                    Text("Season dates and day rules follow the 2026-27 regulations.").foregroundStyle(Theme.lantern)
+                if state.regs.standing(today) != .current {
+                    Text("Season dates and day rules here are from the \(state.regs.label) regulations.").foregroundStyle(Theme.lantern)
                 }
             }
             .font(.mono(12)).foregroundStyle(Theme.comment)
@@ -532,6 +551,7 @@ struct CountdownCard: View {
     /// rule or the land can change it (web: renderAlert).
     static func notes(spot: Spot, h: LegalHours) -> [String] {
         var out: [String] = []
+        if let line = Describe.regsLine(h) { out.append(line) }
         let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
         for s in hits {
             let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""
@@ -667,6 +687,8 @@ struct WeekCard: View {
     private func card(_ days: [YMD], _ hours: [LegalHours]) -> some View {
         let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .mitable && $0.source == .local) }
         let anyFixed = hours.contains { $0.fixedOpen || $0.fixedClose }
+        // days outside the regulation year the rules came from, marked †
+        let undated = hours.first { $0.reg != .current }
         return VStack(alignment: .leading, spacing: 0) {
             HStack {
                 SectionHead(text: first == today ? "This week" : "Week of \(Fmt.day(first))")
@@ -690,7 +712,8 @@ struct WeekCard: View {
                 let isToday = d == today
                 let est = estimated.contains(h)
                 HStack {
-                    Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
+                    (Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
+                     + Text(h.reg != .current ? " †" : "").foregroundStyle(Theme.rust))
                     Spacer()
                     Text(Fmt.time(h.open, h) + (est ? "*" : " ")).frame(width: 84, alignment: .leading)
                         .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
@@ -708,6 +731,10 @@ struct WeekCard: View {
             }
             if let e = estimated.first {
                 Text(Self.estimateNote(e)).font(.mono(10)).foregroundStyle(Theme.lantern).padding(.top, 8)
+            }
+            if let u = undated, let line = Describe.regsLine(u) {
+                (Text("† ") + Text(Describe.rich(line))).font(.mono(10)).foregroundStyle(Theme.rust).padding(.top, 8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .panel()

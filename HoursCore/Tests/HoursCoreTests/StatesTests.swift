@@ -17,6 +17,7 @@ final class StatesTests: XCTestCase {
             let source: String?, method: String?, fixedOpen: Bool?, fixedClose: Bool?
             let why: String?, site: String?, tz: String?, zone: String?, corr: Int?
             let inSeason: Bool?
+            let reg: String?
             let sites: [String]?
         }
         struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
@@ -26,11 +27,68 @@ final class StatesTests: XCTestCase {
     }
     static let C = HoursCoreTests.fixture("states-cases", Cases.self)
 
-    func testEveryJSAdjustIsPorted() {
-        var js: Set<String> = []
-        for (st, s) in Rulebook.states { for r in s.rules where r.adjusts { js.insert("\(st).\(r.id)") } }
-        XCTAssertEqual(js, HuntRule.ported, "a rule in shooting-hours-states.js has an adjust() HoursCore doesn't port (or the reverse)")
+    /// Every date in the rulebook carries its year and sits inside its
+    /// state's regulation year: a date left behind at the yearly refresh, or
+    /// a typo'd one, fails here.
+    func testEveryDateSitsInItsRegulationYear() {
         XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI"])
+        func real(_ k: Int) -> Bool {
+            var c = DateComponents(); c.year = k / 10000; c.month = k / 100 % 100; c.day = k % 100
+            return c.isValidDate(in: Central.calendar)
+        }
+        var dated = 0
+        for (code, st) in Rulebook.states {
+            let g = st.regs
+            XCTAssertTrue(real(g.from) && real(g.through) && g.from < g.through, "\(code): regulation year")
+            var dates: [(String, Int)] = []
+            for r in st.rules {
+                XCTAssertEqual(r.regs, g, "\(code).\(r.id) knows its regulation year")
+                for w in r.season ?? [] { XCTAssertTrue(w.count == 2 && w[0] <= w[1], "\(code).\(r.id) season"); dates += w.map { ("\(r.id) season", $0) } }
+                for a in r.adjust {
+                    XCTAssertTrue(a.on == nil || (a.from == nil && a.to == nil), "\(code).\(r.id): one day or a span, not both")
+                    dates += [a.on, a.from, a.to].compactMap { $0 }.map { ("\(r.id) adjust", $0) }
+                }
+            }
+            for (id, sr) in st.siteRules {
+                for w in sr.windows ?? [] { XCTAssertTrue(w.count == 2 && w[0] <= w[1], "\(code) \(id) window"); dates += w.map { ("\(id) window", $0) } }
+                dates += (sr.except ?? []).map { ("\(id) except", $0) }
+            }
+            dates += st.ndDeerFix.keys.map { ("deerFix", $0) }
+            for (what, k) in dates { XCTAssertTrue(real(k) && g.holds(k), "\(code) \(what): \(k) is not a real date inside \(g.label)") }
+            dated += dates.count
+        }
+        XCTAssertGreaterThan(dated, 50)
+    }
+
+    /// The release gate: a build whose regulations have run out must not ship.
+    func testTheRegulationsHaveNotRunOut() {
+        let today = Central.today(Date())
+        for (code, st) in Rulebook.states {
+            XCTAssertNotEqual(st.regs.standing(today), .after, "\(code)'s \(st.regs.label) regulations ran out on \(st.regs.lastDay). Refresh the rulebook (ducktyping, then tools/gen-data.mjs) before shipping.")
+        }
+    }
+
+    /// Nothing dated carries into another year; the general rule still computes.
+    func testAnotherYearGetsOnlyTheGeneralRule() {
+        let wi = Rulebook.states["WI"]!, nd = Rulebook.states["ND"]!
+        let at = { (st: StateRules, id: String, d: YMD) in LegalHours.make(st, st.rule(id), d, lat: st.code == "WI" ? 44.52 : 46.81, lon: st.code == "WI" ? -89.57 : -100.78, area: .south, county: st.code == "WI" ? "Portage" : "Burleigh")! }
+        // 2026's Oct. 17 pheasant opener (a Saturday) is not 2027's (a Sunday)
+        let p26 = at(wi, "pheasant", YMD(2026, 10, 17)), p27 = at(wi, "pheasant", YMD(2027, 10, 17))
+        XCTAssertEqual(p26.reg, .current); XCTAssertEqual(p26.openMin, 9 * 60)
+        XCTAssertEqual(p27.reg, .after); XCTAssertFalse(p27.fixedOpen); XCTAssertNil(p27.why)
+        XCTAssertEqual(p27.openMin, at(wi, "smallgame", YMD(2027, 10, 17)).openMin)
+        // a season in another year is unknown, not closed
+        XCTAssertNil(wi.rule("pheasant").inSeason(YMD(2027, 10, 20)))
+        XCTAssertNil(wi.rule("pheasant").inSeason(YMD(2026, 3, 1)))
+        XCTAssertEqual(wi.rule("pheasant").inSeason(YMD(2027, 7, 31)), false)
+        XCTAssertEqual(wi.rule("pheasant").inSeason(YMD(2026, 12, 25)), true)
+        // North Dakota: no 2 p.m. goose close, no noon deer opener
+        XCTAssertFalse(at(nd, "geese", YMD(2027, 10, 7)).fixedClose)
+        XCTAssertFalse(at(nd, "deer", YMD(2027, 11, 6)).fixedOpen)
+        // the edges
+        XCTAssertEqual(wi.regs.standing(YMD(2026, 7, 31)), .before); XCTAssertEqual(wi.regs.standing(YMD(2026, 8, 1)), .current)
+        XCTAssertEqual(wi.regs.standing(YMD(2027, 7, 31)), .current); XCTAssertEqual(wi.regs.standing(YMD(2027, 8, 1)), .after)
+        XCTAssertEqual(wi.regs.lastDay, YMD(2027, 7, 31))
     }
 
     func testWhereIsAPoint() {
@@ -65,7 +123,7 @@ final class StatesTests: XCTestCase {
                 ok = h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
-                    && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason
+                    && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg
                 if c.st == "MI" { ok = ok && h.miZone == c.zone && h.tzAbbrev == c.tz }
                 if c.st == "WI" { ok = ok && h.wi?.zone.id == c.zone }
                 if let want = c.sites {

@@ -62,9 +62,10 @@ out('HoursCore/Tests/HoursCoreTests/Fixtures/web-cases.json', cases);
 console.log(cases.length, 'cross-check cases');
 
 // ── multi-state (2026-12-01): the rulebook, the region and the official layers ──
-// shooting-hours-states.js is plain data plus five small `adjust` functions
-// (WI pheasant opener, ND geese/crane/deer/bow openers), which HoursCore ports
-// by hand; JSON.stringify drops the functions. The cases below pin all of it.
+// shooting-hours-states.js is plain data, dated rules included (each state's
+// regulation year, season windows, `adjust` lists, site windows: every date
+// carries its year), so the yearly refresh is this script and nothing by hand.
+// The cases below pin all of it, inside the regulation year and outside.
 globalThis.ShootingHoursEngine = E;
 const S = load('public/shooting-hours-states.js');
 const win = (f, name) => { const w = {}; new Function('window', readFileSync(resolve(dt, f), 'utf8'))(w); return w[name]; };
@@ -72,9 +73,8 @@ const R = win('public/shooting-hours-region.js', 'ShootingHoursRegion');
 const Z = win('public/shooting-hours-zones.js', 'ShootingHoursZones');
 const SITES = win('public/shooting-hours-sites.js', 'ShootingHoursSites');
 const noCache = (k, v) => (k.startsWith('_') ? undefined : v);
-// rules carry `adjust` functions: note which, so the Swift side can assert it ports each one
 const states = JSON.parse(JSON.stringify(S.STATES, noCache));
-for (const st of S.ORDER) S.STATES[st].rules.forEach((r, i) => { if (r.adjust) states[st].rules[i].adjusts = true; });
+for (const st of S.ORDER) for (const r of S.STATES[st].rules) if (typeof r.adjust === 'function') throw new Error(`${st}.${r.id}: adjust must be data`);
 out('HoursCore/Sources/HoursCore/Data/states.json', { order: S.ORDER, states });
 // key order matters (locateState walks the outlines in it); Swift dictionaries don't keep it
 out('HoursCore/Sources/HoursCore/Data/region.json', { order: Object.keys(R.states), ...R });
@@ -104,7 +104,9 @@ for (const [y, m, d] of [[2026, 1, 1], [2026, 3, 8], [2026, 4, 20], [2026, 6, 21
   [2026, 9, 4], [2026, 9, 9], [2026, 9, 11], [2026, 9, 12], [2026, 9, 18], [2026, 9, 19], [2026, 9, 25], [2026, 9, 26], [2026, 9, 30],
   [2026, 10, 3], [2026, 10, 14], [2026, 10, 17], [2026, 10, 18], [2026, 10, 31], [2026, 11, 1], [2026, 11, 2], [2026, 11, 6], [2026, 11, 11],
   [2026, 11, 21], [2026, 11, 27], [2026, 11, 28], [2026, 11, 29], [2026, 11, 30], [2026, 12, 1], [2026, 12, 2], [2026, 12, 21], [2026, 12, 31],
-  [2027, 1, 3], [2027, 1, 4], [2027, 1, 5], [2027, 2, 28], [2027, 3, 1], [2027, 3, 14], [2027, 4, 25], [2027, 10, 17], [2030, 11, 6]]) dts.push({ y, m, d });
+  [2027, 1, 3], [2027, 1, 4], [2027, 1, 5], [2027, 2, 28], [2027, 3, 1], [2027, 3, 14], [2027, 4, 25],
+  // the regulation year's edges, and next fall, when none of 2026's dated rules may carry over
+  [2026, 7, 31], [2026, 8, 1], [2027, 7, 31], [2027, 8, 1], [2027, 9, 4], [2027, 10, 6], [2027, 10, 17], [2027, 11, 6], [2030, 11, 6]]) dts.push({ y, m, d });
 const spots = [];
 for (const st of S.ORDER) {
   const ps = st === 'WI' ? GEO.places.filter((_, i) => i % 9 === 0).map((p) => [p[2], p[3]]) : R.places[st].filter((_, i) => i % Math.max(1, Math.floor(R.places[st].length / 12)) === 0).map((p) => [p[1], p[2]]);
@@ -133,7 +135,7 @@ for (const [lat, lon] of spots) {
     hcases.push({ lat, lon, st, rule: r.id, ymd, county: w.county || null, area: w.area || null,
       openMin: h.openMin, closeMin: h.closeMin, open: h.open, close: h.close, source: h.source, method: h.method,
       fixedOpen: !!h.fixedOpen, fixedClose: !!h.fixedClose, why: h.why || null, site: h.site || null,
-      tz: h.tz || null, zone: h.zone ? h.zone.id : null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), sites });
+      tz: h.tz || null, zone: h.zone ? h.zone.id : null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), reg: h.reg, sites });
   }
 }
 // 3. site rules: points inside every Wisconsin and Illinois site, on dates around each window

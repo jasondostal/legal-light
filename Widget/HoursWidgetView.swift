@@ -87,6 +87,8 @@ private struct Counting: View {
 
     private var c: Color { Theme.color(st.state) }
     private var tz: TimeZone { st.hours.tz }
+    /// Past the regulation year the rules came from: the phone needs the update.
+    private var old: Bool { st.hours.reg == .after }
     private var timer: some View {
         Text(timerInterval: e.date...max(e.date, st.target), countsDown: true).monospacedDigit()
     }
@@ -105,7 +107,8 @@ private struct Counting: View {
 
     // Lock screen, above the clock: one Text, since inline drops everything else.
     private var inline: some View {
-        let icon = Text(Image(systemName: st.isLegal ? "sun.max.fill" : "sunrise.fill"))
+        let icon = Text(Image(systemName: old ? "exclamationmark.triangle.fill" : st.isLegal ? "sun.max.fill" : "sunrise.fill"))
+        if old { return icon + Text(" Old rules · \(st.isLegal ? "closes" : "opens") in ") + timerText }
         return st.isLegal
             ? icon + Text(" \(e.label) ") + timerText + Text(" left")
             : icon + Text(" \(e.label) legal in ") + timerText
@@ -119,7 +122,7 @@ private struct Counting: View {
                 Image(systemName: st.isLegal ? "sunset.fill" : "sunrise.fill").font(.system(size: 13, weight: .semibold))
                 Text(Fmt.time(st.target, tz: tz, bare: true)).font(.mono(16, .bold))
                     .minimumScaleFactor(0.6).lineLimit(1)
-                Text(e.label.uppercased()).font(.pixel(7)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(old ? "OLD RULES" : e.label.uppercased()).font(.pixel(7)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 4)
         }
@@ -131,8 +134,8 @@ private struct Counting: View {
             Text("\(e.label.uppercased()) · \(Theme.verb(st.state).uppercased())")
                 .font(.pixel(10)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
             timer.font(.mono(25, .bold)).kerning(-1).lineLimit(1)
-            Text("\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(st.state == .after ? " tmrw" : "")")
-                .font(.mono(12)).foregroundStyle(.secondary)
+            Text(old ? "Old rules: update the app" : "\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(st.state == .after ? " tmrw" : "")")
+                .font(.mono(12)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -155,8 +158,12 @@ private struct Counting: View {
                 Text(Fmt.time(st.hours.close, tz: tz, bare: true))
             }
             .font(.mono(13, .bold)).monospacedDigit().foregroundStyle(Theme.bone)
-            Text(e.hasSpot ? (e.spot.name ?? "Your spot") : "Open to set spot")
-                .font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
+            if old {
+                Text("OLD RULES · UPDATE APP").font(.pixel(8)).kerning(0.5).foregroundStyle(Theme.rust).lineLimit(1).minimumScaleFactor(0.7)
+            } else {
+                Text(e.hasSpot ? (e.spot.name ?? "Your spot") : "Open to set spot")
+                    .font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
+            }
         }
     }
 

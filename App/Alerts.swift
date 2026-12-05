@@ -30,16 +30,18 @@ enum Alerts {
             // nothing to announce for a no-hours rule or off the map
             guard let h = spot.hours(on: today.adding(days: i)) else { continue }
             let what = h.rule.short
+            // a phone that never got the update: the alert still fires, and says what it is
+            let old = h.reg == .after ? " These are the \(Rulebook.states[h.state]?.regs.label ?? "old") rules: update Legal Light." : ""
             if wantsOpen, h.open > now, !announced.contains(h.open) {
                 add(center, id: "open-\(h.date)", at: h.open,
                     title: "Legal light · \(what)",
-                    body: "Shooting hours are open at \(name). Closes at \(Fmt.time(h.close, h)).")
+                    body: "Shooting hours are open at \(name). Closes at \(Fmt.time(h.close, h)).\(old)")
             }
             let warn = h.close.addingTimeInterval(-Double(lead) * 60)
             if wantsClose, warn > now {
                 add(center, id: "close-\(h.date)", at: warn,
                     title: "\(lead) minutes of legal light left",
-                    body: "\(what): closes at \(Fmt.time(h.close, h)) at \(name).")
+                    body: "\(what): closes at \(Fmt.time(h.close, h)) at \(name).\(old)")
             }
         }
     }

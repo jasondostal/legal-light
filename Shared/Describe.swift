@@ -39,6 +39,24 @@ enum Describe {
         }
     }
 
+    /// What a date outside the regulation year doesn't get.
+    static let generalOnly = "the general rule only: no season dates, opening-day starts or early closes"
+
+    /// The app itself is behind: today is past the regulation year its rules
+    /// for this state were read from. Only an update fixes that.
+    static func behind(_ s: StateRules?, now: Date) -> Bool {
+        s?.regs.standing(Central.today(now)) == .after
+    }
+
+    /// The line that belongs with hours from outside the regulation year
+    /// (may hold <b>); nil inside it.
+    static func regsLine(_ h: LegalHours) -> String? {
+        guard h.reg != .current, let g = Rulebook.states[h.state]?.regs else { return nil }
+        return h.reg == .after
+            ? "<b>Past the \(g.label) regulations</b> this app carries (through \(Fmt.date(g.lastDay))). These times are \(generalOnly)."
+            : "<b>Before the \(g.label) regulations</b> this app carries (from \(Fmt.date(g.firstDay))). These times are \(generalOnly)."
+    }
+
     /// One line on how today's times were made, for the Live Activity and
     /// widgets: "Zone C +8 · southern table", "Marquette Co. · zone C +12 · ET".
     static func methodLine(_ h: LegalHours) -> String {

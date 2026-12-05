@@ -39,7 +39,8 @@ enum HuntLive {
     static func attributes(for spot: Spot) -> HuntAttributes {
         let h = spot.hours(on: Central.today(Date()))
         return HuntAttributes(label: spot.rule?.short ?? "Hunt", spotName: spot.name ?? "Your spot",
-                              zoneLine: h.map(Describe.methodLine) ?? "", tz: h?.tz.identifier)
+                              zoneLine: h.map { $0.reg == .after ? "\(Rulebook.states[$0.state]?.regs.label ?? "Old") rules: update the app" : Describe.methodLine($0) } ?? "",
+                              tz: h?.tz.identifier)
     }
 
     /// The opening times a scheduled "legal" link will announce (so the plain

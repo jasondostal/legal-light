@@ -34,4 +34,8 @@ public enum Fmt {
     static let dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
     static let mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     public static func day(_ d: YMD) -> String { "\(dow[d.weekday]) \(mon[d.m - 1]) \(d.d)" }
+
+    static let month = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    /// "July 31, 2027".
+    public static func date(_ d: YMD) -> String { "\(month[d.m - 1]) \(d.d), \(d.y)" }
 }

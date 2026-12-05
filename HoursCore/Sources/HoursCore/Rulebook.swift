@@ -2,10 +2,14 @@ import Foundation
 
 /// One rulebook per state: Wisconsin, Minnesota, North Dakota, Illinois,
 /// Michigan. A port of ducktyping's public/shooting-hours-states.js. The data
-/// (rules, printed tables, zone lists, notes) is generated from it into
-/// Resources/states.json by tools/gen-data.mjs; the five date-dependent
-/// `adjust` rules are ported by hand below, and Tests/StatesTests pins all of it
-/// against the JS's own answers.
+/// (rules, printed tables, zone lists, notes, and every dated rule) is
+/// generated from it into Data/states.json by tools/gen-data.mjs, and
+/// Tests/StatesTests pins all of it against the JS's own answers.
+///
+/// Every date in the data carries its year (20261017), and each state names
+/// the regulation year its rules were read from (`Regs`). Outside that year
+/// the general rule still computes (the sun doesn't expire) but no dated rule
+/// applies and no season is called open or closed: see `Regs.Standing`.
 ///
 /// How each state turns the sun into legal hours (2026-27 regulations):
 ///   WI  reference-town tables plus longitude zones (`Hours`, exact to the
@@ -29,6 +33,43 @@ public struct Bound: Decodable, Hashable, Sendable {
     func minutes(rise: Int, set: Int) -> Int { clock ?? ((sun == "rise" ? rise : set) + (off ?? 0)) }
 }
 
+/// A calendar day as one number: 20261017.
+func dayKey(_ ymd: YMD) -> Int { ymd.y * 10000 + ymd.m * 100 + ymd.d }
+
+/// The regulation year a state's rules were read from.
+public struct Regs: Decodable, Hashable, Sendable {
+    /// Where a date stands against it. Only `.current` dates get dated rules.
+    public enum Standing: String, Sendable { case before, current = "in", after }
+    /// "2026-27".
+    public let label: String
+    /// First and last day, as 20260801.
+    public let from: Int, through: Int
+
+    public func standing(_ ymd: YMD) -> Standing {
+        let k = dayKey(ymd)
+        return k < from ? .before : k > through ? .after : .current
+    }
+    func holds(_ k: Int) -> Bool { k >= from && k <= through }
+    static func ymd(_ k: Int) -> YMD { YMD(k / 10000, k / 100 % 100, k % 100) }
+    public var firstDay: YMD { Self.ymd(from) }
+    public var lastDay: YMD { Self.ymd(through) }
+}
+
+/// A dated override of a rule's usual hours: one day (`on`) or a span (`from`
+/// and `to`, either end open), on some weekdays (0 = Sunday) or all of them.
+struct Adjust: Decodable, Hashable, Sendable {
+    let on: Int?, from: Int?, to: Int?
+    let days: [Int]?
+    let open: Bound?, close: Bound?
+    let why: String?
+
+    func holds(_ k: Int, weekday: Int) -> Bool {
+        if let on { if k != on { return false } }
+        else if (from.map { k < $0 } ?? false) || (to.map { k > $0 } ?? false) { return false }
+        return days?.contains(weekday) ?? true
+    }
+}
+
 /// One rule set in one state ("Waterfowl", "Deer (gun)", "Coyote / fox / raccoon").
 public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     public let id: String
@@ -42,18 +83,21 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     /// Wisconsin: which DNR table method.
     let wi: String?
     let open: Bound?, close: Bound?
-    /// Season windows as month*100+day pairs; a window can run over New Year.
+    /// Season windows as [first day, last day], each 20261017.
     let season: [[Int]]?
+    /// Dated overrides, first match wins.
+    let adjust: [Adjust]
+    /// The state's regulation year (set when the rulebook loads).
+    var regs: Regs?
     let isNone: Bool
     /// A warning that depends on the land (state sites), not the date. May hold <b>.
     public let site: String?
     let table: String?, tableOff: [Int]?, deerTable: Bool
-    let adjusts: Bool
     /// The state's site layer covers this rule's land warning (Illinois
     /// waterfowl): on a known site, its own line replaces `site`.
     public let siteKnown: Bool
 
-    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, none, site, table, tableOff, deerTable, adjusts, siteKnown }
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, adjust, none, site, table, tableOff, deerTable, siteKnown }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         id = try c.decode(String.self, forKey: .id)
@@ -71,7 +115,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         table = try c.decodeIfPresent(String.self, forKey: .table)
         tableOff = try c.decodeIfPresent([Int].self, forKey: .tableOff)
         deerTable = try c.decodeIfPresent(Bool.self, forKey: .deerTable) ?? false
-        adjusts = try c.decodeIfPresent(Bool.self, forKey: .adjusts) ?? false
+        adjust = try c.decodeIfPresent([Adjust].self, forKey: .adjust) ?? []
         siteKnown = try c.decodeIfPresent(Bool.self, forKey: .siteKnown) ?? false
     }
 
@@ -91,8 +135,7 @@ public struct StateRules: Decodable, Sendable {
     public struct Ref: Decodable, Sendable { public let name: String; public let lat: Double, lon: Double }
     public struct SiteRule: Decodable, Sendable {
         let rules: [String]
-        /// One window (from…to) or several (`windows`); a window can run over New Year.
-        let from: Int?, to: Int?
+        /// The dates it holds on, each [first day, last day]; nil = all year.
         let windows: [[Int]]?
         let weekdays: Bool?
         let except: [Int]?
@@ -115,6 +158,8 @@ public struct StateRules: Decodable, Sendable {
     public internal(set) var code = ""
     public let name: String
     public let method: Method
+    /// The regulation year these rules were read from.
+    public let regs: Regs
     /// The town the state picker jumps to.
     public let home: String
     public let fidelityText: String
@@ -131,7 +176,7 @@ public struct StateRules: Decodable, Sendable {
     let centralCounties: Set<String>
     let siteRules: [String: SiteRule]
 
-    enum K: String, CodingKey { case name, method, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, centralCounties, siteRules }
+    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, centralCounties, siteRules }
     struct RawTable: Decodable { let start: Double; let rise: String?, set: String?, am: String?, pm: String?; let deerFix: [String: [Int]]? }
 
     public init(from d: Decoder) throws {
@@ -141,7 +186,9 @@ public struct StateRules: Decodable, Sendable {
         home = try c.decode(String.self, forKey: .home)
         fidelityText = try c.decode(String.self, forKey: .fidelityText)
         stateNote = try c.decodeIfPresent(String.self, forKey: .stateNote)
-        rules = try c.decode([HuntRule].self, forKey: .rules)
+        let regs = try c.decode(Regs.self, forKey: .regs)
+        self.regs = regs
+        rules = try c.decode([HuntRule].self, forKey: .rules).map { var r = $0; r.regs = regs; return r }
         sources = try c.decodeIfPresent([[String]].self, forKey: .sources) ?? []
         ref = try c.decodeIfPresent(Ref.self, forKey: .ref)
         let ints = { (s: String?) in (s ?? "").split(separator: " ").compactMap { Int($0) } }
@@ -255,44 +302,26 @@ public enum Rulebook {
     }
 }
 
-// MARK: - date rules the regulations tie to the calendar (ported from the JS `adjust`s)
-
-struct Adjust { var open: Bound?; var close: Bound?; var why: String? }
+// MARK: - date rules the regulations tie to the calendar
 
 extension HuntRule {
-    func adjust(state: String, _ ymd: YMD) -> Adjust? {
-        let k = ymd.m * 100 + ymd.d, dow = ymd.weekday
-        let SAT = 6, WED = 3
-        switch (state, id) {
-        case ("WI", "pheasant"):
-            return k == 1017 ? Adjust(open: Bound(clock: 9 * 60), why: "Pheasant opener: shooting starts at <b>9:00 a.m.</b> today.") : nil
-        case ("ND", "geese"):
-            if k < 801 { return Adjust(why: "Late season: open until sunset.") }
-            if k < 926 { return Adjust(why: "Early Canada goose season: open until sunset.") }
-            if k <= 1128 && dow != SAT && dow != WED {
-                return Adjust(close: Bound(clock: 14 * 60), why: "Regular goose season: <b>2 p.m. close</b> today. Saturdays and Wednesdays run to sunset, and from Nov. 29 every day does.")
-            }
-            return Adjust(why: k <= 1128 ? "Saturday or Wednesday: open until sunset today." : "From Nov. 29 geese are open until sunset every day.")
-        case ("ND", "crane"):
-            if k >= 926 && (dow == SAT || dow == WED) { return Adjust(why: "Saturday or Wednesday after Sept. 25: open until sunset today.") }
-            return Adjust(close: Bound(clock: 14 * 60), why: "<b>2 p.m. close</b> today. From Sept. 26, Saturdays and Wednesdays run to sunset.")
-        case ("ND", "deer"):
-            let openers = [918: "Youth", 1106: "Gun", 1127: "Muzzleloader"]
-            return openers[k].map { Adjust(open: Bound(clock: 12 * 60), why: "\($0) season opener: hunting starts at <b>12 noon Central</b>.") }
-        case ("ND", "bowdeer"):
-            return k == 904 ? Adjust(open: Bound(clock: 12 * 60), why: "Bow season opener: hunting starts at <b>12 noon Central</b>.") : nil
-        default:
-            return nil
-        }
+    /// The dated override in force on a day, if any. Nothing outside the
+    /// regulation year: 2026's opener is not 2027's.
+    func adjust(_ ymd: YMD) -> Adjust? {
+        let k = dayKey(ymd)
+        guard !adjust.isEmpty, regs?.holds(k) ?? true else { return nil }
+        let dow = ymd.weekday
+        return adjust.first { $0.holds(k, weekday: dow) }
     }
-    /// The (state, rule) pairs with a Swift `adjust`, so a test can check every JS one is ported.
-    static let ported: Set<String> = ["WI.pheasant", "ND.geese", "ND.crane", "ND.deer", "ND.bowdeer"]
 
-    /// Is the date inside this rule's season? nil when the rule has no season dates.
+    /// Is the date inside this rule's season? nil when the rule has no season
+    /// dates, and nil outside the regulation year: another year's dates aren't
+    /// known, which is not the same as closed.
     public func inSeason(_ ymd: YMD) -> Bool? {
         guard let season else { return nil }
-        let k = ymd.m * 100 + ymd.d
-        return season.contains { w in w[0] <= w[1] ? (k >= w[0] && k <= w[1]) : (k >= w[0] || k <= w[1]) }
+        let k = dayKey(ymd)
+        guard regs?.holds(k) ?? true else { return nil }
+        return season.contains { k >= $0[0] && k <= $0[1] }
     }
 }
 
@@ -320,6 +349,9 @@ public struct LegalHours: Equatable, Sendable {
     public let why: String?
     /// Land-dependent warning. May hold <b>.
     public let site: String?
+    /// Is the date inside the regulation year these rules came from? When it
+    /// isn't, these are the general rule only: nothing dated was applied.
+    public let reg: Regs.Standing
     /// Wisconsin's table details (area, longitude zone).
     public let wi: Hours?
     /// Michigan's hours zone.
@@ -348,7 +380,7 @@ public struct LegalHours: Equatable, Sendable {
                             area: Area, county: String?) -> LegalHours? {
         if rule.none { return nil }
         let sun = Sun.times(ymd, lat: lat, lon: lon)
-        let adj = rule.adjusts ? rule.adjust(state: st.code, ymd) : nil
+        let adj = rule.adjust(ymd), reg = st.regs.standing(ymd)
         switch st.method {
         case .wi:
             let rs = rule.wiRules ?? .waterfowl
@@ -360,7 +392,7 @@ public struct LegalHours: Equatable, Sendable {
                               openMin: om, closeMin: cm,
                               open: om == h.openMin ? h.open : Central.toDate(ymd, minutes: om),
                               close: cm == h.closeMin ? h.close : Central.toDate(ymd, minutes: cm),
-                              fixedOpen: adj?.open != nil, fixedClose: adj?.close != nil, why: adj?.why, site: nil,
+                              fixedOpen: adj?.open != nil, fixedClose: adj?.close != nil, why: adj?.why, site: nil, reg: reg,
                               wi: h, miZone: nil, miZoneMinutes: 0, corr: 0, county: county, tz: Central.zone,
                               localSun: h.localSun, localOpen: h.localOpen, localClose: h.localClose)
         case .mitable:
@@ -377,7 +409,7 @@ public struct LegalHours: Equatable, Sendable {
             return LegalHours(date: ymd, state: st.code, rule: rule, method: .mitable, source: src,
                               openMin: om, closeMin: cm,
                               open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
-                              fixedOpen: false, fixedClose: false, why: nil, site: rule.site,
+                              fixedOpen: false, fixedClose: false, why: nil, site: rule.site, reg: reg,
                               wi: nil, miZone: z.id, miZoneMinutes: z.minutes, corr: 0, county: county,
                               tz: st.displayZone(county: county), localSun: sun,
                               localOpen: sun.sunrise?.addingTimeInterval(Double(rule.open?.off ?? 0) * 60),
@@ -387,7 +419,7 @@ public struct LegalHours: Equatable, Sendable {
             if st.method == .bismarck, let ref = st.ref {
                 let milesWest = (ref.lon - lon) * 69.17 * cos(ref.lat * Sun.rad)
                 corr = jsRound(milesWest / 12.5)
-                let k = ymd.m * 100 + ymd.d
+                let k = dayKey(ymd)
                 if let t = st.ndTable, let row = t.row(ymd) {
                     let fix = rule.deerTable ? st.ndDeerFix[k] : nil
                     rise = fix?.0 ?? row.0; set = fix?.1 ?? row.1; src = .table
@@ -408,7 +440,7 @@ public struct LegalHours: Equatable, Sendable {
             return LegalHours(date: ymd, state: st.code, rule: rule, method: st.method, source: src,
                               openMin: om, closeMin: cm,
                               open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
-                              fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site,
+                              fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site, reg: reg,
                               wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: Central.zone,
                               localSun: sun,
                               localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),
@@ -560,7 +592,8 @@ public enum Locator {
         /// nil for a closure (no hunting there at all, for this rule).
         public let closeMin: Int?
         /// False when on the land and in the window, but the rule skips today;
-        /// nil when the rule names a time for the season, not the day (Illinois).
+        /// nil when the rule names a time for the season, not the day (Illinois),
+        /// or the date is outside the regulation year (which days isn't known).
         public let today: Bool?
     }
 
@@ -579,15 +612,15 @@ public enum Locator {
     /// Land at this point with its own hours for this rule on this date.
     public static func sites(_ st: String, rule: String, _ ymd: YMD, lat: Double, lon: Double) -> [SiteHit] {
         guard let S = Rulebook.states[st], let list = Rulebook.sites[st] else { return [] }
-        let k = ymd.m * 100 + ymd.d, dow = ymd.weekday
+        let k = dayKey(ymd), dow = ymd.weekday, known = S.regs.holds(k)
         var res: [SiteHit] = []
         for s in list {
             guard let sr = S.siteRules[s.rule], sr.rules.contains(rule) else { continue }
-            let wins = sr.windows ?? [[sr.from ?? 101, sr.to ?? 1231]]
-            guard wins.contains(where: { $0[0] <= $0[1] ? (k >= $0[0] && k <= $0[1]) : (k >= $0[0] || k <= $0[1]) }) else { continue }
+            // a dated rule outside its regulation year still shows: the land keeps its own hours
+            if known, let wins = sr.windows, !wins.contains(where: { k >= $0[0] && k <= $0[1] }) { continue }
             let b = s.bb
             guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
-            let today: Bool? = (sr.own ?? false) ? nil : !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
+            let today: Bool? = (sr.own ?? false) || !known ? nil : !((sr.weekdays ?? false) && (dow == 0 || dow == 6)) && !(sr.except ?? []).contains(k)
             res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: s.text ?? sr.text ?? "",
                                closeMin: s.close ?? sr.close?.clock, today: today))
         }
