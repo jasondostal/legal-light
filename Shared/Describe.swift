@@ -35,6 +35,10 @@ enum Describe {
         case "ND": return "North Dakota Game and Fish"
         case "IL": return "the Illinois DNR"
         case "MI": return "the Michigan DNR"
+        case "IA": return "the Iowa DNR"
+        case "SD": return "South Dakota Game, Fish and Parks"
+        case "IN": return "the Indiana DNR"
+        case "OH": return "the Ohio Division of Wildlife"
         default: return "your state's wildlife agency"
         }
     }
@@ -98,7 +102,7 @@ enum Describe {
             let corr = h.corr == 0 ? "" : " \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min"
             return "Bismarck table\(corr) · Central time"
         case .local:
-            return "Sun at your spot"
+            return h.clockZone == .CT ? "Sun at your spot" : "Sun at your spot · \(h.tzAbbrev)"
         }
     }
 
@@ -127,7 +131,9 @@ enum Describe {
             let corr = h.corr == 0 ? "" : ", \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min for \(h.corr > 0 ? "west" : "east") of Bismarck"
             return (rule, base + corr + ", Central time.", st.map { plain($0.fidelityText) } ?? "")
         case .local:
-            return (rule, "Sunrise and sunset at your spot.", st.map { plain($0.fidelityText) } ?? "")
+            // say which clock where the state keeps two, or isn't Central
+            let clock = h.clockZone != .CT || (st?.keepsTwoClocks ?? false) ? ", \(h.clockZone.name) time" : ""
+            return (rule, "Sunrise and sunset at your spot\(clock).", st.map { plain($0.fidelityText) } ?? "")
         }
     }
 }

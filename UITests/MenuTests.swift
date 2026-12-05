@@ -16,7 +16,8 @@ final class MenuTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Minnesota shooting hours"].exists || app.buttons["stateMenu"].label.contains("Minnesota"), "jumped to Minnesota")
         XCTAssertTrue(app.buttons["spotButton"].label.contains("Brainerd"), "at Minnesota's home town")
         let game = app.buttons["ruleMenu"]
-        game.swipeUp(); if !game.isHittable { app.swipeUp() }
+        // below the fold when the What's New card is showing: scroll the page, not the button
+        for _ in 0..<3 where !(game.exists && game.isHittable) { app.swipeUp() }
         game.tap(); sleep(1); shot("game-open")
         app.buttons["drop-pheasant"].tap(); sleep(1)
         XCTAssertTrue(app.buttons["ruleMenu"].label.contains("Pheasant"), "picked pheasant")

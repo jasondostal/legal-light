@@ -22,7 +22,7 @@ enum HuntLive {
         var errorDescription: String? {
             switch self {
             case .disabled: return "Live Activities are off for Legal Light. Turn them on in Settings → Legal Light."
-            case .nothingToCount: return "Nothing to count down: no shooting hours for this, or the spot is outside the five states."
+            case .nothingToCount: return "Nothing to count down: no shooting hours for this, or the spot is outside the states Legal Light covers."
             }
         }
     }

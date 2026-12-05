@@ -160,7 +160,7 @@ struct SettingsSheet: View {
 
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHead(text: "About")
-                        Text("Five states, five methods. Wisconsin: the DNR's published tables (NR 10.06), one reference town per area plus 4 minutes per degree west of 88° W. Michigan: the DNR's printed Zone A tables plus 6 minutes per zone, in Eastern time. North Dakota: NDGF's printed Bismarck table plus a minute per 12.5 miles west. Minnesota and Illinois: sunrise and sunset at your spot.")
+                        Text("Nine states, each by its own method. Wisconsin: the DNR's published tables (NR 10.06), one reference town per area plus 4 minutes per degree west of 88° W. Michigan: the DNR's printed Zone A tables plus 6 minutes per zone, in Eastern time. North Dakota: NDGF's printed Bismarck table plus a minute per 12.5 miles west. Minnesota, Illinois, Iowa, South Dakota, Indiana and Ohio: sunrise and sunset at your spot, on your county's clock.")
                         Text("Everything runs on your phone, with no account and no network.")
                         Text("Made in the blind by ducktyping.dev. Fonts: Silkscreen and JetBrains Mono (SIL Open Font License).")
                             .foregroundStyle(Theme.comment)

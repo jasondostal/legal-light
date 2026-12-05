@@ -7,8 +7,8 @@ struct HomeView: View {
     @State private var settings = false
     @AppStorage("icon.followRules") private var followIcon = false
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
-    /// 1.1's "five states now" card, for people who had 1.0.
-    @AppStorage("seenWhatsNew.1.1") private var seenWhatsNew = false
+    /// 1.2's "four more states" card, for people who had an earlier version.
+    @AppStorage("seenWhatsNew.1.2") private var seenWhatsNew = false
     /// The dropdown open now (state or game), drawn over everything.
     @State private var menu: DropKind? = nil
 
@@ -200,10 +200,10 @@ struct WhatsNewCard: View {
     let dismiss: () -> Void
     var body: some View {
         Callout(color: Theme.mallard) {
-            Text("NEW: FIVE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
-            Text("Legal Light now covers Minnesota, North Dakota, Illinois and Michigan as well as Wisconsin. The state follows your spot, and each state remembers what you hunt there.")
+            Text("NEW: FOUR MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
+            Text("Legal Light now covers Iowa, South Dakota, Indiana and Ohio too: nine states. Times read on your county's own clock, Eastern, Central or Mountain.")
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Text("Wisconsin now has every rule too: pheasant (9 a.m. opener), coyote/fox/raccoon, and the DNR properties with their own closes.")
+            Text("Also new: an Apple Watch app with complications, and a warning when the rules in the app are older than the season you're looking at.")
                 .font(.mono(12)).foregroundStyle(Theme.reed)
             CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)
         }
@@ -561,7 +561,7 @@ struct CountdownCard: View {
         VStack(spacing: 8) {
             Text("OUTSIDE THE MAP").font(.pixel(13)).kerning(2).foregroundStyle(Theme.lantern).padding(.top, 14)
             Text("—").font(.mono(56, .bold)).foregroundStyle(Theme.reed)
-            Text("Legal Light covers Wisconsin, Minnesota, North Dakota, Illinois and Michigan. Pick a spot in one of them.")
+            Text("Legal Light covers \(ListFormatter.localizedString(byJoining: Rulebook.order.map { Rulebook.name($0) })). Pick a spot in one of them.")
                 .font(.mono(13)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
             CalloutButton(title: "Set your spot", action: setSpot).padding(.top, 4)
         }

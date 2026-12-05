@@ -3,7 +3,7 @@ import XCTest
 
 /// The multi-state rulebook against the ducktyping web page's own answers
 /// (Fixtures/states-cases.json, from tools/gen-data.mjs): which state and
-/// county a point is in, every rule's hours in all five states over dates
+/// county a point is in, every rule's hours in all nine states over dates
 /// that cross every printed table's edges, the openers and DST, Wisconsin's
 /// land with its own hours, and carrying a pick across a state line.
 final class StatesTests: XCTestCase {
@@ -23,7 +23,7 @@ final class StatesTests: XCTestCase {
         struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
-        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]; let next: [H]; let nextMatch: [M]
+        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]; let pinned: [H]; let nextMatch: [M]
     }
     static let C = HoursCoreTests.fixture("states-cases", Cases.self)
 
@@ -31,7 +31,7 @@ final class StatesTests: XCTestCase {
     /// state's regulation year: a date left behind at the yearly refresh, or
     /// a typo'd one, fails here.
     func testEveryDateSitsInItsRegulationYear() {
-        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI"])
+        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI", "IA", "SD", "IN", "OH"])
         func real(_ k: Int) -> Bool {
             var c = DateComponents(); c.year = k / 10000; c.month = k / 100 % 100; c.day = k % 100
             return c.isValidDate(in: Central.calendar)
@@ -164,17 +164,16 @@ final class StatesTests: XCTestCase {
         XCTAssertTrue(Self.C.sites.contains { $0.st == "ND" && $0.hits.contains { $0.closeMin == nil } }, "closures checked")
     }
 
-    /// Iowa, South Dakota, Indiana and Ohio: drafted, held out of the app until
-    /// the region data has their counties, and pinned to the web page's answers
-    /// all the same (clock zones by county, South Dakota's Central-time pheasant
-    /// start, Ohio's noon turkey close by zone).
-    func testTheDraftedStatesMatchTheWebPage() {
+    /// Iowa, South Dakota, Indiana and Ohio with the county given: clock zones
+    /// by county, South Dakota's Central-time pheasant start, Ohio's noon
+    /// turkey close by zone. (A state still in draft, `Rulebook.next`, is
+    /// pinned the same way before the region data has its counties.)
+    func testClockLinesAndCountyRules() {
         let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
-        guard !Rulebook.next.isEmpty else { XCTAssertTrue(Self.C.next.isEmpty); return }
-        XCTAssertEqual(Rulebook.nextOrder, ["IA", "SD", "IN", "OH"])
+        XCTAssertTrue(Rulebook.next.isEmpty && Rulebook.nextOrder.isEmpty, "no state in draft")
         var bad = 0
-        for c in Self.C.next {
-            let st = Rulebook.next[c.st]!, r = st.rule(c.rule)
+        for c in Self.C.pinned {
+            let st = all[c.st]!, r = st.rule(c.rule)
             XCTAssertEqual(r.id, c.rule)
             let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county)
             var ok: Bool
@@ -191,12 +190,12 @@ final class StatesTests: XCTestCase {
                 if bad < 12 { XCTFail("\(c.st) \(c.rule) \(c.ymd) \(c.county ?? "?"): js \(c.openMin ?? -1)-\(c.closeMin ?? -1) \(c.tz ?? "") why=\(c.why ?? "-") vs swift \(h?.openMin ?? -1)-\(h?.closeMin ?? -1) \(h?.tzAbbrev ?? "") why=\(h?.why ?? "-")") }
             }
         }
-        XCTAssertEqual(bad, 0, "of \(Self.C.next.count)")
-        XCTAssertGreaterThan(Self.C.next.count, 10000)
-        for st in Rulebook.nextOrder { XCTAssertTrue(Self.C.next.contains { $0.st == st && $0.none != true }, "no cases for \(st)") }
+        XCTAssertEqual(bad, 0, "of \(Self.C.pinned.count)")
+        XCTAssertGreaterThan(Self.C.pinned.count, 5000)
+        for st in ["IA", "SD", "IN", "OH"] { XCTAssertTrue(Self.C.pinned.contains { $0.st == st && $0.none != true }, "no cases for \(st)") }
         for m in Self.C.nextMatch { XCTAssertEqual(all[m.to]!.match(id: m.id, kind: m.kind).id, m.got, "\(m.from).\(m.id) → \(m.to)") }
         // in plain words
-        let sd = Rulebook.next["SD"]!, oh = Rulebook.next["OH"]!, ia = Rulebook.next["IA"]!
+        let sd = all["SD"]!, oh = all["OH"]!, ia = all["IA"]!
         let rc = LegalHours.make(sd, sd.rule("pheasant"), YMD(2026, 10, 20), lat: 44.08, lon: -103.23, area: .south, county: "Pennington")!
         XCTAssertEqual(rc.tzAbbrev, "MT"); XCTAssertEqual(Fmt.time(rc.open, tz: rc.tz), "9:00 a.m.")
         let sf = LegalHours.make(sd, sd.rule("pheasant"), YMD(2026, 10, 20), lat: 43.55, lon: -96.73, area: .south, county: "Minnehaha")!
@@ -232,9 +231,15 @@ final class StatesTests: XCTestCase {
         // WI pheasant opener 9 a.m.; coyote: no hours
         XCTAssertEqual(LegalHours.make(wi, wi.rule("pheasant"), YMD(2026, 10, 17), lat: 44.52, lon: -89.57, area: .south, county: "Portage")!.openMin, 9 * 60)
         XCTAssertNil(LegalHours.make(wi, wi.rule("nohours"), YMD(2026, 12, 1), lat: 44.52, lon: -89.57, area: .south, county: "Portage"))
-        // where: Duluth is Minnesota, Superior is Wisconsin, Des Moines is outside the five
+        // where: Duluth is Minnesota, Superior is Wisconsin, Des Moines is Iowa, Jefferson City has no rules here
         XCTAssertEqual(Locator.locate(lat: 46.79, lon: -92.10).state, "MN")
         XCTAssertEqual(Locator.locate(lat: 46.72, lon: -92.10).state, "WI")
-        XCTAssertNil(Rulebook.state(Locator.locate(lat: 41.59, lon: -93.62).state))
+        XCTAssertEqual(Locator.locate(lat: 41.59, lon: -93.62).county, "Polk")
+        XCTAssertEqual(Locator.locate(lat: 38.58, lon: -92.17).state, "MO"); XCTAssertNil(Rulebook.state("MO"))
+        // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky; Fort Pierre keeps Mountain time, Pierre Central
+        XCTAssertEqual(Locator.locate(lat: 39.1, lon: -84.51).county, "Hamilton"); XCTAssertEqual(Locator.locate(lat: 39.08, lon: -84.51).state, "KY")
+        let sd = Rulebook.states["SD"]!
+        XCTAssertEqual(sd.clockZone(county: Locator.locate(lat: 44.354, lon: -100.374).county), .MT)
+        XCTAssertEqual(sd.clockZone(county: Locator.locate(lat: 44.368, lon: -100.351).county), .CT)
     }
 }

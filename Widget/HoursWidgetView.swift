@@ -38,7 +38,7 @@ struct HoursWidgetView: View {
     }
 }
 
-/// No countdown: coyote/fox/raccoon has no hours, or the spot is outside the five states.
+/// No countdown: coyote/fox/raccoon has no hours, or the spot is outside the states with rules.
 private struct NoCount: View {
     let e: HoursEntry
     let family: WidgetFamily

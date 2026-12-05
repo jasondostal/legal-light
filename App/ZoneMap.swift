@@ -212,7 +212,7 @@ struct ZoneMap: View {
     private func fitZoom(_ st: String, _ size: CGSize) -> CGFloat {
         Self.fit(Self.geo.box(st), size) / refScale(size)
     }
-    /// All five states in the box: as far out as the map goes.
+    /// Every state with rules in the box: as far out as the map goes.
     private func minZoom(_ size: CGSize) -> CGFloat { Self.fit(Self.geo.region, size) / refScale(size) }
 
     private func clamped(_ c: CGPoint) -> CGPoint {
@@ -659,6 +659,7 @@ extension MapScene {
     private static let stateLabel: [String: (Double, Double)] = [
         "WI": (44.6, -89.8), "MN": (46.3, -94.4), "ND": (47.45, -100.45), "IL": (40.0, -89.2), "MI": (43.7, -84.7),
         "IA": (42.0, -93.4), "SD": (44.4, -100.2), "IN": (40.0, -86.2), "MT": (47.0, -108.5), "OH": (40.3, -82.8),
+        "NE": (41.5, -99.8), "MO": (38.6, -92.5), "KY": (37.6, -85.3), "WV": (38.7, -80.8), "PA": (41.0, -78.4), "WY": (43.0, -107.5),
     ]
     private static let nearWI: [String: (Double, Double)] = ["MN": (46.1, -93.2), "IA": (43.15, -91.75), "IL": (42.3, -89.6), "MI": (46.15, -88.15)]
 
@@ -963,7 +964,7 @@ final class MapGeometry {
     /// County lines per state, Wisconsin's included.
     let counties: [Shape]
     private let boxes: [String: CGRect]
-    /// The five states with rules: where the middle of the screen may go.
+    /// The states with rules: where the middle of the screen may go.
     let region: CGRect
     /// Official zone layers outside Wisconsin, Michigan's hours zones first.
     let zoneLayers: [String: [Zones]]

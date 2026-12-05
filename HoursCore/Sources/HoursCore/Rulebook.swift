@@ -1,7 +1,7 @@
 import Foundation
 
 /// One rulebook per state: Wisconsin, Minnesota, North Dakota, Illinois,
-/// Michigan. A port of ducktyping's public/shooting-hours-states.js. The data
+/// Michigan, Iowa, South Dakota, Indiana, Ohio. A port of ducktyping's public/shooting-hours-states.js. The data
 /// (rules, printed tables, zone lists, notes, and every dated rule) is
 /// generated from it into Data/states.json by tools/gen-data.mjs, and
 /// Tests/StatesTests pins all of it against the JS's own answers.
@@ -20,6 +20,9 @@ import Foundation
 ///   IL  sunrise and sunset at the hunter's spot.
 ///   MI  the DNR's printed Zone A tables plus 6 minutes per zone (A-D), zones
 ///       by county, shown in Eastern time.
+///   IA, SD, IN, OH  sunrise and sunset at the hunter's spot, on the county's
+///       own clock (Indiana and South Dakota keep two).
+/// Each state's research, with page cites, is in docs/research.
 
 // MARK: - the data, as generated
 
@@ -272,6 +275,8 @@ public struct StateRules: Decodable, Sendable {
         if let county { for z in ClockZone.allCases where tzCounties[z]?.contains(county) ?? false { return z } }
         return tz
     }
+    /// Does the state keep two clocks (Michigan, Indiana, South Dakota)?
+    public var keepsTwoClocks: Bool { !tzCounties.isEmpty }
     /// The same, as a time zone to show the hours in.
     public func displayZone(county: String?) -> TimeZone { clockZone(county: county).timeZone }
 }
@@ -317,7 +322,7 @@ public struct Site: Decodable, Sendable {
 public enum Rulebook {
     struct File: Decodable { let order: [String]; let states: [String: StateRules]; let nextOrder: [String]?; let next: [String: StateRules]? }
     static let file: File = Bundled.json("states", as: File.self)
-    /// WI, MN, ND, IL, MI.
+    /// WI, MN, ND, IL, MI, IA, SD, IN, OH.
     public static let order: [String] = file.order
     public static let states: [String: StateRules] = coded(file.states)
     /// States drafted and tested but not offered yet: the region data doesn't
@@ -579,13 +584,25 @@ public enum Locator {
         let wi = Whereabouts(state: "WI", inside: true, snapped: w.snapped, county: w.county, area: w.area)
         if w.inside && !w.snapped { return wi }
         let R = Rulebook.region
-        for ab in R.order where ab != "WI" {
-            guard let s = R.states[ab] else { continue }
+        // The state outlines are simplified to about a kilometre and the county
+        // outlines to about 400 m, so along a border river a point can sit
+        // inside the wrong outline, or two. Counties decide first: a state with
+        // rules whose county holds the point. Then a state with rules whose
+        // outline does, with its nearest county. A neighbour drawn for context last.
+        func boxed(_ ab: String, _ s: Region.Outline, pad: Double = 0) -> Bool {
             let b = bbox(ab, s)
-            if lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3] && inPolys(lon: lon, lat: lat, s.polys) {
-                return Whereabouts(state: ab, inside: true, county: Rulebook.states[ab] != nil ? county(ab, lat: lat, lon: lon) : nil)
+            return lon >= b[0] - pad && lon <= b[2] + pad && lat >= b[1] - pad && lat <= b[3] + pad
+        }
+        for ab in R.order where ab != "WI" && Rulebook.states[ab] != nil {
+            if let s = R.states[ab], boxed(ab, s, pad: 0.02), let c = county(ab, lat: lat, lon: lon) {
+                return Whereabouts(state: ab, inside: true, county: c)
             }
         }
+        let hits = R.order.filter { ab in ab != "WI" && (R.states[ab].map { boxed(ab, $0) && inPolys(lon: lon, lat: lat, $0.polys) } ?? false) }
+        if let ab = hits.first(where: { Rulebook.states[$0] != nil }) {
+            return Whereabouts(state: ab, inside: true, county: county(ab, lat: lat, lon: lon, near: true))
+        }
+        if let ab = hits.first { return Whereabouts(state: ab, inside: true, county: nil) }
         if w.inside { return wi }
         var best: String?, bd = Double.infinity
         for ab in R.order where ab != "WI" && Rulebook.states[ab] != nil {

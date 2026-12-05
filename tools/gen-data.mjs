@@ -89,9 +89,13 @@ S.deriveZones(Z, R); // Michigan's hours zones, as the page does before zonesAt
 const where = [];
 const edge = [[46.78, -92.08], [46.75, -91.9], [47.92, -97.05], [45.82, -88.06], [46.02, -83.68], [45.84, -84.5],
   [46.88, -102.79], [46.1, -103.9], [42.5, -90.65], [41.6, -87.4], [43.07, -89.4], [44.98, -93.27], [41.95, -87.65],
-  [45.3, -87.1], [44.2, -86.6], [47.4, -88.0], [40.0, -95.0], [48.9, -95.3], [42.0, -82.6], [44.52, -89.57]];
+  [45.3, -87.1], [44.2, -86.6], [47.4, -88.0], [40.0, -95.0], [48.9, -95.3], [42.0, -82.6], [44.52, -89.57],
+  // border rivers, where the simplified outlines overlap: Cincinnati / Covington, Evansville, Council Bluffs / Omaha,
+  // Pierre / Fort Pierre (the clock line), Sioux City, Chouteau Island, Cave-in-Rock, Burlington, Toledo, Gary, Ashtabula
+  [39.1, -84.51], [39.08, -84.51], [37.97, -87.56], [41.26, -95.86], [41.26, -95.94], [44.368, -100.351], [44.354, -100.374], [42.5, -96.4],
+  [38.76, -90.14], [37.47, -88.16], [40.81, -91.1], [41.65, -83.54], [41.59, -87.35], [41.87, -80.79], [44.08, -103.23], [38.25, -85.76]];
 const grid = [];
-for (let lat = 37.0; lat <= 49.2; lat += 0.3) for (let lon = -104.0; lon <= -82.5; lon += 0.3) grid.push([+lat.toFixed(3), +lon.toFixed(3)]);
+for (let lat = 36.7; lat <= 49.2; lat += 0.3) for (let lon = -104.3; lon <= -80.3; lon += 0.3) grid.push([+lat.toFixed(3), +lon.toFixed(3)]);
 for (const [lat, lon] of edge.concat(grid)) {
   const w = S.locateState(lat, lon, GEO, R);
   const zs = w.state && w.state !== 'WI' ? S.zonesAt(w.state, lat, lon, Z).map((z) => z.layer + ':' + z.name) : [];
@@ -130,7 +134,9 @@ for (const [lat, lon] of spots) {
   const w = S.locateState(lat, lon, GEO, R);
   if (!w.state || !S.STATES[w.state]) continue;
   const st = w.state;
-  for (const r of S.STATES[st].rules) for (const ymd of dts) {
+  // the four newer states take every other date here: their own edge dates are pinned in section 5
+  const newer = ['IA', 'SD', 'IN', 'OH'].includes(st);
+  for (const r of S.STATES[st].rules) for (const ymd of (newer ? dts.filter((_, i) => i % 2 === 0) : dts)) {
     const h = S.hours(st, r.id, ymd, lat, lon, { area: w.area || 'south', county: w.county });
     const sites = S.sitesAt(st, r.id, ymd, lat, lon, SITES).map((s) => s.id + (s.today === null ? '?' : s.today ? '' : '-') + '@' + s.closeMin);
     if (!h) { hcases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
@@ -162,13 +168,15 @@ const mcases = [];
 for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
   mcases.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
 }
-// 5. the drafted states: no region yet, so the county is given with the point.
-// Towns on both sides of every clock line and both Ohio turkey zones, over the
-// dates above plus each state's own edges.
+// 5. Iowa, South Dakota, Indiana and Ohio with the county given: towns on both
+// sides of every clock line and in both Ohio turkey zones, on each state's own
+// edge dates. (This is also how a drafted state is pinned before the region
+// file has its counties.)
 const ncases = [], nmatch = [];
-if (drafts.length) {
+{
   const five = S.ORDER.slice();
-  S.goLive();
+  if (drafts.length) S.goLive();
+  const pinned = ['IA', 'SD', 'IN', 'OH'];
   const npts = {
     IA: [[41.59, -93.62, 'Polk'], [42.5, -96.4, 'Woodbury'], [42.5, -90.66, 'Dubuque'], [43.3, -91.79, 'Winneshiek'], [40.74, -92.87, 'Appanoose']],
     SD: [[43.55, -96.73, 'Minnehaha'], [44.08, -103.23, 'Pennington'], [44.37, -100.35, 'Hughes'], [44.35, -100.37, 'Stanley'], [45.46, -98.49, 'Brown'],
@@ -178,11 +186,11 @@ if (drafts.length) {
     OH: [[39.96, -83.0, 'Franklin'], [41.87, -80.79, 'Ashtabula'], [41.5, -81.69, 'Cuyahoga'], [39.1, -84.51, 'Hamilton'], [41.65, -83.54, 'Lucas'],
       [41.24, -80.82, 'Trumbull'], [41.1, -80.65, 'Mahoning'], [38.42, -82.45, 'Lawrence']],
   };
-  const ndts = dts.concat([[2026, 9, 5], [2026, 9, 13], [2026, 9, 14], [2026, 10, 4], [2026, 10, 5], [2026, 10, 9], [2026, 10, 10], [2026, 10, 12], [2026, 10, 13], [2026, 10, 16],
+  const ndts = dts.filter((_, i) => drafts.length || i % 6 === 0).concat([[2026, 9, 5], [2026, 9, 13], [2026, 9, 14], [2026, 10, 4], [2026, 10, 5], [2026, 10, 9], [2026, 10, 10], [2026, 10, 12], [2026, 10, 13], [2026, 10, 16],
     [2026, 12, 4], [2026, 12, 5], [2026, 12, 21], [2027, 1, 10], [2027, 1, 11], [2027, 1, 23], [2027, 1, 24], [2027, 1, 31], [2027, 2, 1], [2027, 2, 15], [2027, 3, 31], [2027, 4, 1],
     [2027, 4, 9], [2027, 4, 17], [2027, 4, 23], [2027, 4, 24], [2027, 4, 26], [2027, 5, 1], [2027, 5, 2], [2027, 5, 3], [2027, 5, 5], [2027, 5, 9], [2027, 5, 10], [2027, 5, 16],
     [2027, 5, 23], [2027, 5, 30], [2027, 5, 31], [2028, 4, 26], [2028, 5, 5]].map(([y, m, d]) => ({ y, m, d })));
-  for (const st of drafts) for (const [lat, lon, county] of npts[st]) for (const r of S.STATES[st].rules) for (const ymd of ndts) {
+  for (const st of pinned) for (const [lat, lon, county] of npts[st]) for (const r of S.STATES[st].rules) for (const ymd of ndts) {
     const h = S.hours(st, r.id, ymd, lat, lon, { county });
     if (!h) { ncases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
     if (h.none) { ncases.push({ lat, lon, st, rule: r.id, ymd, none: true }); continue; }
@@ -191,11 +199,11 @@ if (drafts.length) {
       fixedOpen: !!h.fixedOpen, fixedClose: !!h.fixedClose, why: h.why || null, site: h.site || null,
       tz: h.tz || null, zone: null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), reg: h.reg });
   }
-  for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
+  if (drafts.length) for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
     if (five.includes(a) && five.includes(b)) continue;
     nmatch.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
   }
 }
-out('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases, next: ncases, nextMatch: nmatch });
-console.log(ncases.length, 'hours and', nmatch.length, 'match cases for the drafted states');
+out('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases, pinned: ncases, nextMatch: nmatch });
+console.log(ncases.length, 'pinned-county hours cases,', nmatch.length, 'match cases for drafted states');
 console.log(where.length, 'where,', hcases.length, 'hours,', scases.length, 'site,', mcases.length, 'match cases');
