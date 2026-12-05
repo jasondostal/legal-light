@@ -520,7 +520,7 @@ struct CountdownCard: View {
         .padding(.top, 12)
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
 
-        let notes = Self.notes(spot: spot, h: h)
+        let notes = Describe.notes(spot: spot, h: h)
         if !notes.isEmpty {
             Callout {
                 ForEach(notes.indices, id: \.self) { i in Text(Describe.rich(notes[i])).font(.mono(12)).foregroundStyle(Theme.bone) }
@@ -545,33 +545,6 @@ struct CountdownCard: View {
             if fixed { Text("FIXED TIME").font(.pixel(8)).kerning(1).foregroundStyle(Theme.lantern) }
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// The lines that belong next to the big number when today isn't the usual
-    /// rule or the land can change it (web: renderAlert).
-    static func notes(spot: Spot, h: LegalHours) -> [String] {
-        var out: [String] = []
-        if let line = Describe.regsLine(h) { out.append(line) }
-        let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
-        for s in hits {
-            let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""
-            let tail = s.today == nil || s.closeMin == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
-            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + tail)
-        }
-        if let why = h.why, h.fixedOpen || h.fixedClose { out.append(why) }
-        // a known site's own line replaces the general Illinois site note
-        if let site = h.site, !(h.rule.siteKnown && !hits.isEmpty) { out.append(site) }
-        if h.method == .mitable, let county = h.county, let z = h.miZone {
-            let w = spot.whereabouts
-            let km = Locator.miLineKm(lat: spot.lat, lon: spot.lon, county: county)
-            if w.snapped {
-                out.append("On the water: zone \(z) comes from the nearest county, \(county). Zone lines on the lakes are only drawn on the DNR's map.")
-            } else if km < 1.5 {
-                out.append("You're \(km < 0.1 ? "right at" : String(format: "%.1f km from", km)) a zone line. Michigan's zones follow county lines: you're in \(county) County, zone \(z). The next county over is 6 minutes different.")
-            }
-        }
-        if let n = Rulebook.states[h.state]?.stateNote { out.append(n) }
-        return out
     }
 
     private var anytime: some View {

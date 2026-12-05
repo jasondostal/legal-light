@@ -57,6 +57,33 @@ enum Describe {
             : "<b>Before the \(g.label) regulations</b> this app carries (from \(Fmt.date(g.firstDay))). These times are \(generalOnly)."
     }
 
+    /// The lines that belong next to the big number when today isn't the usual
+    /// rule or the land can change it (web: renderAlert).
+    static func notes(spot: Spot, h: LegalHours) -> [String] {
+        var out: [String] = []
+        if let line = regsLine(h) { out.append(line) }
+        let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
+        for s in hits {
+            let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""
+            let tail = s.today == nil || s.closeMin == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
+            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + tail)
+        }
+        if let why = h.why, h.fixedOpen || h.fixedClose { out.append(why) }
+        // a known site's own line replaces the general Illinois site note
+        if let site = h.site, !(h.rule.siteKnown && !hits.isEmpty) { out.append(site) }
+        if h.method == .mitable, let county = h.county, let z = h.miZone {
+            let w = spot.whereabouts
+            let km = Locator.miLineKm(lat: spot.lat, lon: spot.lon, county: county)
+            if w.snapped {
+                out.append("On the water: zone \(z) comes from the nearest county, \(county). Zone lines on the lakes are only drawn on the DNR's map.")
+            } else if km < 1.5 {
+                out.append("You're \(km < 0.1 ? "right at" : String(format: "%.1f km from", km)) a zone line. Michigan's zones follow county lines: you're in \(county) County, zone \(z). The next county over is 6 minutes different.")
+            }
+        }
+        if let n = Rulebook.states[h.state]?.stateNote { out.append(n) }
+        return out
+    }
+
     /// One line on how today's times were made, for the Live Activity and
     /// widgets: "Zone C +8 · southern table", "Marquette Co. · zone C +12 · ET".
     static func methodLine(_ h: LegalHours) -> String {

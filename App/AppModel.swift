@@ -41,6 +41,13 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         if let i = args.firstIndex(of: "-layers"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: "map.layers") }
         #endif
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        // a paired watch follows this spot; a rule picked on the wrist comes back
+        WatchLink.shared.onPick = { [weak self] st, id in
+            guard let self, let s = self.spot.stateRules, s.code == st, let r = s.rules.first(where: { $0.id == id }) else { return }
+            if self.spot.rule?.id != r.id { self.setRule(r) }
+        }
+        WatchLink.shared.start()
+        WatchLink.shared.send(spot)
     }
 
     var whereabouts: Whereabouts { spot.whereabouts }
@@ -85,6 +92,7 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
     private func persist() {
         SharedStore.save(spot)
         WidgetCenter.shared.reloadAllTimelines()
+        WatchLink.shared.send(spot)
         Alerts.reschedule(spot)
         let s = spot
         Task { await HuntLive.sync(s) }

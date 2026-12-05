@@ -25,6 +25,18 @@ struct Provider: AppIntentTimelineProvider {
 
     func snapshot(for config: HoursConfig, in context: Context) async -> HoursEntry { entry(at: Date(), config) }
 
+    #if os(watchOS)
+    /// A watch face has no settings sheet: each kind of game is offered as its own complication.
+    func recommendations() -> [AppIntentRecommendation<HoursConfig>] {
+        let names: [(RulesChoice, String)] = [(.app, "Same as the app"), (.waterfowl, "Waterfowl"), (.geese, "Geese"), (.smallgame, "Deer"),
+                                              (.upland, "Small game & upland"), (.pheasant, "Pheasant"), (.springturkey, "Turkey"), (.teal, "Early teal")]
+        return names.map { choice, name in
+            let c = HoursConfig(); c.choice = choice
+            return AppIntentRecommendation(intent: c, description: name)
+        }
+    }
+    #endif
+
     /// One entry now and one at every opening and closing for the next three
     /// days. The countdown itself is a live Text timer, so between transitions
     /// the widget needs no refreshes at all.
@@ -46,14 +58,10 @@ struct HoursWidget: Widget {
         }
         .configurationDisplayName("Shooting hours")
         .description("Counts down to legal light and to close, for your spot.")
+        #if os(watchOS)
+        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner])
+        #else
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
-    }
-}
-
-@main
-struct HoursWidgets: WidgetBundle {
-    var body: some Widget {
-        HoursWidget()
-        HuntLiveActivity()
+        #endif
     }
 }

@@ -8,19 +8,33 @@
 
 /* Begin PBXBuildFile section */
 		09D61398F8AD03935DA15CA4 /* ShootingHoursApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7038B9AC44EFCD2B62458D11 /* ShootingHoursApp.swift */; };
+		09EB3A2DF3C12654AB67B5AD /* WatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC7BDD63E5F7A22EF430AA9B /* WatchWidgets.swift */; };
 		1502C63DB54602FC1B30A525 /* HuntLive.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4911E8F4870D8714E00FED0 /* HuntLive.swift */; };
 		1C26E255576772A99EC97510 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8534E69A8BDF49310D2A817 /* WidgetKit.framework */; };
 		1CAC043C8448FF6647CBC54C /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
+		1DE60CF12EA677CDAF21A8D3 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D8534E69A8BDF49310D2A817 /* WidgetKit.framework */; };
+		1F609A91EA2E769F2488D880 /* HoursWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473B520A4E570E4089DFB14 /* HoursWidget.swift */; };
+		2133D09313260B4135F26D3D /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52F25AF763E89A1EB99425F /* WatchWire.swift */; };
+		23A590B25D6BB1A0BA50E614 /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52F25AF763E89A1EB99425F /* WatchWire.swift */; };
 		26415D2EAE21E5E5D34A13B6 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
+		286A429F6BD88B59EC3B250D /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2252E8D9E03393AAA234E9DA /* Clock.swift */; };
 		2A759598457133CC2DC258DA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
+		2AFFFBD95CAEBAB93E81D9D7 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C016AB87B2DFEBE4FA6F0BDA /* SwiftUI.framework */; };
 		2B5AB078949CBDF2E925C362 /* AppIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9570181CB1B7A5E96B41BB74 /* AppIcons.swift */; };
+		2B945547608B9377A448978D /* LegalLightWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D8263AB0425224B3FC406917 /* LegalLightWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		34FC497298C704F72D9FD11D /* HoursWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473B520A4E570E4089DFB14 /* HoursWidget.swift */; };
+		3615BE36A7167AE45623086D /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
 		39433EDEEB69B6990B24807E /* ZoneMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA94CD46E83976EE7F1865D /* ZoneMap.swift */; };
 		3EE28111D815167D522EE90D /* HuntLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454CC4339798B12CE35F66C2 /* HuntLiveActivity.swift */; };
 		42451F458EA3FDFB06FC5727 /* Silkscreen-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */; };
+		42EA79631B8005E467A2CA2E /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2252E8D9E03393AAA234E9DA /* Clock.swift */; };
 		438B0571C8F4CE60C8683081 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
+		44AFBBC127D5FF4CEAD0B593 /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52F25AF763E89A1EB99425F /* WatchWire.swift */; };
+		4785FE61BAAC2084426DF9B0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
 		5022F4C5BEDF986AD18EE2A4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F07B139663312AEDF8B8DF03 /* Assets.xcassets */; };
+		51D25817B3484FFC172D8B38 /* Silkscreen-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */; };
 		51D793F8941761A5C001ED81 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */; };
+		608ABF806BCD9E9EF8860F2A /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA36BC60091F9E99EAA7557 /* WatchApp.swift */; };
 		64B06F4233B9B52425C8025D /* WidgetGallery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A035F6FD6652517334D327F9 /* WidgetGallery.swift */; };
 		675407A6ACFA9ABC17EEF1B4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E343CE58FD3A41F8C4C9152B /* AppModel.swift */; };
 		682520DEC49B1773F11CDF96 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A424A8DDFC0C0D2E75F17BE /* HomeView.swift */; };
@@ -31,28 +45,51 @@
 		7B8322DC892E8633DC2466B1 /* LocationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DFC3EABDA4BD917C469EF16 /* LocationSheet.swift */; };
 		7B9C9DACB766D31793F07221 /* MapStatesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4120401B0DA777F41579027 /* MapStatesTests.swift */; };
 		8049A0022A033383AB67FF8E /* RulesChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */; };
+		825A75FE5875312FB28DA235 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */; };
 		826E3B9272349CEE146CA95D /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
+		85FEE00BBDC5B6CC82A44F09 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BCE9D24A895CC7532AC9B0 /* WatchModel.swift */; };
 		86BF6F6969E3F198E5A33C35 /* HuntActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F082B4517A4086AB01321CB6 /* HuntActivity.swift */; };
+		88051E09049F5DB976EDE5CF /* HoursWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 649E748A3B9984427D60BAFF /* HoursWidgets.swift */; };
+		8CFDC63FE27A7B5E8693C7D4 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		8F73152C4FAA533D96FC8BBA /* MapStepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED7EDFBFF382D7846B77395 /* MapStepTests.swift */; };
+		9CE7DBE7FC4E01EF3EE38A9E /* HoursWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */; };
+		A1769A24FC1BCD77EDBE455A /* Silkscreen-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */; };
 		A81862995B555005BA9A802E /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */; };
+		A9F81CF4EFC609C08A47033F /* RulesChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */; };
 		AF184E486FC8FBE8A3C314C7 /* HuntLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454CC4339798B12CE35F66C2 /* HuntLiveActivity.swift */; };
 		AF3F9CDA04C95D1829985D6A /* MenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79CAE79A0255F909D9208306 /* MenuTests.swift */; };
 		B85582BE8759F250DA30B9C7 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3EDC63B9E82A5504EA2BD170 /* HoursCore */; };
 		C01A233A58789AE1F58196B8 /* MapStressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABC83079C79ABB50C94238FC /* MapStressTests.swift */; };
 		C0595A8E2677A52AEAE9667F /* HuntButtonShot.swift in Sources */ = {isa = PBXBuildFile; fileRef = C83F585B6B0B105F408C0547 /* HuntButtonShot.swift */; };
 		C09C73C65C2FD7C68F6A26F4 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2252E8D9E03393AAA234E9DA /* Clock.swift */; };
+		C53C69FE0E16CB10ADFB6BAF /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E6808BE610DEE00BD426A91 /* WatchLink.swift */; };
 		C8886113A49C17BF6E4FE046 /* HoursWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */; };
+		C93CB7C63157FEFAB65B0684 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = E4AA0777075F86D60ACE54D8 /* HoursCore */; };
 		CA702E1C2614535FE2FB3E8E /* MapButtonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DE093113ACF92310E2318EB /* MapButtonTests.swift */; };
 		CC0462E5ACAA088D2BAFEB58 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		CD995B65C76EFC6BA328E3F7 /* Clock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2252E8D9E03393AAA234E9DA /* Clock.swift */; };
 		CE5184BDC0812EB5E7B063B9 /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		D53EB5779D3DB12326197895 /* MapTouch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A698512ED274A4C76479BB3D /* MapTouch.swift */; };
+		D7F77E7141A9CB3F609B7209 /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52F25AF763E89A1EB99425F /* WatchWire.swift */; };
+		DA678E8B9BE8A2CF0C85FAE9 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
+		DA83D16380159F654EC4336A /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0CA603FD6CE7162AB43918D /* WatchViews.swift */; };
+		DAEF596868ABA3BD2CBB5825 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
 		DB0D971DBB0BDF80E56BC7BD /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C016AB87B2DFEBE4FA6F0BDA /* SwiftUI.framework */; };
+		DECB5F2BA0EB5A079AB16182 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */; };
+		E1E4A1D0E4926F7F61EE19DA /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
+		E77B6C8D68022A9DA2D78840 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F004F2E077EBA63DB64E2287 /* Assets.xcassets */; };
+		E813278B2896A618FDFF8A94 /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
+		E8AD8BF91612CE0D1FC57331 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = F0F77D6BE4E270958B2664BF /* HoursCore */; };
+		EAE6CFC6EFA1005242E3256A /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */; };
+		EAFF5F27F795B33EE01C8652 /* OFL-JetBrainsMono.txt in Resources */ = {isa = PBXBuildFile; fileRef = 99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */; };
 		EC8736020A5358174D2AB16E /* HoursWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A12E09640339BACF8E73044A /* HoursWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EFFDC8544A7DF29424D7DEA8 /* LegalLightWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 029772A9C4C6E4E5050449FC /* LegalLightWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F23B8972B9E2B19117C5EB17 /* Describe.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAC98D90ECBA5288BF73CC68 /* Describe.swift */; };
 		F8062F8CE02F0BDA69F686E4 /* HoursWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */; };
 		F82ADC24AAF3A035E46EA71E /* HuntActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F082B4517A4086AB01321CB6 /* HuntActivity.swift */; };
+		F85BC4CEB7FD1DC5EB137F9A /* Silkscreen-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */; };
 		FA79B2EB94CA95931C26C086 /* HoursCore in Frameworks */ = {isa = PBXBuildFile; productRef = 3A8B59DAA200BEECC95434B7 /* HoursCore */; };
+		FB68DA24F6029D086B93F34C /* RulesChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */; };
 		FB9D832EFF62DD786A4F789F /* Alerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B8BAF2F1A33D57D2FCDEDD9 /* Alerts.swift */; };
 /* End PBXBuildFile section */
 
@@ -64,6 +101,20 @@
 			remoteGlobalIDString = 2CC6C73F96E720C267591CA9;
 			remoteInfo = HoursWidget;
 		};
+		47310D1AC73AEB1C9E473532 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E0F45341950FB8C8F7E12890 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 26BC6D9C14B760F6F33E6575;
+			remoteInfo = LegalLightWatchWidget;
+		};
+		5B20F61045126004DC93B2F7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E0F45341950FB8C8F7E12890 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3070B4AA2275B0D93F73C479;
+			remoteInfo = LegalLightWatch;
+		};
 		FA9DC603BA95B44EF70211D2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E0F45341950FB8C8F7E12890 /* Project object */;
@@ -74,6 +125,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		96C6463B2FD2BF27E67FBCA2 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				2B945547608B9377A448978D /* LegalLightWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EE80B9F8AA882B1D83D37413 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -85,32 +147,51 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FF79C653AC8DCD24BEAC7BCC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EFFDC8544A7DF29424D7DEA8 /* LegalLightWatchWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		004699100DF0C3BDCFF66809 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		029772A9C4C6E4E5050449FC /* LegalLightWatchWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LegalLightWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A424A8DDFC0C0D2E75F17BE /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		118C0EF2B39B244C750FAC8E /* ShootingHours.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ShootingHours.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2252E8D9E03393AAA234E9DA /* Clock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Clock.swift; sourceTree = "<group>"; };
+		3EA36BC60091F9E99EAA7557 /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
 		4473B520A4E570E4089DFB14 /* HoursWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoursWidget.swift; sourceTree = "<group>"; };
 		454CC4339798B12CE35F66C2 /* HuntLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntLiveActivity.swift; sourceTree = "<group>"; };
 		4FA94CD46E83976EE7F1865D /* ZoneMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoneMap.swift; sourceTree = "<group>"; };
 		5DE093113ACF92310E2318EB /* MapButtonTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapButtonTests.swift; sourceTree = "<group>"; };
 		61686FE0DEDBD6CFF6942DEF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		625E46B80D3EABC344164D3A /* Silkscreen-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Silkscreen-Bold.ttf"; sourceTree = "<group>"; };
+		649E748A3B9984427D60BAFF /* HoursWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoursWidgets.swift; sourceTree = "<group>"; };
 		6B8BAF2F1A33D57D2FCDEDD9 /* Alerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Alerts.swift; sourceTree = "<group>"; };
 		7038B9AC44EFCD2B62458D11 /* ShootingHoursApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShootingHoursApp.swift; sourceTree = "<group>"; };
 		7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = JetBrainsMono.ttf; sourceTree = "<group>"; };
 		79CAE79A0255F909D9208306 /* MenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuTests.swift; sourceTree = "<group>"; };
+		7E6808BE610DEE00BD426A91 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
 		86D0C40CEB51DA9AEB8805FC /* ShootingHours.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShootingHours.entitlements; sourceTree = "<group>"; };
 		8DFC3EABDA4BD917C469EF16 /* LocationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSheet.swift; sourceTree = "<group>"; };
+		8F5C379BC5EE0D5E3C9CB138 /* Watch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Watch.entitlements; sourceTree = "<group>"; };
 		92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-Silkscreen.txt"; sourceTree = "<group>"; };
 		9570181CB1B7A5E96B41BB74 /* AppIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIcons.swift; sourceTree = "<group>"; };
 		99CB420E592A2B53324D2FDE /* OFL-JetBrainsMono.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "OFL-JetBrainsMono.txt"; sourceTree = "<group>"; };
 		A035F6FD6652517334D327F9 /* WidgetGallery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGallery.swift; sourceTree = "<group>"; };
 		A12E09640339BACF8E73044A /* HoursWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HoursWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A52F25AF763E89A1EB99425F /* WatchWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWire.swift; sourceTree = "<group>"; };
 		A698512ED274A4C76479BB3D /* MapTouch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapTouch.swift; sourceTree = "<group>"; };
 		ABC83079C79ABB50C94238FC /* MapStressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStressTests.swift; sourceTree = "<group>"; };
+		AC7BDD63E5F7A22EF430AA9B /* WatchWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchWidgets.swift; sourceTree = "<group>"; };
 		AC8A4068BB209513318D6414 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		AED7EDFBFF382D7846B77395 /* MapStepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStepTests.swift; sourceTree = "<group>"; };
 		B8D5693021F27B9B17A784F6 /* HoursCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = HoursCore; path = HoursCore; sourceTree = SOURCE_ROOT; };
@@ -118,15 +199,21 @@
 		C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HoursWidgetView.swift; sourceTree = "<group>"; };
 		C83F585B6B0B105F408C0547 /* HuntButtonShot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntButtonShot.swift; sourceTree = "<group>"; };
 		CEBB79ECE728F3EB5628CE86 /* ShootingHoursUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ShootingHoursUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2BCE9D24A895CC7532AC9B0 /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RulesChoice.swift; sourceTree = "<group>"; };
+		D8263AB0425224B3FC406917 /* LegalLightWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LegalLightWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8534E69A8BDF49310D2A817 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		DBD5ADC04B3EF8C992197A83 /* HoursWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HoursWidget.entitlements; sourceTree = "<group>"; };
 		E343CE58FD3A41F8C4C9152B /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		E4911E8F4870D8714E00FED0 /* HuntLive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntLive.swift; sourceTree = "<group>"; };
+		E63CD4C8C4714655AAEFDF73 /* WatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WatchWidget.entitlements; sourceTree = "<group>"; };
 		EAC98D90ECBA5288BF73CC68 /* Describe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Describe.swift; sourceTree = "<group>"; };
+		F004F2E077EBA63DB64E2287 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F07B139663312AEDF8B8DF03 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F082B4517A4086AB01321CB6 /* HuntActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuntActivity.swift; sourceTree = "<group>"; };
+		F0CA603FD6CE7162AB43918D /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
 		F4120401B0DA777F41579027 /* MapStatesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapStatesTests.swift; sourceTree = "<group>"; };
+		F6ECFECA77391EDB4D23DF34 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Silkscreen-Regular.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -149,6 +236,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		961ADA3DBB1D9B6FB40B2AFC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8AD8BF91612CE0D1FC57331 /* HoursCore in Frameworks */,
+				1DE60CF12EA677CDAF21A8D3 /* WidgetKit.framework in Frameworks */,
+				2AFFFBD95CAEBAB93E81D9D7 /* SwiftUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E47AB7EE56480B29E0C3E480 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C93CB7C63157FEFAB65B0684 /* HoursCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -161,6 +266,19 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		60AC1E94556EB2C8651E6867 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				F004F2E077EBA63DB64E2287 /* Assets.xcassets */,
+				004699100DF0C3BDCFF66809 /* Info.plist */,
+				8F5C379BC5EE0D5E3C9CB138 /* Watch.entitlements */,
+				3EA36BC60091F9E99EAA7557 /* WatchApp.swift */,
+				D2BCE9D24A895CC7532AC9B0 /* WatchModel.swift */,
+				F0CA603FD6CE7162AB43918D /* WatchViews.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
 		7621CF273F41E968BAF34230 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -169,6 +287,7 @@
 				F082B4517A4086AB01321CB6 /* HuntActivity.swift */,
 				D3F80B419ACEC0A4F3065FA1 /* RulesChoice.swift */,
 				0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */,
+				A52F25AF763E89A1EB99425F /* WatchWire.swift */,
 				BD296C3ACAF001EBA8E2A6D4 /* Fonts */,
 			);
 			path = Shared;
@@ -188,10 +307,21 @@
 				A698512ED274A4C76479BB3D /* MapTouch.swift */,
 				86D0C40CEB51DA9AEB8805FC /* ShootingHours.entitlements */,
 				7038B9AC44EFCD2B62458D11 /* ShootingHoursApp.swift */,
+				7E6808BE610DEE00BD426A91 /* WatchLink.swift */,
 				A035F6FD6652517334D327F9 /* WidgetGallery.swift */,
 				4FA94CD46E83976EE7F1865D /* ZoneMap.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		91BD2E5F78FEF75472222107 /* WatchWidget */ = {
+			isa = PBXGroup;
+			children = (
+				F6ECFECA77391EDB4D23DF34 /* Info.plist */,
+				E63CD4C8C4714655AAEFDF73 /* WatchWidget.entitlements */,
+				AC7BDD63E5F7A22EF430AA9B /* WatchWidgets.swift */,
+			);
+			path = WatchWidget;
 			sourceTree = "<group>";
 		};
 		BD296C3ACAF001EBA8E2A6D4 /* Fonts */ = {
@@ -234,6 +364,8 @@
 				C8579D8960AB3896D4AFFE40 /* Packages */,
 				7621CF273F41E968BAF34230 /* Shared */,
 				BDE621B120682C90605B1498 /* UITests */,
+				60AC1E94556EB2C8651E6867 /* Watch */,
+				91BD2E5F78FEF75472222107 /* WatchWidget */,
 				F6CFE616AF6B4C9A1A38A52B /* Widget */,
 				386CAB38D45ED40EDEEEBD8D /* Frameworks */,
 				D48F9942F9AD243CEB241D6C /* Products */,
@@ -244,6 +376,8 @@
 			isa = PBXGroup;
 			children = (
 				A12E09640339BACF8E73044A /* HoursWidget.appex */,
+				D8263AB0425224B3FC406917 /* LegalLightWatch.app */,
+				029772A9C4C6E4E5050449FC /* LegalLightWatchWidget.appex */,
 				118C0EF2B39B244C750FAC8E /* ShootingHours.app */,
 				CEBB79ECE728F3EB5628CE86 /* ShootingHoursUITests.xctest */,
 			);
@@ -255,6 +389,7 @@
 			children = (
 				DBD5ADC04B3EF8C992197A83 /* HoursWidget.entitlements */,
 				4473B520A4E570E4089DFB14 /* HoursWidget.swift */,
+				649E748A3B9984427D60BAFF /* HoursWidgets.swift */,
 				C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */,
 				454CC4339798B12CE35F66C2 /* HuntLiveActivity.swift */,
 				61686FE0DEDBD6CFF6942DEF /* Info.plist */,
@@ -265,6 +400,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		26BC6D9C14B760F6F33E6575 /* LegalLightWatchWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6CB6CF968A98E6580C7B1C7E /* Build configuration list for PBXNativeTarget "LegalLightWatchWidget" */;
+			buildPhases = (
+				CE6A3D07C8E8B3D43D3D548F /* Sources */,
+				B153AF2E9E51009DA4156B25 /* Resources */,
+				961ADA3DBB1D9B6FB40B2AFC /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LegalLightWatchWidget;
+			packageProductDependencies = (
+				F0F77D6BE4E270958B2664BF /* HoursCore */,
+			);
+			productName = LegalLightWatchWidget;
+			productReference = 029772A9C4C6E4E5050449FC /* LegalLightWatchWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		2CC6C73F96E720C267591CA9 /* HoursWidget */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3E9B5084570584545F27D744 /* Build configuration list for PBXNativeTarget "HoursWidget" */;
@@ -285,6 +440,28 @@
 			productReference = A12E09640339BACF8E73044A /* HoursWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		3070B4AA2275B0D93F73C479 /* LegalLightWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 62D68533F5F8E5CD6F3AB5FF /* Build configuration list for PBXNativeTarget "LegalLightWatch" */;
+			buildPhases = (
+				8C4129C152E340BB878803C9 /* Sources */,
+				1E330BA21DFDDC39BB6FB592 /* Resources */,
+				E47AB7EE56480B29E0C3E480 /* Frameworks */,
+				FF79C653AC8DCD24BEAC7BCC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8ECB50BF76E4FE34E43DBF60 /* PBXTargetDependency */,
+			);
+			name = LegalLightWatch;
+			packageProductDependencies = (
+				E4AA0777075F86D60ACE54D8 /* HoursCore */,
+			);
+			productName = LegalLightWatch;
+			productReference = D8263AB0425224B3FC406917 /* LegalLightWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 		CCA13CAC4F0B7ED3286E56C6 /* ShootingHours */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 488E5E8B776A2B9F0DD7C717 /* Build configuration list for PBXNativeTarget "ShootingHours" */;
@@ -293,11 +470,13 @@
 				1253AF0C2F5C57886E252924 /* Resources */,
 				486274F9305E20E6F3BCF983 /* Frameworks */,
 				EE80B9F8AA882B1D83D37413 /* Embed Foundation Extensions */,
+				96C6463B2FD2BF27E67FBCA2 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				1EBC13B070AF7F58BCD72D4B /* PBXTargetDependency */,
+				9FFD2A58C542CD65F7741B9F /* PBXTargetDependency */,
 			);
 			name = ShootingHours;
 			packageProductDependencies = (
@@ -334,7 +513,15 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					26BC6D9C14B760F6F33E6575 = {
+						DevelopmentTeam = 8N87FTKWXL;
+						ProvisioningStyle = Automatic;
+					};
 					2CC6C73F96E720C267591CA9 = {
+						DevelopmentTeam = 8N87FTKWXL;
+						ProvisioningStyle = Automatic;
+					};
+					3070B4AA2275B0D93F73C479 = {
 						DevelopmentTeam = 8N87FTKWXL;
 						ProvisioningStyle = Automatic;
 					};
@@ -369,6 +556,8 @@
 				CCA13CAC4F0B7ED3286E56C6 /* ShootingHours */,
 				E69507BCE39D7C449A98E9E6 /* ShootingHoursUITests */,
 				2CC6C73F96E720C267591CA9 /* HoursWidget */,
+				3070B4AA2275B0D93F73C479 /* LegalLightWatch */,
+				26BC6D9C14B760F6F33E6575 /* LegalLightWatchWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -387,6 +576,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		1E330BA21DFDDC39BB6FB592 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E77B6C8D68022A9DA2D78840 /* Assets.xcassets in Resources */,
+				825A75FE5875312FB28DA235 /* JetBrainsMono.ttf in Resources */,
+				EAE6CFC6EFA1005242E3256A /* OFL-JetBrainsMono.txt in Resources */,
+				E813278B2896A618FDFF8A94 /* OFL-Silkscreen.txt in Resources */,
+				F85BC4CEB7FD1DC5EB137F9A /* Silkscreen-Bold.ttf in Resources */,
+				51D25817B3484FFC172D8B38 /* Silkscreen-Regular.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9239C6F2513042EF9E4FF2EE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -396,6 +598,18 @@
 				826E3B9272349CEE146CA95D /* OFL-Silkscreen.txt in Resources */,
 				CC0462E5ACAA088D2BAFEB58 /* Silkscreen-Bold.ttf in Resources */,
 				42451F458EA3FDFB06FC5727 /* Silkscreen-Regular.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B153AF2E9E51009DA4156B25 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DECB5F2BA0EB5A079AB16182 /* JetBrainsMono.ttf in Resources */,
+				EAFF5F27F795B33EE01C8652 /* OFL-JetBrainsMono.txt in Resources */,
+				3615BE36A7167AE45623086D /* OFL-Silkscreen.txt in Resources */,
+				8CFDC63FE27A7B5E8693C7D4 /* Silkscreen-Bold.ttf in Resources */,
+				A1769A24FC1BCD77EDBE455A /* Silkscreen-Regular.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -423,10 +637,42 @@
 				26415D2EAE21E5E5D34A13B6 /* Describe.swift in Sources */,
 				34FC497298C704F72D9FD11D /* HoursWidget.swift in Sources */,
 				F8062F8CE02F0BDA69F686E4 /* HoursWidgetView.swift in Sources */,
+				88051E09049F5DB976EDE5CF /* HoursWidgets.swift in Sources */,
 				F82ADC24AAF3A035E46EA71E /* HuntActivity.swift in Sources */,
 				3EE28111D815167D522EE90D /* HuntLiveActivity.swift in Sources */,
 				8049A0022A033383AB67FF8E /* RulesChoice.swift in Sources */,
 				438B0571C8F4CE60C8683081 /* Theme.swift in Sources */,
+				44AFBBC127D5FF4CEAD0B593 /* WatchWire.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8C4129C152E340BB878803C9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				286A429F6BD88B59EC3B250D /* Clock.swift in Sources */,
+				E1E4A1D0E4926F7F61EE19DA /* Describe.swift in Sources */,
+				FB68DA24F6029D086B93F34C /* RulesChoice.swift in Sources */,
+				4785FE61BAAC2084426DF9B0 /* Theme.swift in Sources */,
+				608ABF806BCD9E9EF8860F2A /* WatchApp.swift in Sources */,
+				85FEE00BBDC5B6CC82A44F09 /* WatchModel.swift in Sources */,
+				DA83D16380159F654EC4336A /* WatchViews.swift in Sources */,
+				2133D09313260B4135F26D3D /* WatchWire.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CE6A3D07C8E8B3D43D3D548F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				42EA79631B8005E467A2CA2E /* Clock.swift in Sources */,
+				DA678E8B9BE8A2CF0C85FAE9 /* Describe.swift in Sources */,
+				1F609A91EA2E769F2488D880 /* HoursWidget.swift in Sources */,
+				9CE7DBE7FC4E01EF3EE38A9E /* HoursWidgetView.swift in Sources */,
+				A9F81CF4EFC609C08A47033F /* RulesChoice.swift in Sources */,
+				DAEF596868ABA3BD2CBB5825 /* Theme.swift in Sources */,
+				09EB3A2DF3C12654AB67B5AD /* WatchWidgets.swift in Sources */,
+				23A590B25D6BB1A0BA50E614 /* WatchWire.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,6 +695,8 @@
 				7778064079BA341357765057 /* RulesChoice.swift in Sources */,
 				09D61398F8AD03935DA15CA4 /* ShootingHoursApp.swift in Sources */,
 				2A759598457133CC2DC258DA /* Theme.swift in Sources */,
+				C53C69FE0E16CB10ADFB6BAF /* WatchLink.swift in Sources */,
+				D7F77E7141A9CB3F609B7209 /* WatchWire.swift in Sources */,
 				64B06F4233B9B52425C8025D /* WidgetGallery.swift in Sources */,
 				39433EDEEB69B6990B24807E /* ZoneMap.swift in Sources */,
 			);
@@ -461,6 +709,16 @@
 			isa = PBXTargetDependency;
 			target = 2CC6C73F96E720C267591CA9 /* HoursWidget */;
 			targetProxy = 10DD58B967B33CB0D06FA6B9 /* PBXContainerItemProxy */;
+		};
+		8ECB50BF76E4FE34E43DBF60 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 26BC6D9C14B760F6F33E6575 /* LegalLightWatchWidget */;
+			targetProxy = 47310D1AC73AEB1C9E473532 /* PBXContainerItemProxy */;
+		};
+		9FFD2A58C542CD65F7741B9F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3070B4AA2275B0D93F73C479 /* LegalLightWatch */;
+			targetProxy = 5B20F61045126004DC93B2F7 /* PBXContainerItemProxy */;
 		};
 		C6F3D9E21B2EB696BEFBCABE /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -523,13 +781,47 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
+		};
+		2F881CA94A480D794494515E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WatchWidget/WatchWidget.entitlements;
+				INFOPLIST_FILE = WatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ducktyping.shootinghours.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		5122B04C4A106013DFA74284 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WatchWidget/WatchWidget.entitlements;
+				INFOPLIST_FILE = WatchWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ducktyping.shootinghours.watchkitapp.widget;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
 		};
 		7E36AAC8F0F4856F11D6B894 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -620,6 +912,19 @@
 			};
 			name = Release;
 		};
+		D40311DDC607607E7F30D869 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Watch/Watch.entitlements;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ducktyping.shootinghours.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
 		DF3F28BD76A156E9D637C1AC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -680,11 +985,11 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -704,6 +1009,19 @@
 				TEST_TARGET_NAME = ShootingHours;
 			};
 			name = Debug;
+		};
+		F5767AD15A0FAE2D28B33B6A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Watch/Watch.entitlements;
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.ducktyping.shootinghours.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -744,6 +1062,24 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		62D68533F5F8E5CD6F3AB5FF /* Build configuration list for PBXNativeTarget "LegalLightWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D40311DDC607607E7F30D869 /* Debug */,
+				F5767AD15A0FAE2D28B33B6A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6CB6CF968A98E6580C7B1C7E /* Build configuration list for PBXNativeTarget "LegalLightWatchWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5122B04C4A106013DFA74284 /* Debug */,
+				2F881CA94A480D794494515E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -759,6 +1095,14 @@
 			productName = HoursCore;
 		};
 		3EDC63B9E82A5504EA2BD170 /* HoursCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HoursCore;
+		};
+		E4AA0777075F86D60ACE54D8 /* HoursCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HoursCore;
+		};
+		F0F77D6BE4E270958B2664BF /* HoursCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = HoursCore;
 		};

@@ -44,7 +44,10 @@ private struct NoCount: View {
     let family: WidgetFamily
     private var anytime: Bool { e.rule?.none == true }
     private var head: String { anytime ? "No hours" : "Off the map" }
-    private var sub: String { anytime ? "Any time, day or night" : "Open Legal Light to set a spot in WI, MN, ND, IL or MI" }
+    private var sub: String {
+        let sts = Rulebook.order
+        return anytime ? "Any time, day or night" : "Open Legal Light to set a spot in \(sts.dropLast().joined(separator: ", ")) or \(sts.last ?? "")"
+    }
 
     var body: some View {
         switch family {
@@ -66,6 +69,11 @@ private struct NoCount: View {
                 Text(anytime ? "day or night" : "set a spot in the app").font(.mono(12)).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        #if os(watchOS)
+        case .accessoryCorner:
+            Image(systemName: anytime ? "infinity" : "mappin.slash").font(.system(size: 18, weight: .semibold))
+                .widgetLabel { Text(anytime ? "\(e.label): any time" : "Set a spot on iPhone") }
+        #endif
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Text(e.label.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone).lineLimit(2)
@@ -98,10 +106,24 @@ private struct Counting: View {
         case .accessoryInline: inline
         case .accessoryCircular: circular
         case .accessoryRectangular: rectangular
+        #if os(watchOS)
+        case .accessoryCorner: corner
+        default: circular
+        #else
         case .systemMedium: medium
         default: small
+        #endif
         }
     }
+
+    #if os(watchOS)
+    // A watch face corner: the next event's clock time, the game and the verb on the curve.
+    private var corner: some View {
+        Text(Fmt.time(st.target, tz: tz, bare: true)).font(.mono(16, .bold)).minimumScaleFactor(0.6)
+            .widgetCurvesContent()
+            .widgetLabel { Text(old ? "Old rules: update" : "\(e.label) \(st.isLegal ? "closes" : "opens")") }
+    }
+    #endif
 
     private var timerText: Text { Text(timerInterval: e.date...max(e.date, st.target), countsDown: true) }
 
