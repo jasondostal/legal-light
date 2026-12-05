@@ -31,6 +31,7 @@
 		438B0571C8F4CE60C8683081 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
 		44AFBBC127D5FF4CEAD0B593 /* WatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52F25AF763E89A1EB99425F /* WatchWire.swift */; };
 		4785FE61BAAC2084426DF9B0 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
+		49AAA0DFEBE2BD4CAE3D0035 /* HoursWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C33BBA8FECEC1C362F29AD7B /* HoursWidgetView.swift */; };
 		5022F4C5BEDF986AD18EE2A4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F07B139663312AEDF8B8DF03 /* Assets.xcassets */; };
 		51D25817B3484FFC172D8B38 /* Silkscreen-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB321E286B4E2E96689DB795 /* Silkscreen-Regular.ttf */; };
 		51D793F8941761A5C001ED81 /* JetBrainsMono.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7811DFF8101E1AE9675C25E6 /* JetBrainsMono.ttf */; };
@@ -652,6 +653,7 @@
 			files = (
 				286A429F6BD88B59EC3B250D /* Clock.swift in Sources */,
 				E1E4A1D0E4926F7F61EE19DA /* Describe.swift in Sources */,
+				49AAA0DFEBE2BD4CAE3D0035 /* HoursWidgetView.swift in Sources */,
 				FB68DA24F6029D086B93F34C /* RulesChoice.swift in Sources */,
 				4785FE61BAAC2084426DF9B0 /* Theme.swift in Sources */,
 				608ABF806BCD9E9EF8860F2A /* WatchApp.swift in Sources */,

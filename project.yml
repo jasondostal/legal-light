@@ -118,6 +118,7 @@ targets:
     scheme: {}
     sources:
       - path: Watch
+      - path: Widget/HoursWidgetView.swift   # for the debug gallery (-gallery)
       - path: Shared
         excludes:
           - HuntActivity.swift
