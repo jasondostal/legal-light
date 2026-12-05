@@ -441,7 +441,7 @@ struct ZoneMap: View {
                 Flow(spacing: 14) {
                     if wi.front == "hours" { swatch(Theme.mallard.opacity(0.4), "zones A–F, +4 min per degree west") }
                     else if wi.hours { dashed(Theme.mallard, "zones A–F") }
-                    if wi.hours { line(Theme.lantern, "table line") }
+                    if wi.hours { line(Theme.lantern, "northern / southern table") }
                     if wi.front == "duck" { swatch(Theme.duckNorth, "northern"); swatch(Theme.duckSouth, "southern"); swatch(Theme.openWater, "open water") }
                     else if wi.duck { line(Theme.bone, "US 10 / US 41 duck line") }
                 }
