@@ -2,7 +2,7 @@ import SwiftUI
 import HoursCore
 
 /// Every town the app knows: Wisconsin's (with counties) and the larger places
-/// in the other four states.
+/// in the other states.
 enum Towns {
     struct Town: Hashable, Identifiable {
         let name: String, state: String, county: String?, lat: Double, lon: Double
@@ -29,14 +29,86 @@ enum Towns {
     }
 }
 
+/// The states in the order a growing list is read in: by name. (Rulebook.order
+/// is the order they were added, which means nothing to a hunter in Ohio.)
+enum StateList {
+    static let byName: [String] = Rulebook.order.sorted { Rulebook.name($0) < Rulebook.name($1) }
+    /// "nine states" up to twelve, "14 states" past it.
+    static var count: String {
+        let n = Rulebook.order.count
+        let words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+        return "\(n < words.count ? words[n] : String(n)) state\(n == 1 ? "" : "s")"
+    }
+}
+
+/// "STATE  Wisconsin ⌄": one row that opens into every state by name, two
+/// across, and closes on a pick. Replaced a strip of two-letter buttons that
+/// was full at nine states (2026-12-05); this one just gets longer.
+struct StateChooser: View {
+    let selected: String
+    @Binding var open: Bool
+    let pick: (String) -> Void
+    private let cols = [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)]
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Button { withAnimation(.snappy(duration: 0.2)) { open.toggle() } } label: {
+                HStack(spacing: 10) {
+                    Text("STATE").font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.comment)
+                    Text(Rulebook.name(selected)).font(.mono(15, .bold)).foregroundStyle(Theme.lantern).lineLimit(1)
+                    Spacer(minLength: 6)
+                    if !open { Text("1 of \(Rulebook.order.count)").font(.mono(11)).foregroundStyle(Theme.comment) }
+                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.lantern)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .padding(.horizontal, 14).frame(minHeight: 46)
+                .background(Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(open ? Theme.mallardDim : Theme.line))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("State: \(Rulebook.name(selected))")
+            .accessibilityHint(open ? "Close the list of states" : "Choose another state")
+            .accessibilityIdentifier("statePicker")
+            if open {
+                LazyVGrid(columns: cols, spacing: 6) {
+                    ForEach(StateList.byName, id: \.self) { st in
+                        let on = st == selected
+                        Button { pick(st); withAnimation(.snappy(duration: 0.2)) { open = false } } label: {
+                            HStack(spacing: 0) {
+                                Text(Rulebook.name(st)).font(.mono(14, on ? .bold : .regular))
+                                    .foregroundStyle(on ? Theme.ink : Theme.bone)
+                                    .lineLimit(1).minimumScaleFactor(0.8)
+                                Spacer(minLength: 4)
+                                Text(st).font(.pixel(9)).foregroundStyle(on ? Theme.ink.opacity(0.6) : Theme.comment)
+                            }
+                            .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 42)
+                            .background(on ? Theme.lantern : Theme.panel, in: RoundedRectangle(cornerRadius: 7))
+                            .overlay(RoundedRectangle(cornerRadius: 7).stroke(on ? .clear : Theme.line))
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Rulebook.name(st))
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                        .accessibilityIdentifier("state-\(st)")
+                    }
+                }
+                .transition(.opacity)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
 struct LocationSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
     @State private var askedGPS = false
     @State private var state = "WI"
+    @State private var choosing = false
 
-    /// The picked state's towns; a search looks in all five.
+    /// The picked state's towns; a search looks in every state.
     private var towns: [Towns.Town] {
         if query.isEmpty {
             let ts = Towns.all[state] ?? []
@@ -64,10 +136,9 @@ struct LocationSheet: View {
                 }
                 if query.isEmpty {
                     Section {
-                        Segmented(items: Rulebook.order.map { ($0, $0) }, selected: state) { state = $0 }
+                        StateChooser(selected: state, open: $choosing) { state = $0 }
                             .listRowBackground(Color.clear)
                             .listRowInsets(EdgeInsets())
-                            .accessibilityIdentifier("statePicker")
                     } footer: {
                         Text(state == "WI" ? "County seats and towns." : "The bigger towns in \(Rulebook.name(state)). Search finds the rest, or tap the map.")
                     }
@@ -91,7 +162,12 @@ struct LocationSheet: View {
             .navigationTitle("Your spot")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() }.tint(Theme.mallard) } }
-            .onAppear { if let s = model.spot.stateRules?.code { state = s } }
+            .onAppear {
+                if let s = model.spot.stateRules?.code { state = s }
+                #if DEBUG
+                if CommandLine.arguments.contains("-states") { choosing = true }
+                #endif
+            }
             .onChange(of: model.locating) { was, now in
                 if askedGPS && was && !now && model.locationError == nil { dismiss() }
             }

@@ -38,6 +38,8 @@ public enum ClockZone: String, Decodable, Sendable, CaseIterable {
     }
     /// "Central", "Eastern", "Mountain".
     public var name: String { self == .ET ? "Eastern" : self == .MT ? "Mountain" : "Central" }
+    /// The clock on this device. A variable so tests can stand in another.
+    nonisolated(unsafe) public static var device: () -> TimeZone = { TimeZone.current }
 }
 
 /// A bound of the legal window: `sun` ("rise"/"set") plus `off` minutes, or a
@@ -204,9 +206,13 @@ public struct StateRules: Decodable, Sendable {
     /// The state's own clock, and the counties that keep another.
     let tz: ClockZone
     let tzCounties: [ClockZone: Set<String>]
+    /// Counties the zone line splits (Stanley, SD): no one clock, so the hours are read on the device's.
+    let tzByClock: Set<String>
+    /// Why, in a sentence (may hold <b>).
+    public let tzByClockNote: String?
     let siteRules: [String: SiteRule]
 
-    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, tz, tzCounties, siteRules }
+    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, tz, tzCounties, tzByClock, tzByClockNote, siteRules }
     struct RawTable: Decodable { let start: Double; let rise: String?, set: String?, am: String?, pm: String?; let deerFix: [String: [Int]]? }
 
     public init(from d: Decoder) throws {
@@ -247,6 +253,8 @@ public struct StateRules: Decodable, Sendable {
             tzc[zone] = Set(list)
         }
         tzCounties = tzc
+        tzByClock = Set(try c.decodeIfPresent([String].self, forKey: .tzByClock) ?? [])
+        tzByClockNote = try c.decodeIfPresent(String.self, forKey: .tzByClockNote)
         siteRules = try c.decodeIfPresent([String: SiteRule].self, forKey: .siteRules) ?? [:]
     }
 
@@ -277,8 +285,20 @@ public struct StateRules: Decodable, Sendable {
     }
     /// Does the state keep two clocks (Michigan, Indiana, South Dakota)?
     public var keepsTwoClocks: Bool { !tzCounties.isEmpty }
+    /// Is this a county the zone line splits, where the hours follow the device's clock?
+    public func followsDeviceClock(county: String?) -> Bool { county.map(tzByClock.contains) ?? false }
+    /// The clock the hours are shown on: the county's, except where the line
+    /// splits the county, and there the device's own when it is one of the
+    /// state's. Only the reading changes; the rules there never depend on it.
+    public func shownZone(county: String?, at now: Date = Date()) -> ClockZone {
+        let z = clockZone(county: county)
+        guard followsDeviceClock(county: county) else { return z }
+        let device = ClockZone.device().secondsFromGMT(for: now)
+        let kept = [tz] + ClockZone.allCases.filter { tzCounties[$0] != nil }
+        return kept.first { $0.timeZone.secondsFromGMT(for: now) == device } ?? z
+    }
     /// The same, as a time zone to show the hours in.
-    public func displayZone(county: String?) -> TimeZone { clockZone(county: county).timeZone }
+    public func displayZone(county: String?) -> TimeZone { shownZone(county: county).timeZone }
 }
 
 public struct Region: Decodable, Sendable {
@@ -488,7 +508,7 @@ public struct LegalHours: Equatable, Sendable {
                               openMin: om, closeMin: cm,
                               open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
                               fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site, reg: reg,
-                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: zone.timeZone,
+                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: st.displayZone(county: county),
                               localSun: sun,
                               localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),
                               localClose: sun.sunset?.addingTimeInterval(Double(lc) * 60))

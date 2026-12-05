@@ -45,8 +45,8 @@ private struct NoCount: View {
     private var anytime: Bool { e.rule?.none == true }
     private var head: String { anytime ? "No hours" : "Off the map" }
     private var sub: String {
-        let sts = Rulebook.order
-        return anytime ? "Any time, day or night" : "Open Legal Light to set a spot in \(sts.dropLast().joined(separator: ", ")) or \(sts.last ?? "")"
+        // no list of states here: it stopped fitting a widget at nine
+        return anytime ? "Any time, day or night" : "Open Legal Light and set a spot in a state it covers"
     }
 
     var body: some View {

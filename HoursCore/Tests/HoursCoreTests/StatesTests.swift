@@ -169,6 +169,8 @@ final class StatesTests: XCTestCase {
     /// turkey close by zone. (A state still in draft, `Rulebook.next`, is
     /// pinned the same way before the region data has its counties.)
     func testClockLinesAndCountyRules() {
+        ClockZone.device = { Central.zone }
+        defer { ClockZone.device = { TimeZone.current } }
         let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
         XCTAssertTrue(Rulebook.next.isEmpty && Rulebook.nextOrder.isEmpty, "no state in draft")
         var bad = 0
@@ -236,10 +238,39 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(Locator.locate(lat: 46.72, lon: -92.10).state, "WI")
         XCTAssertEqual(Locator.locate(lat: 41.59, lon: -93.62).county, "Polk")
         XCTAssertEqual(Locator.locate(lat: 38.58, lon: -92.17).state, "MO"); XCTAssertNil(Rulebook.state("MO"))
-        // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky; Fort Pierre keeps Mountain time, Pierre Central
+        // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky
         XCTAssertEqual(Locator.locate(lat: 39.1, lon: -84.51).county, "Hamilton"); XCTAssertEqual(Locator.locate(lat: 39.08, lon: -84.51).state, "KY")
         let sd = Rulebook.states["SD"]!
-        XCTAssertEqual(sd.clockZone(county: Locator.locate(lat: 44.354, lon: -100.374).county), .MT)
-        XCTAssertEqual(sd.clockZone(county: Locator.locate(lat: 44.368, lon: -100.351).county), .CT)
+        // Stanley County (Fort Pierre): the zone line cuts it, so the reading follows the device's clock
+        // when that is Central or Mountain, and is Central otherwise. Pierre, across the river, is Central.
+        let fp = Locator.locate(lat: 44.354, lon: -100.374).county
+        XCTAssertEqual(fp, "Stanley"); XCTAssertTrue(sd.followsDeviceClock(county: fp))
+        XCTAssertFalse(sd.followsDeviceClock(county: "Pennington")); XCTAssertFalse(sd.followsDeviceClock(county: nil))
+        defer { ClockZone.device = { TimeZone.current } }
+        let pheasant = sd.rule("pheasant"), day = YMD(2026, 10, 20)
+        var read: [String] = []
+        for id in ["America/Chicago", "America/Denver", "America/New_York", "America/Los_Angeles"] {
+            ClockZone.device = { TimeZone(identifier: id)! }
+            let h = LegalHours.make(sd, pheasant, day, lat: 44.354, lon: -100.374, area: .south, county: fp)!
+            read.append("\(h.tzAbbrev) \(h.openMin)")
+            XCTAssertEqual(sd.shownZone(county: Locator.locate(lat: 44.368, lon: -100.351).county), .CT)
+            XCTAssertEqual(sd.shownZone(county: "Pennington"), .MT)
+        }
+        // the instant never moves (10 a.m. Central); an Eastern or Pacific clock isn't one South Dakota keeps, so Central
+        XCTAssertEqual(read, ["CT 600", "MT 600", "CT 600", "CT 600"])
+        // nowhere that follows the device's clock may have a rule whose instant depends on the zone
+        for (code, st) in Rulebook.states {
+            guard let stanley = st.followsDeviceClock(county: "Stanley") ? "Stanley" : nil else { continue }
+            for r in st.rules where !r.none {
+                var at: [Date] = []
+                for id in ["America/Chicago", "America/Denver"] {
+                    ClockZone.device = { TimeZone(identifier: id)! }
+                    for d in [YMD(2026, 10, 10), YMD(2026, 10, 20), YMD(2027, 4, 20)] {
+                        if let h = LegalHours.make(st, r, d, lat: 44.354, lon: -100.374, area: .south, county: stanley) { at += [h.open, h.close] }
+                    }
+                }
+                XCTAssertEqual(Array(at.prefix(at.count / 2)), Array(at.suffix(at.count / 2)), "\(code) \(r.id)")
+            }
+        }
     }
 }

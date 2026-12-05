@@ -66,6 +66,15 @@ enum Describe {
     static func notes(spot: Spot, h: LegalHours) -> [String] {
         var out: [String] = []
         if let line = regsLine(h) { out.append(line) }
+        // the clock in the hunter's hand isn't the one these times are read on
+        let now = Clock.now, ahead = (ClockZone.device().secondsFromGMT(for: now) - h.tz.secondsFromGMT(for: now)) / 60
+        if ahead != 0 {
+            let hrs = abs(ahead) % 60 == 0 ? (abs(ahead) == 60 ? "an hour" : "\(abs(ahead) / 60) hours") : "\(abs(ahead)) minutes"
+            out.append("<b>These times are \(h.clockZone.name) time.</b> This device's clock is \(hrs) \(ahead > 0 ? "ahead of" : "behind") that.")
+        }
+        if let st = Rulebook.states[h.state], st.followsDeviceClock(county: h.county), let why = st.tzByClockNote {
+            out.append(why + " These times are <b>\(h.clockZone.name)</b>" + (ahead == 0 ? ", this device's clock." : "."))
+        }
         let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
         for s in hits {
             let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""

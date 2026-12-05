@@ -48,6 +48,7 @@ struct HomeView: View {
             }
             if CommandLine.arguments.contains("-settings") { settings = true }
             if CommandLine.arguments.contains("-picker") { picking = true }
+            if CommandLine.arguments.contains("-statemenu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { menu = .state } }
             if CommandLine.arguments.contains("-store") { Task { await HuntLive.endAll() } }
             if CommandLine.arguments.contains("-hunttest") { Task { try? await HuntLive.startTest(model.spot) } }
             if CommandLine.arguments.contains("-whatsnew") { seenDisclaimer = true; seenWhatsNew = false }
@@ -65,7 +66,8 @@ struct HomeView: View {
             GeometryReader { g in
                 if let m = menu, let a = anchors[m] {
                     DropOverlay(anchor: g[a], size: g.size, width: m == .rule ? g[a].width : 280,
-                                items: dropItems(m), selected: dropSelected(m)) { id in
+                                items: dropItems(m), selected: dropSelected(m),
+                                heading: m == .state ? "JUMP TO" : nil, oneLine: m == .state) { id in
                         withAnimation(.snappy(duration: 0.2)) { menu = nil }
                         if let id { choose(m, id) }
                     }
@@ -79,7 +81,7 @@ struct HomeView: View {
     private func dropItems(_ m: DropKind) -> [DropItem] {
         switch m {
         case .state:
-            return Rulebook.order.map { st in DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st].map { "Jump to \($0.home)" }) }
+            return StateList.byName.map { st in DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st]?.home) }
         case .rule:
             return (model.spot.stateRules?.rules ?? []).map { r in
                 DropItem(id: r.id, title: r.short, detail: r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
@@ -355,10 +357,16 @@ struct DropOverlay: View {
     let width: CGFloat
     let items: [DropItem]
     let selected: String?
+    /// A small label over the rows ("JUMP TO").
+    var heading: String? = nil
+    /// Title left, detail right, one line a row: the state list, which keeps growing.
+    var oneLine = false
     let done: (String?) -> Void
 
     var body: some View {
         let below = anchor.maxY < size.height * 0.58
+        // the room the panel has; a list longer than that scrolls inside it
+        let room = room(below)
         let x = min(max(12, anchor.minX), size.width - width - 12)
         ZStack(alignment: .topLeading) {
             Color.black.opacity(0.35).ignoresSafeArea()
@@ -368,9 +376,9 @@ struct DropOverlay: View {
                 .accessibilityAddTraits(.isButton)
             Group {
                 if below {
-                    panel.offset(x: x, y: anchor.maxY + 6)
+                    panel(room).offset(x: x, y: anchor.maxY + 6)
                 } else {
-                    VStack(spacing: 0) { Spacer(minLength: 0); panel }
+                    VStack(spacing: 0) { Spacer(minLength: 0); panel(room) }
                         .frame(height: max(0, anchor.minY - 6))
                         .offset(x: x)
                 }
@@ -379,42 +387,85 @@ struct DropOverlay: View {
         }
     }
 
-    private var panel: some View {
+    /// The room the panel has under (or over) its trigger.
+    private func room(_ below: Bool) -> CGFloat {
+        let r = max(120, below ? size.height - anchor.maxY - 6 - 28 : anchor.minY - 6 - 8)
+        #if DEBUG
+        // screenshot aid: -droproom 300 shows what a list too long for the screen does
+        if let i = CommandLine.arguments.firstIndex(of: "-droproom"), i + 1 < CommandLine.arguments.count, let v = Double(CommandLine.arguments[i + 1]) { return min(r, v) }
+        #endif
+        return r
+    }
+
+    /// Rows at their own height when they fit the room, a scrolling list
+    /// opened at the current row when they don't.
+    private func panel(_ room: CGFloat) -> some View {
+        ViewThatFits(in: .vertical) {
+            rows
+            ScrollViewReader { proxy in
+                ScrollView { rows }
+                    .scrollIndicators(.visible)
+                    .onAppear { if let selected { proxy.scrollTo(selected, anchor: .center) } }
+            }
+        }
+        .frame(width: width)
+        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
+        .frame(maxHeight: room, alignment: .top)
+    }
+
+    private var rows: some View {
         VStack(spacing: 0) {
+            if let heading {
+                Text(heading).font(.pixel(9)).kerning(1.5).foregroundStyle(Theme.comment)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 17).padding(.top, 10).padding(.bottom, 6)
+                Rectangle().fill(Theme.line).frame(height: 1)
+            }
             ForEach(Array(items.enumerated()), id: \.element.id) { i, it in
                 let on = it.id == selected
                 Button { done(it.id) } label: {
                     HStack(spacing: 0) {
                         Rectangle().fill(on ? Theme.lantern : .clear).frame(width: 3)
-                        VStack(alignment: .leading, spacing: 3) {
+                        if oneLine {
                             Text(it.title).font(.mono(15, on ? .bold : .medium))
-                                .foregroundStyle(on ? Theme.lantern : Theme.bone)
+                                .foregroundStyle(on ? Theme.lantern : Theme.bone).lineLimit(1)
+                                .padding(.leading, 14)
+                            Spacer(minLength: 8)
                             if let d = it.detail {
-                                Text(d).font(.mono(11)).foregroundStyle(Theme.comment)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(d).font(.mono(11)).foregroundStyle(Theme.comment).lineLimit(1)
+                                    .padding(.trailing, 14)
                             }
+                        } else {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(it.title).font(.mono(15, on ? .bold : .medium))
+                                    .foregroundStyle(on ? Theme.lantern : Theme.bone)
+                                if let d = it.detail {
+                                    Text(d).font(.mono(11)).foregroundStyle(Theme.comment)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            Spacer(minLength: 0)
                         }
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        Spacer(minLength: 0)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: oneLine ? 44 : nil, alignment: .leading)
                     .background(on ? Theme.lantern.opacity(0.08) : .clear)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(it.title)
+                .accessibilityHint(oneLine ? (it.detail.map { "Jumps to \($0)" } ?? "") : "")
                 .accessibilityValue(on ? "selected" : "")
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("drop-\(it.id)")
+                .id(it.id)
                 if i < items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
-        .frame(width: width)
         .fixedSize(horizontal: false, vertical: true)   // rows at their own height, not the screen's
-        .background(Theme.panel, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
     }
 }
 
@@ -561,7 +612,7 @@ struct CountdownCard: View {
         VStack(spacing: 8) {
             Text("OUTSIDE THE MAP").font(.pixel(13)).kerning(2).foregroundStyle(Theme.lantern).padding(.top, 14)
             Text("—").font(.mono(56, .bold)).foregroundStyle(Theme.reed)
-            Text("Legal Light covers \(ListFormatter.localizedString(byJoining: Rulebook.order.map { Rulebook.name($0) })). Pick a spot in one of them.")
+            Text("Legal Light covers \(StateList.count): \(ListFormatter.localizedString(byJoining: StateList.byName.map { Rulebook.name($0) })). Pick a spot in one of them.")
                 .font(.mono(13)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
             CalloutButton(title: "Set your spot", action: setSpot).padding(.top, 4)
         }

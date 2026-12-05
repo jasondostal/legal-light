@@ -122,7 +122,7 @@ for (const st of S.ORDER) {
 edge.forEach((p) => spots.push(p));
 // a point inside some Illinois sites and every Michigan / North Dakota one, so
 // the hours cases carry their site hits too
-for (const s of (SITES.IL || []).filter((_, i) => i % 8 === 0).concat(SITES.MI || [], SITES.ND || [])) {
+for (const s of (SITES.IL || []).filter((_, i) => i % 8 === 0).concat(SITES.MI || [], SITES.ND || [], (SITES.IN || []).filter((_, i) => i % 9 === 0))) {
   const [x0, y0, x1, y1] = s.bb;
   search: for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) {
     const lon = x0 + (x1 - x0) * i / 40, lat = y0 + (y1 - y0) * j / 40;
@@ -158,7 +158,9 @@ for (const s of Object.keys(SITES).flatMap((k) => SITES[k].map((x) => ({ ...x, s
     for (const k in s.polys) if (E.inRings(lon, lat, s.polys[k])) { pt = [lat, lon]; break; }
   }
   if (!pt) continue;
-  for (const r of S.STATES[st].rules) for (const ymd of (st === 'WI' ? dts : dts.filter((_, i) => i % 4 === 0))) {
+  // Indiana's turkey close is dated: the spring season's edges, and the year after
+  const inDts = st === 'IN' ? [[2027, 4, 16], [2027, 4, 17], [2027, 4, 25], [2027, 5, 9], [2027, 5, 10], [2028, 4, 25]].map(([y, m, d]) => ({ y, m, d })) : [];
+  for (const r of S.STATES[st].rules) for (const ymd of (st === 'WI' ? dts : dts.filter((_, i) => i % 4 === 0).concat(inDts))) {
     const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES);
     scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closeMin: h.closeMin, text: h.text })) });
   }

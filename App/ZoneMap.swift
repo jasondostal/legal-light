@@ -427,7 +427,7 @@ struct ZoneMap: View {
             return "Bismarck’s sun " + (c == 0 ? "as printed" : "\(c > 0 ? "+" : "−")\(abs(c)) min") + ", Central time"
         case .mitable:
             // the zone and its minutes are on the next line
-            let tz = info.clockZone(county: county).name
+            let tz = info.shownZone(county: county).name
             return "the DNR's printed table, \(tz) time"
         case .local, .wi:
             return "sunrise and sunset at this spot"
@@ -460,7 +460,7 @@ struct ZoneMap: View {
             if (st == "WI" && wi.hours && wi.duck) || zls.count > 1 {
                 dashed(Theme.reed, "more than one layer on: the last one you turned on is shaded, the rest are outlined")
             }
-            if ["WI", "IL", "MI", "ND"].contains(st) {
+            if !(Self.geo.sites[st] ?? []).isEmpty {
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
                         .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
@@ -979,7 +979,8 @@ final class MapGeometry {
         for (a, b) in [("State Fish and Wildlife Management Area", "SFWMA"), ("State Fish and Wildlife Area", "SFWA"),
                        ("State Wildlife Management Area", "SWMA"), ("State Natural Area", "SNA"), ("State Recreation Area", "SRA"),
                        ("State Habitat Area", "SHA"), ("State Conservation Area", "SCA"), ("Fish and Wildlife Area", "FWA"),
-                       ("Wildlife Area", "WA"), ("State Park", "SP"), (" Project Lands and Waters", "")] {
+                       ("Wetland Conservation Area", "WCA"), ("Wildlife Management Area", "WMA"), ("Public Fishing Area", "PFA"),
+                       ("National Wildlife Refuge", "NWR"), ("Wildlife Area", "WA"), ("State Park", "SP"), (" Project Lands and Waters", "")] {
             s = s.replacingOccurrences(of: a, with: b)
         }
         return s
@@ -1101,7 +1102,9 @@ final class MapGeometry {
 
         var ss: [String: [Site]] = [:]
         for (st, list) in Rulebook.sites {
-            ss[st] = list.map { x in
+            // one outline and one label per property: Indiana lists a property once per rule it has
+            var seen = Set<String>()
+            ss[st] = list.filter { seen.insert($0.name).inserted }.map { x in
                 let p = Self.polys(x.polys), b = p.boundingRect
                 return Site(name: x.name, short: Self.siteShort(x.name), path: p, box: b, mid: CGPoint(x: b.midX, y: b.midY))
             }
