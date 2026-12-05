@@ -104,19 +104,24 @@ public struct Spot: Codable, Equatable, Sendable {
     public var last: RulePick
     /// Wisconsin only. nil = from the county lookup.
     public var areaOverride: Area?
+    /// The clock to read a county the zone line splits on (Stanley, SD): a
+    /// setting, so it stays through moves and rides to the widgets and the
+    /// watch with the spot. nil = the state's own (Central).
+    public var splitClock: ClockZone?
 
     public init(lat: Double, lon: Double, name: String? = nil, gps: Bool = false, fixedAt: Date? = nil,
-                ruleBy: [String: String] = [:], last: RulePick = RulePick(id: "waterfowl", kind: "waterfowl"), areaOverride: Area? = nil) {
+                ruleBy: [String: String] = [:], last: RulePick = RulePick(id: "waterfowl", kind: "waterfowl"), areaOverride: Area? = nil,
+                splitClock: ClockZone? = nil) {
         self.lat = lat; self.lon = lon; self.name = name; self.gps = gps; self.fixedAt = fixedAt
-        self.ruleBy = ruleBy; self.last = last; self.areaOverride = areaOverride
+        self.ruleBy = ruleBy; self.last = last; self.areaOverride = areaOverride; self.splitClock = splitClock
     }
 
     /// The same picks at a new place.
     public func moved(lat: Double, lon: Double, name: String?, gps: Bool, fixedAt: Date? = nil) -> Spot {
-        Spot(lat: lat, lon: lon, name: name, gps: gps, fixedAt: fixedAt, ruleBy: ruleBy, last: last, areaOverride: nil)
+        Spot(lat: lat, lon: lon, name: name, gps: gps, fixedAt: fixedAt, ruleBy: ruleBy, last: last, areaOverride: nil, splitClock: splitClock)
     }
 
-    enum K: String, CodingKey { case lat, lon, name, gps, fixedAt, ruleBy, last, areaOverride, rules }
+    enum K: String, CodingKey { case lat, lon, name, gps, fixedAt, ruleBy, last, areaOverride, splitClock, rules }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         lat = try c.decode(Double.self, forKey: .lat)
@@ -125,6 +130,7 @@ public struct Spot: Codable, Equatable, Sendable {
         gps = try c.decodeIfPresent(Bool.self, forKey: .gps) ?? false
         fixedAt = try c.decodeIfPresent(Date.self, forKey: .fixedAt)
         areaOverride = try c.decodeIfPresent(Area.self, forKey: .areaOverride)
+        splitClock = try c.decodeIfPresent(ClockZone.self, forKey: .splitClock)
         if let by = try c.decodeIfPresent([String: String].self, forKey: .ruleBy) {
             ruleBy = by
             last = try c.decodeIfPresent(RulePick.self, forKey: .last) ?? RulePick(id: "waterfowl", kind: "waterfowl")
@@ -142,6 +148,7 @@ public struct Spot: Codable, Equatable, Sendable {
         try c.encodeIfPresent(fixedAt, forKey: .fixedAt)
         try c.encode(ruleBy, forKey: .ruleBy); try c.encode(last, forKey: .last)
         try c.encodeIfPresent(areaOverride, forKey: .areaOverride)
+        try c.encodeIfPresent(splitClock, forKey: .splitClock)
     }
 
     public var whereabouts: Whereabouts { Locator.locate(lat: lat, lon: lon) }
@@ -171,7 +178,7 @@ public struct Spot: Codable, Equatable, Sendable {
     public func hours(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours? {
         guard let s = stateRules, let rr = r ?? rule else { return nil }
         let w = whereabouts
-        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county)
+        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county, splitClock: splitClock)
     }
 
     /// Status at `now`: before today's opening, open until today's close, or

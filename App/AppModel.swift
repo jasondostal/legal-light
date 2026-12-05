@@ -33,6 +33,9 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         }
         if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
            let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
+        // -favorites "MN,WI" (or "" for none), -splitclock MT|CT: the two settings, for stills
+        if let i = args.firstIndex(of: "-favorites"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: StateList.favoritesKey) }
+        if let i = args.firstIndex(of: "-splitclock"), i + 1 < args.count { spot.splitClock = ClockZone(rawValue: args[i + 1]) }
         if let i = args.firstIndex(of: "-layer"), i + 1 < args.count {
             UserDefaults.standard.set(args[i + 1], forKey: "map.layer")
             UserDefaults.standard.removeObject(forKey: "map.layers")   // back to the default sets
@@ -53,6 +56,8 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
     var whereabouts: Whereabouts { spot.whereabouts }
 
     func setRule(_ r: HuntRule) { spot.pick(r) }
+    /// The clock to read a split county's times on (Stanley, SD). nil = the state's own.
+    func setSplitClock(_ z: ClockZone?) { spot.splitClock = z }
 
     func setTown(_ t: Towns.Town) {
         spot = spot.moved(lat: t.lat, lon: t.lon, name: t.name, gps: false)

@@ -169,8 +169,6 @@ final class StatesTests: XCTestCase {
     /// turkey close by zone. (A state still in draft, `Rulebook.next`, is
     /// pinned the same way before the region data has its counties.)
     func testClockLinesAndCountyRules() {
-        ClockZone.device = { Central.zone }
-        defer { ClockZone.device = { TimeZone.current } }
         let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
         XCTAssertTrue(Rulebook.next.isEmpty && Rulebook.nextOrder.isEmpty, "no state in draft")
         var bad = 0
@@ -241,35 +239,38 @@ final class StatesTests: XCTestCase {
         // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky
         XCTAssertEqual(Locator.locate(lat: 39.1, lon: -84.51).county, "Hamilton"); XCTAssertEqual(Locator.locate(lat: 39.08, lon: -84.51).state, "KY")
         let sd = Rulebook.states["SD"]!
-        // Stanley County (Fort Pierre): the zone line cuts it, so the reading follows the device's clock
-        // when that is Central or Mountain, and is Central otherwise. Pierre, across the river, is Central.
+        // Stanley County (Fort Pierre): the zone line cuts it, so it reads Central unless the hunter sets
+        // Mountain. Pierre, across the river, is Central whatever is set; Rapid City Mountain.
         let fp = Locator.locate(lat: 44.354, lon: -100.374).county
-        XCTAssertEqual(fp, "Stanley"); XCTAssertTrue(sd.followsDeviceClock(county: fp))
-        XCTAssertFalse(sd.followsDeviceClock(county: "Pennington")); XCTAssertFalse(sd.followsDeviceClock(county: nil))
-        defer { ClockZone.device = { TimeZone.current } }
-        let pheasant = sd.rule("pheasant"), day = YMD(2026, 10, 20)
-        var read: [String] = []
-        for id in ["America/Chicago", "America/Denver", "America/New_York", "America/Los_Angeles"] {
-            ClockZone.device = { TimeZone(identifier: id)! }
-            let h = LegalHours.make(sd, pheasant, day, lat: 44.354, lon: -100.374, area: .south, county: fp)!
-            read.append("\(h.tzAbbrev) \(h.openMin)")
-            XCTAssertEqual(sd.shownZone(county: Locator.locate(lat: 44.368, lon: -100.351).county), .CT)
-            XCTAssertEqual(sd.shownZone(county: "Pennington"), .MT)
+        XCTAssertEqual(fp, "Stanley"); XCTAssertTrue(sd.isSplit(county: fp)); XCTAssertEqual(sd.splitCounties, ["Stanley"])
+        XCTAssertFalse(sd.isSplit(county: "Pennington")); XCTAssertFalse(sd.isSplit(county: nil))
+        XCTAssertEqual(sd.keptZones, [.CT, .MT]); XCTAssertEqual(Rulebook.states["IN"]!.keptZones, [.ET, .CT])
+        let pierre = Locator.locate(lat: 44.368, lon: -100.351).county
+        for pick in [ClockZone?.none, .CT, .MT, .ET] {
+            XCTAssertEqual(sd.shownZone(county: fp, split: pick), pick == .MT ? .MT : .CT)   // Eastern isn't a South Dakota clock
+            XCTAssertEqual(sd.shownZone(county: pierre, split: pick), .CT)
+            XCTAssertEqual(sd.shownZone(county: "Pennington", split: pick), .MT)
         }
-        // the instant never moves (10 a.m. Central); an Eastern or Pacific clock isn't one South Dakota keeps, so Central
-        XCTAssertEqual(read, ["CT 600", "MT 600", "CT 600", "CT 600"])
-        // nowhere that follows the device's clock may have a rule whose instant depends on the zone
+        // the setting rides on the spot, through a move and a save; the instant never moves (10 a.m. Central)
+        var spot = Spot(lat: 44.354, lon: -100.374, name: "Fort Pierre"); spot.pick(sd.rule("pheasant"))
+        let day = YMD(2026, 10, 20), central = spot.hours(on: day)!
+        spot.splitClock = .MT
+        let mountain = spot.hours(on: day)!
+        XCTAssertEqual([central.tzAbbrev, mountain.tzAbbrev], ["CT", "MT"])
+        XCTAssertEqual(central.open, mountain.open); XCTAssertEqual(central.close, mountain.close); XCTAssertEqual(central.openMin, 600)
+        XCTAssertEqual(Fmt.time(central.open, tz: central.tz), "10:00 a.m."); XCTAssertEqual(Fmt.time(mountain.open, tz: mountain.tz), "9:00 a.m.")
+        let saved = try! JSONDecoder().decode(Spot.self, from: JSONEncoder().encode(spot.moved(lat: 44.08, lon: -103.23, name: "Rapid City", gps: false)))
+        XCTAssertEqual(saved.splitClock, .MT)
+        XCTAssertNil(try! JSONDecoder().decode(Spot.self, from: Data(#"{"lat":44.5,"lon":-89.5,"ruleBy":{}}"#.utf8)).splitClock)
+        // nowhere whose clock is the hunter's choice may have a rule whose instant depends on the zone
         for (code, st) in Rulebook.states {
-            guard let stanley = st.followsDeviceClock(county: "Stanley") ? "Stanley" : nil else { continue }
-            for r in st.rules where !r.none {
-                var at: [Date] = []
-                for id in ["America/Chicago", "America/Denver"] {
-                    ClockZone.device = { TimeZone(identifier: id)! }
+            for county in st.splitCounties {
+                for r in st.rules where !r.none {
                     for d in [YMD(2026, 10, 10), YMD(2026, 10, 20), YMD(2027, 4, 20)] {
-                        if let h = LegalHours.make(st, r, d, lat: 44.354, lon: -100.374, area: .south, county: stanley) { at += [h.open, h.close] }
+                        let at = st.keptZones.map { z in LegalHours.make(st, r, d, lat: 44.354, lon: -100.374, area: .south, county: county, splitClock: z).map { [$0.open, $0.close] } }
+                        XCTAssertTrue(at.allSatisfy { $0 == at[0] }, "\(code) \(county) \(r.id)")
                     }
                 }
-                XCTAssertEqual(Array(at.prefix(at.count / 2)), Array(at.suffix(at.count / 2)), "\(code) \(r.id)")
             }
         }
     }

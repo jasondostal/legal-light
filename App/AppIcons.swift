@@ -98,6 +98,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 12) {
@@ -137,6 +138,8 @@ struct SettingsSheet: View {
                     .panel()
 
                     AlertSettings(spot: model.spot).panel()
+                    FavoriteStates().panel().id("favorites")
+                    if !(model.spot.stateRules?.splitCounties.isEmpty ?? true) { SplitClockSetting().panel() }
                     #if DEBUG
                     if !CommandLine.arguments.contains("-store") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -169,6 +172,16 @@ struct SettingsSheet: View {
                     .panel()
                 }
                 .padding(16)
+            }
+            #if DEBUG
+            // screenshot aid: -settings -settingsat favorites
+            .onAppear {
+                if let i = CommandLine.arguments.firstIndex(of: "-settingsat"), i + 1 < CommandLine.arguments.count {
+                    let to = CommandLine.arguments[i + 1]
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(to, anchor: .top) }
+                }
+            }
+            #endif
             }
             .background(Theme.night)
             .navigationTitle("Settings")

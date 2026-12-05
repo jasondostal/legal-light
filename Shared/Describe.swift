@@ -72,8 +72,13 @@ enum Describe {
             let hrs = abs(ahead) % 60 == 0 ? (abs(ahead) == 60 ? "an hour" : "\(abs(ahead) / 60) hours") : "\(abs(ahead)) minutes"
             out.append("<b>These times are \(h.clockZone.name) time.</b> This device's clock is \(hrs) \(ahead > 0 ? "ahead of" : "behind") that.")
         }
-        if let st = Rulebook.states[h.state], st.followsDeviceClock(county: h.county), let why = st.tzByClockNote {
-            out.append(why + " These times are <b>\(h.clockZone.name)</b>" + (ahead == 0 ? ", this device's clock." : "."))
+        if let st = Rulebook.states[h.state], st.isSplit(county: h.county), let why = st.tzSplitNote {
+            #if os(watchOS)
+            let whereToSet = "Set the clock in Legal Light's settings on your phone."
+            #else
+            let whereToSet = "Set the clock in Settings."
+            #endif
+            out.append(why + " These times are <b>\(h.clockZone.name)</b>. " + whereToSet)
         }
         let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
         for s in hits {

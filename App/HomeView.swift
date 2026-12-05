@@ -9,6 +9,7 @@ struct HomeView: View {
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
     /// 1.2's "four more states" card, for people who had an earlier version.
     @AppStorage("seenWhatsNew.1.2") private var seenWhatsNew = false
+    @AppStorage(StateList.favoritesKey) private var favoriteStates = ""
     /// The dropdown open now (state or game), drawn over everything.
     @State private var menu: DropKind? = nil
 
@@ -81,7 +82,10 @@ struct HomeView: View {
     private func dropItems(_ m: DropKind) -> [DropItem] {
         switch m {
         case .state:
-            return StateList.byName.map { st in DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st]?.home) }
+            let list = StateList.ordered(favoriteStates)
+            return (list.favorites + list.rest).enumerated().map { i, st in
+                DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st]?.home, star: i < list.favorites.count)
+            }
         case .rule:
             return (model.spot.stateRules?.rules ?? []).map { r in
                 DropItem(id: r.id, title: r.short, detail: r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
@@ -276,7 +280,7 @@ struct DropAnchorKey: PreferenceKey {
     }
 }
 
-struct DropItem: Identifiable { let id: String; let title: String; let detail: String? }
+struct DropItem: Identifiable { let id: String; let title: String; let detail: String?; var star = false }
 
 /// "Wisconsin shooting hours ⌄": the state the app is in, and the way to another.
 struct StateMenu: View {
@@ -433,6 +437,10 @@ struct DropOverlay: View {
                             Text(it.title).font(.mono(15, on ? .bold : .medium))
                                 .foregroundStyle(on ? Theme.lantern : Theme.bone).lineLimit(1)
                                 .padding(.leading, 14)
+                            if it.star {
+                                Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(Theme.lantern.opacity(0.8))
+                                    .padding(.leading, 7).accessibilityHidden(true)
+                            }
                             Spacer(minLength: 8)
                             if let d = it.detail {
                                 Text(d).font(.mono(11)).foregroundStyle(Theme.comment).lineLimit(1)
@@ -462,7 +470,11 @@ struct DropOverlay: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .accessibilityIdentifier("drop-\(it.id)")
                 .id(it.id)
-                if i < items.count - 1 { Rectangle().fill(Theme.line).frame(height: 1) }
+                // a heavier rule under the last favorite
+                if i < items.count - 1 {
+                    let lastStar = it.star && !items[i + 1].star
+                    Rectangle().fill(lastStar ? Theme.mallardDim : Theme.line).frame(height: lastStar ? 2 : 1)
+                }
             }
         }
         .fixedSize(horizontal: false, vertical: true)   // rows at their own height, not the screen's
@@ -812,7 +824,7 @@ struct SunCard: View {
     var body: some View {
         let today = Central.today(Clock.now)
         let h = spot.hours(on: today)
-        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county) ?? Central.zone
+        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county, split: spot.splitClock) ?? Central.zone
         let s = h?.localSun ?? Sun.times(today, lat: spot.lat, lon: spot.lon)
         let moon = Moon.phase(Clock.now)
         VStack(alignment: .leading, spacing: 8) {
