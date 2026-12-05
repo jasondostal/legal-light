@@ -33,7 +33,10 @@ final class WatchLink: NSObject, WCSessionDelegate {
     func sessionDidBecomeInactive(_ session: WCSession) {}
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }   // a different watch was paired
 
-    func session(_ session: WCSession, didReceiveUserInfo info: [String: Any] = [:]) {
+    /// A pick from the wrist: queued (the phone app wasn't up) or live (it was).
+    func session(_ session: WCSession, didReceiveUserInfo info: [String: Any] = [:]) { take(info) }
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { take(message) }
+    private func take(_ info: [String: Any]) {
         guard let id = info[WatchWire.pickKey] as? String, let st = info[WatchWire.stateKey] as? String else { return }
         DispatchQueue.main.async { self.onPick?(st, id) }
     }

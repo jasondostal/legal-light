@@ -34,6 +34,15 @@ final class WatchModel: NSObject, WCSessionDelegate {
             WCSession.default.delegate = self
             WCSession.default.activate()
         }
+        #if DEBUG
+        // sync check in paired simulators: -pick pheasant picks that game from the wrist a few seconds in
+        if let i = CommandLine.arguments.firstIndex(of: "-pick"), i + 1 < CommandLine.arguments.count {
+            let id = CommandLine.arguments[i + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+                if let r = self?.spot.stateRules?.rules.first(where: { $0.id == id }) { self?.pick(r) }
+            }
+        }
+        #endif
     }
 
     /// Pick what you're hunting from the wrist; the phone follows.
@@ -41,8 +50,13 @@ final class WatchModel: NSObject, WCSessionDelegate {
         guard let st = spot.stateRules else { return }
         spot.pick(r)
         save()
-        if WCSession.isSupported(), WCSession.default.activationState == .activated {
-            WCSession.default.transferUserInfo([WatchWire.pickKey: r.id, WatchWire.kindKey: r.kind, WatchWire.stateKey: st.code])
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
+        let info: [String: Any] = [WatchWire.pickKey: r.id, WatchWire.kindKey: r.kind, WatchWire.stateKey: st.code]
+        // the phone app is up: tell it now. Otherwise (or if that fails) queue it for when it next runs.
+        if WCSession.default.isReachable {
+            WCSession.default.sendMessage(info, replyHandler: nil) { _ in WCSession.default.transferUserInfo(info) }
+        } else {
+            WCSession.default.transferUserInfo(info)
         }
     }
 
