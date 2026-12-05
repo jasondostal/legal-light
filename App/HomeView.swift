@@ -84,7 +84,7 @@ struct HomeView: View {
         case .state:
             let list = StateList.ordered(favoriteStates)
             return (list.favorites + list.rest).enumerated().map { i, st in
-                DropItem(id: st, title: Rulebook.name(st), detail: Rulebook.states[st]?.home, star: i < list.favorites.count)
+                DropItem(id: st, title: Rulebook.name(st), detail: LastSpots.place(in: st)?.name ?? Rulebook.states[st]?.home, star: i < list.favorites.count)
             }
         case .rule:
             return (model.spot.stateRules?.rules ?? []).map { r in

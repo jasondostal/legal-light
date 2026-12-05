@@ -7,7 +7,18 @@ import WidgetKit
 /// App Group so the widgets count down to the same thing.
 @Observable
 final class AppModel: NSObject, CLLocationManagerDelegate {
-    var spot: Spot { didSet { if spot != oldValue { persist() } } }
+    var spot: Spot {
+        didSet {
+            guard spot != oldValue else { return }
+            // a move: remember both ends as the spot for their states (the one
+            // being left too, so a spot set before 1.2 isn't lost)
+            if spot.lat != oldValue.lat || spot.lon != oldValue.lon {
+                if !isDefaultSpot { LastSpots.remember(oldValue) }
+                LastSpots.remember(spot)
+            }
+            persist()
+        }
+    }
     /// True until the hunter has picked a spot (GPS or a town).
     private(set) var isDefaultSpot: Bool
     private(set) var locating = false
@@ -33,6 +44,7 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         }
         if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
            let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
+        if args.contains("-forgetspots") { LastSpots.forget() }
         // -favorites "MN,WI" (or "" for none), -splitclock MT|CT: the two settings, for stills
         if let i = args.firstIndex(of: "-favorites"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: StateList.favoritesKey) }
         if let i = args.firstIndex(of: "-splitclock"), i + 1 < args.count { spot.splitClock = ClockZone(rawValue: args[i + 1]) }
@@ -64,10 +76,16 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         isDefaultSpot = false
     }
 
-    /// Jump to a state (its home town), keeping the picks.
+    /// Jump to a state, keeping the picks: back to the spot last used there,
+    /// or its home town the first time (Jason, 2026-12-05).
     func goTo(state code: String) {
-        guard let s = Rulebook.states[code], let t = Towns.find("\(code):\(s.home)") else { return }
-        setTown(t)
+        guard let s = Rulebook.states[code] else { return }
+        if let p = LastSpots.place(in: code) {
+            spot = spot.moved(lat: p.lat, lon: p.lon, name: p.name, gps: false)
+            isDefaultSpot = false
+        } else if let t = Towns.find("\(code):\(s.home)") {
+            setTown(t)
+        }
     }
 
     /// A spot tapped on the map.
@@ -137,4 +155,31 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         // A failed refresh keeps the last good fix; only complain if asked.
         if (error as? CLError)?.code != .locationUnknown { locationError = "Couldn't get a fix. Pick a town, or try again with a view of the sky." }
     }
+}
+
+/// The spot last used in each state, so picking a state goes back to where
+/// you hunt there instead of its capital. Kept on the phone, like everything
+/// else; a GPS fix comes back as a fixed place.
+enum LastSpots {
+    struct Place: Codable, Equatable { let lat: Double, lon: Double; let name: String? }
+    static let key = "spots.lastByState"
+
+    private static var all: [String: Place] {
+        get { UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Place].self, from: $0) } ?? [:] }
+        set { if let d = try? JSONEncoder().encode(newValue) { UserDefaults.standard.set(d, forKey: key) } }
+    }
+
+    static func remember(_ spot: Spot) {
+        guard let code = spot.stateRules?.code else { return }
+        let p = Place(lat: spot.lat, lon: spot.lon, name: spot.name)
+        if all[code] != p { all[code] = p }
+    }
+
+    /// The remembered spot, if it still lands in that state.
+    static func place(in code: String) -> Place? {
+        guard let p = all[code], Locator.locate(lat: p.lat, lon: p.lon).rules?.code == code else { return nil }
+        return p
+    }
+
+    static func forget() { UserDefaults.standard.removeObject(forKey: key) }
 }
