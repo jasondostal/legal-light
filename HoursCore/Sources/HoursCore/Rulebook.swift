@@ -23,14 +23,34 @@ import Foundation
 
 // MARK: - the data, as generated
 
+/// The clock a place keeps. The engine counts minutes on the Central clock;
+/// a state shows its hours on its own (`StateRules.clockZone`), and a fixed
+/// clock time in a rule is on the hunter's clock unless the bound names one.
+public enum ClockZone: String, Decodable, Sendable, CaseIterable {
+    case CT, ET, MT
+    /// Minutes this clock runs ahead of Central.
+    var shift: Int { self == .ET ? 60 : self == .MT ? -60 : 0 }
+    public var timeZone: TimeZone {
+        self == .ET ? TimeZone(identifier: "America/Detroit")! : self == .MT ? TimeZone(identifier: "America/Denver")! : Central.zone
+    }
+    /// "Central", "Eastern", "Mountain".
+    public var name: String { self == .ET ? "Eastern" : self == .MT ? "Mountain" : "Central" }
+}
+
 /// A bound of the legal window: `sun` ("rise"/"set") plus `off` minutes, or a
-/// fixed `clock` time (minutes after midnight).
+/// fixed `clock` time (minutes after midnight) on the hunter's own clock, or
+/// on `tz` when the rule pins one (South Dakota's 10 a.m. Central pheasant start).
 public struct Bound: Decodable, Hashable, Sendable {
     public let sun: String?
     public let off: Int?
     public let clock: Int?
-    init(clock: Int) { sun = nil; off = nil; self.clock = clock }
-    func minutes(rise: Int, set: Int) -> Int { clock ?? ((sun == "rise" ? rise : set) + (off ?? 0)) }
+    public let tz: ClockZone?
+    init(clock: Int) { sun = nil; off = nil; self.clock = clock; tz = nil }
+    /// Minutes after Central midnight.
+    func minutes(rise: Int, set: Int, zone: ClockZone = .CT) -> Int {
+        if let clock { return clock - (tz ?? zone).shift }
+        return (sun == "rise" ? rise : set) + (off ?? 0)
+    }
 }
 
 /// A calendar day as one number: 20261017.
@@ -56,17 +76,22 @@ public struct Regs: Decodable, Hashable, Sendable {
 }
 
 /// A dated override of a rule's usual hours: one day (`on`) or a span (`from`
-/// and `to`, either end open), on some weekdays (0 = Sunday) or all of them.
+/// and `to`, either end open), on some weekdays (0 = Sunday) or all of them,
+/// in some counties (`counties`) or outside them (`exceptCounties`) or everywhere.
 struct Adjust: Decodable, Hashable, Sendable {
     let on: Int?, from: Int?, to: Int?
     let days: [Int]?
+    let counties: [String]?, exceptCounties: [String]?
     let open: Bound?, close: Bound?
     let why: String?
 
-    func holds(_ k: Int, weekday: Int) -> Bool {
+    func holds(_ k: Int, weekday: Int, county: String?) -> Bool {
         if let on { if k != on { return false } }
         else if (from.map { k < $0 } ?? false) || (to.map { k > $0 } ?? false) { return false }
-        return days?.contains(weekday) ?? true
+        if let days, !days.contains(weekday) { return false }
+        if let counties, !(county.map(counties.contains) ?? false) { return false }
+        if let exceptCounties, county.map(exceptCounties.contains) ?? false { return false }
+        return true
     }
 }
 
@@ -173,10 +198,12 @@ public struct StateRules: Decodable, Sendable {
     let miTables: [String: DayTable]
     let zoneMin: [String: Int]
     let zoneOf: [String: String]       // county → zone (Michigan)
-    let centralCounties: Set<String>
+    /// The state's own clock, and the counties that keep another.
+    let tz: ClockZone
+    let tzCounties: [ClockZone: Set<String>]
     let siteRules: [String: SiteRule]
 
-    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, centralCounties, siteRules }
+    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, zoneMin, zoneCounties, tz, tzCounties, siteRules }
     struct RawTable: Decodable { let start: Double; let rise: String?, set: String?, am: String?, pm: String?; let deerFix: [String: [Int]]? }
 
     public init(from d: Decoder) throws {
@@ -210,7 +237,13 @@ public struct StateRules: Decodable, Sendable {
             for county in list.split(separator: "|") { zo[String(county)] = z }
         }
         zoneOf = zo
-        centralCounties = Set(try c.decodeIfPresent([String].self, forKey: .centralCounties) ?? [])
+        tz = try c.decodeIfPresent(ClockZone.self, forKey: .tz) ?? .CT
+        var tzc: [ClockZone: Set<String>] = [:]
+        for (z, list) in try c.decodeIfPresent([String: [String]].self, forKey: .tzCounties) ?? [:] {
+            guard let zone = ClockZone(rawValue: z) else { throw DecodingError.dataCorruptedError(forKey: .tzCounties, in: c, debugDescription: "unknown clock zone \(z)") }
+            tzc[zone] = Set(list)
+        }
+        tzCounties = tzc
         siteRules = try c.decodeIfPresent([String: SiteRule].self, forKey: .siteRules) ?? [:]
     }
 
@@ -234,11 +267,13 @@ public struct StateRules: Decodable, Sendable {
         return (z, zoneMin[z] ?? 0)
     }
 
-    /// The clock the state prints its hours in, for a county.
-    public func displayZone(county: String?) -> TimeZone {
-        if code == "MI" && !(county.map(centralCounties.contains) ?? false) { return TimeZone(identifier: "America/Detroit")! }
-        return Central.zone
+    /// The clock a county keeps: the state's, unless the county is listed under another.
+    public func clockZone(county: String?) -> ClockZone {
+        if let county { for z in ClockZone.allCases where tzCounties[z]?.contains(county) ?? false { return z } }
+        return tz
     }
+    /// The same, as a time zone to show the hours in.
+    public func displayZone(county: String?) -> TimeZone { clockZone(county: county).timeZone }
 }
 
 public struct Region: Decodable, Sendable {
@@ -280,15 +315,20 @@ public struct Site: Decodable, Sendable {
 }
 
 public enum Rulebook {
-    struct File: Decodable { let order: [String]; let states: [String: StateRules] }
+    struct File: Decodable { let order: [String]; let states: [String: StateRules]; let nextOrder: [String]?; let next: [String: StateRules]? }
     static let file: File = Bundled.json("states", as: File.self)
     /// WI, MN, ND, IL, MI.
     public static let order: [String] = file.order
-    public static let states: [String: StateRules] = {
-        var s = file.states
+    public static let states: [String: StateRules] = coded(file.states)
+    /// States drafted and tested but not offered yet: the region data doesn't
+    /// carry their counties and towns. Empty once they go live.
+    static let nextOrder: [String] = file.nextOrder ?? []
+    static let next: [String: StateRules] = coded(file.next ?? [:])
+    private static func coded(_ s: [String: StateRules]) -> [String: StateRules] {
+        var s = s
         for k in s.keys { s[k]!.code = k }
         return s
-    }()
+    }
     public static let region: Region = Bundled.json("region", as: Region.self)
     public static let zones: [String: [ZoneLayer]] = Bundled.json("zones", as: [String: [ZoneLayer]].self)
     public static let sites: [String: [Site]] = Bundled.json("sites", as: [String: [Site]].self)
@@ -307,11 +347,11 @@ public enum Rulebook {
 extension HuntRule {
     /// The dated override in force on a day, if any. Nothing outside the
     /// regulation year: 2026's opener is not 2027's.
-    func adjust(_ ymd: YMD) -> Adjust? {
+    func adjust(_ ymd: YMD, county: String? = nil) -> Adjust? {
         let k = dayKey(ymd)
         guard !adjust.isEmpty, regs?.holds(k) ?? true else { return nil }
         let dow = ymd.weekday
-        return adjust.first { $0.holds(k, weekday: dow) }
+        return adjust.first { $0.holds(k, weekday: dow, county: county) }
     }
 
     /// Is the date inside this rule's season? nil when the rule has no season
@@ -359,7 +399,7 @@ public struct LegalHours: Equatable, Sendable {
     /// North Dakota: minutes added for distance west of Bismarck.
     public let corr: Int
     public let county: String?
-    /// The clock these hours are shown in (Eastern for most of Michigan).
+    /// The clock these hours are shown in (Eastern for most of Michigan, Indiana and Ohio; Mountain in western South Dakota).
     public let tz: TimeZone
     public let localSun: Sun.Times
     /// The rule measured from the sun at the exact spot.
@@ -371,8 +411,10 @@ public struct LegalHours: Equatable, Sendable {
 
     public var length: TimeInterval { close.timeIntervalSince(open) }
     public var isDST: Bool { Central.isDST(at: Central.toDate(date, minutes: 720)) }
-    /// "CT" / "ET".
-    public var tzAbbrev: String { tz.identifier == "America/Detroit" ? "ET" : "CT" }
+    /// The clock these hours are read on.
+    public var clockZone: ClockZone { ClockZone.allCases.first { $0.timeZone == tz } ?? .CT }
+    /// "CT" / "ET" / "MT".
+    public var tzAbbrev: String { clockZone.rawValue }
 
     /// Legal hours for rule `rule` of state `st` at (lat, lon) on ymd. nil for
     /// a no-hours rule, or Michigan without a county.
@@ -380,7 +422,7 @@ public struct LegalHours: Equatable, Sendable {
                             area: Area, county: String?) -> LegalHours? {
         if rule.none { return nil }
         let sun = Sun.times(ymd, lat: lat, lon: lon)
-        let adj = rule.adjust(ymd), reg = st.regs.standing(ymd)
+        let adj = rule.adjust(ymd, county: county), reg = st.regs.standing(ymd), zone = st.clockZone(county: county)
         switch st.method {
         case .wi:
             let rs = rule.wiRules ?? .waterfowl
@@ -404,7 +446,7 @@ public struct LegalHours: Equatable, Sendable {
                 src = .table
             } else {
                 let rise = sun.sunrise.map(Central.roundedMinutes) ?? 0, set = sun.sunset.map(Central.roundedMinutes) ?? 0
-                om = rule.open!.minutes(rise: rise, set: set); cm = rule.close!.minutes(rise: rise, set: set); src = .local
+                om = rule.open!.minutes(rise: rise, set: set, zone: zone); cm = rule.close!.minutes(rise: rise, set: set, zone: zone); src = .local
             }
             return LegalHours(date: ymd, state: st.code, rule: rule, method: .mitable, source: src,
                               openMin: om, closeMin: cm,
@@ -434,14 +476,14 @@ public struct LegalHours: Equatable, Sendable {
                 src = .local
             }
             let o = adj?.open ?? rule.open!, c = adj?.close ?? rule.close!
-            let om = o.minutes(rise: rise, set: set), cm = c.minutes(rise: rise, set: set)
+            let om = o.minutes(rise: rise, set: set, zone: zone), cm = c.minutes(rise: rise, set: set, zone: zone)
             let lo = rule.open?.clock != nil ? 0 : (rule.open?.off ?? 0)
             let lc = rule.close?.clock != nil ? 0 : (rule.close?.off ?? 0)
             return LegalHours(date: ymd, state: st.code, rule: rule, method: st.method, source: src,
                               openMin: om, closeMin: cm,
                               open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
                               fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site, reg: reg,
-                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: Central.zone,
+                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county, tz: zone.timeZone,
                               localSun: sun,
                               localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),
                               localClose: sun.sunset?.addingTimeInterval(Double(lc) * 60))

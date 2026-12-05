@@ -75,7 +75,10 @@ const SITES = win('public/shooting-hours-sites.js', 'ShootingHoursSites');
 const noCache = (k, v) => (k.startsWith('_') ? undefined : v);
 const states = JSON.parse(JSON.stringify(S.STATES, noCache));
 for (const st of S.ORDER) for (const r of S.STATES[st].rules) if (typeof r.adjust === 'function') throw new Error(`${st}.${r.id}: adjust must be data`);
-out('HoursCore/Sources/HoursCore/Data/states.json', { order: S.ORDER, states });
+// the next states ride along as drafts until the region file has their counties and towns
+const drafts = S.NEXT && !S.STATES.IA ? Object.keys(S.NEXT) : [];
+for (const st of drafts) for (const r of S.NEXT[st].rules) if (typeof r.adjust === 'function') throw new Error(`${st}.${r.id}: adjust must be data`);
+out('HoursCore/Sources/HoursCore/Data/states.json', { order: S.ORDER.slice(), states, nextOrder: drafts, next: JSON.parse(JSON.stringify(Object.fromEntries(drafts.map((st) => [st, S.NEXT[st]])), noCache)) });
 // key order matters (locateState walks the outlines in it); Swift dictionaries don't keep it
 out('HoursCore/Sources/HoursCore/Data/region.json', { order: Object.keys(R.states), ...R });
 out('HoursCore/Sources/HoursCore/Data/zones.json', Z);
@@ -159,5 +162,40 @@ const mcases = [];
 for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
   mcases.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
 }
-out('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases });
+// 5. the drafted states: no region yet, so the county is given with the point.
+// Towns on both sides of every clock line and both Ohio turkey zones, over the
+// dates above plus each state's own edges.
+const ncases = [], nmatch = [];
+if (drafts.length) {
+  const five = S.ORDER.slice();
+  S.goLive();
+  const npts = {
+    IA: [[41.59, -93.62, 'Polk'], [42.5, -96.4, 'Woodbury'], [42.5, -90.66, 'Dubuque'], [43.3, -91.79, 'Winneshiek'], [40.74, -92.87, 'Appanoose']],
+    SD: [[43.55, -96.73, 'Minnehaha'], [44.08, -103.23, 'Pennington'], [44.37, -100.35, 'Hughes'], [44.35, -100.37, 'Stanley'], [45.46, -98.49, 'Brown'],
+      [45.54, -100.43, 'Walworth'], [45.58, -103.55, 'Harding'], [43.3, -100.66, 'Todd'], [43.18, -101.73, 'Bennett']],
+    IN: [[39.77, -86.16, 'Marion'], [37.97, -87.56, 'Vanderburgh'], [41.59, -87.35, 'Lake'], [41.08, -85.14, 'Allen'], [41.68, -86.25, 'St. Joseph'],
+      [38.39, -86.93, 'Dubois'], [37.95, -86.77, 'Perry'], [41.61, -86.72, 'LaPorte']],
+    OH: [[39.96, -83.0, 'Franklin'], [41.87, -80.79, 'Ashtabula'], [41.5, -81.69, 'Cuyahoga'], [39.1, -84.51, 'Hamilton'], [41.65, -83.54, 'Lucas'],
+      [41.24, -80.82, 'Trumbull'], [41.1, -80.65, 'Mahoning'], [38.42, -82.45, 'Lawrence']],
+  };
+  const ndts = dts.concat([[2026, 9, 5], [2026, 9, 13], [2026, 9, 14], [2026, 10, 4], [2026, 10, 5], [2026, 10, 9], [2026, 10, 10], [2026, 10, 12], [2026, 10, 13], [2026, 10, 16],
+    [2026, 12, 4], [2026, 12, 5], [2026, 12, 21], [2027, 1, 10], [2027, 1, 11], [2027, 1, 23], [2027, 1, 24], [2027, 1, 31], [2027, 2, 1], [2027, 2, 15], [2027, 3, 31], [2027, 4, 1],
+    [2027, 4, 9], [2027, 4, 17], [2027, 4, 23], [2027, 4, 24], [2027, 4, 26], [2027, 5, 1], [2027, 5, 2], [2027, 5, 3], [2027, 5, 5], [2027, 5, 9], [2027, 5, 10], [2027, 5, 16],
+    [2027, 5, 23], [2027, 5, 30], [2027, 5, 31], [2028, 4, 26], [2028, 5, 5]].map(([y, m, d]) => ({ y, m, d })));
+  for (const st of drafts) for (const [lat, lon, county] of npts[st]) for (const r of S.STATES[st].rules) for (const ymd of ndts) {
+    const h = S.hours(st, r.id, ymd, lat, lon, { county });
+    if (!h) { ncases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
+    if (h.none) { ncases.push({ lat, lon, st, rule: r.id, ymd, none: true }); continue; }
+    ncases.push({ lat, lon, st, rule: r.id, ymd, county, area: null,
+      openMin: h.openMin, closeMin: h.closeMin, open: h.open, close: h.close, source: h.source, method: h.method,
+      fixedOpen: !!h.fixedOpen, fixedClose: !!h.fixedClose, why: h.why || null, site: h.site || null,
+      tz: h.tz || null, zone: null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd), reg: h.reg });
+  }
+  for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
+    if (five.includes(a) && five.includes(b)) continue;
+    nmatch.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
+  }
+}
+out('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases, next: ncases, nextMatch: nmatch });
+console.log(ncases.length, 'hours and', nmatch.length, 'match cases for the drafted states');
 console.log(where.length, 'where,', hcases.length, 'hours,', scases.length, 'site,', mcases.length, 'match cases');

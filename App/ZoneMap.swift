@@ -427,7 +427,7 @@ struct ZoneMap: View {
             return "Bismarck’s sun " + (c == 0 ? "as printed" : "\(c > 0 ? "+" : "−")\(abs(c)) min") + ", Central time"
         case .mitable:
             // the zone and its minutes are on the next line
-            let tz = info.displayZone(county: county).identifier == "America/Detroit" ? "Eastern" : "Central"
+            let tz = info.clockZone(county: county).name
             return "the DNR's printed table, \(tz) time"
         case .local, .wi:
             return "sunrise and sunset at this spot"

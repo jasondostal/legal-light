@@ -23,7 +23,7 @@ final class StatesTests: XCTestCase {
         struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
-        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]
+        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]; let next: [H]; let nextMatch: [M]
     }
     static let C = HoursCoreTests.fixture("states-cases", Cases.self)
 
@@ -37,7 +37,7 @@ final class StatesTests: XCTestCase {
             return c.isValidDate(in: Central.calendar)
         }
         var dated = 0
-        for (code, st) in Rulebook.states {
+        for (code, st) in Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a }) {
             let g = st.regs
             XCTAssertTrue(real(g.from) && real(g.through) && g.from < g.through, "\(code): regulation year")
             var dates: [(String, Int)] = []
@@ -63,7 +63,7 @@ final class StatesTests: XCTestCase {
     /// The release gate: a build whose regulations have run out must not ship.
     func testTheRegulationsHaveNotRunOut() {
         let today = Central.today(Date())
-        for (code, st) in Rulebook.states {
+        for (code, st) in Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a }) {
             XCTAssertNotEqual(st.regs.standing(today), .after, "\(code)'s \(st.regs.label) regulations ran out on \(st.regs.lastDay). Refresh the rulebook (ducktyping, then tools/gen-data.mjs) before shipping.")
         }
     }
@@ -124,7 +124,8 @@ final class StatesTests: XCTestCase {
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
                     && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg
-                if c.st == "MI" { ok = ok && h.miZone == c.zone && h.tzAbbrev == c.tz }
+                if c.st == "MI" { ok = ok && h.miZone == c.zone }
+                if c.st != "WI" { ok = ok && h.tzAbbrev == c.tz }
                 if c.st == "WI" { ok = ok && h.wi?.zone.id == c.zone }
                 if let want = c.sites {
                     let got = Locator.sites(c.st, rule: r.id, c.ymd, lat: c.lat, lon: c.lon)
@@ -161,6 +162,50 @@ final class StatesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Rulebook.sites["MI"]?.count ?? 0, 7)
         XCTAssertEqual(Rulebook.sites["ND"]?.count, 2)
         XCTAssertTrue(Self.C.sites.contains { $0.st == "ND" && $0.hits.contains { $0.closeMin == nil } }, "closures checked")
+    }
+
+    /// Iowa, South Dakota, Indiana and Ohio: drafted, held out of the app until
+    /// the region data has their counties, and pinned to the web page's answers
+    /// all the same (clock zones by county, South Dakota's Central-time pheasant
+    /// start, Ohio's noon turkey close by zone).
+    func testTheDraftedStatesMatchTheWebPage() {
+        let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
+        guard !Rulebook.next.isEmpty else { XCTAssertTrue(Self.C.next.isEmpty); return }
+        XCTAssertEqual(Rulebook.nextOrder, ["IA", "SD", "IN", "OH"])
+        var bad = 0
+        for c in Self.C.next {
+            let st = Rulebook.next[c.st]!, r = st.rule(c.rule)
+            XCTAssertEqual(r.id, c.rule)
+            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county)
+            var ok: Bool
+            if c.none == true { ok = h == nil && r.none }
+            else if c.nil == true { ok = h == nil }
+            else if let h {
+                ok = h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
+                    && h.source.rawValue == c.source && h.method.rawValue == c.method
+                    && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
+                    && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg && h.tzAbbrev == c.tz
+            } else { ok = false }
+            if !ok {
+                bad += 1
+                if bad < 12 { XCTFail("\(c.st) \(c.rule) \(c.ymd) \(c.county ?? "?"): js \(c.openMin ?? -1)-\(c.closeMin ?? -1) \(c.tz ?? "") why=\(c.why ?? "-") vs swift \(h?.openMin ?? -1)-\(h?.closeMin ?? -1) \(h?.tzAbbrev ?? "") why=\(h?.why ?? "-")") }
+            }
+        }
+        XCTAssertEqual(bad, 0, "of \(Self.C.next.count)")
+        XCTAssertGreaterThan(Self.C.next.count, 10000)
+        for st in Rulebook.nextOrder { XCTAssertTrue(Self.C.next.contains { $0.st == st && $0.none != true }, "no cases for \(st)") }
+        for m in Self.C.nextMatch { XCTAssertEqual(all[m.to]!.match(id: m.id, kind: m.kind).id, m.got, "\(m.from).\(m.id) → \(m.to)") }
+        // in plain words
+        let sd = Rulebook.next["SD"]!, oh = Rulebook.next["OH"]!, ia = Rulebook.next["IA"]!
+        let rc = LegalHours.make(sd, sd.rule("pheasant"), YMD(2026, 10, 20), lat: 44.08, lon: -103.23, area: .south, county: "Pennington")!
+        XCTAssertEqual(rc.tzAbbrev, "MT"); XCTAssertEqual(Fmt.time(rc.open, tz: rc.tz), "9:00 a.m.")
+        let sf = LegalHours.make(sd, sd.rule("pheasant"), YMD(2026, 10, 20), lat: 43.55, lon: -96.73, area: .south, county: "Minnehaha")!
+        XCTAssertEqual(sf.open, rc.open); XCTAssertEqual(Fmt.time(sf.open, tz: sf.tz), "10:00 a.m.")
+        let col = LegalHours.make(oh, oh.rule("springturkey"), YMD(2027, 4, 26), lat: 39.96, lon: -83.0, area: .south, county: "Franklin")!
+        XCTAssertTrue(col.fixedClose); XCTAssertEqual(Fmt.time(col.close, tz: col.tz), "12:00 p.m.")
+        XCTAssertFalse(LegalHours.make(oh, oh.rule("springturkey"), YMD(2027, 4, 26), lat: 41.87, lon: -80.79, area: .south, county: "Ashtabula")!.fixedClose)
+        let ph = LegalHours.make(ia, ia.rule("pheasant"), YMD(2026, 11, 14), lat: 41.59, lon: -93.62, area: .south, county: "Polk")!
+        XCTAssertEqual(Fmt.time(ph.open, tz: ph.tz), "8:00 a.m."); XCTAssertEqual(Fmt.time(ph.close, tz: ph.tz), "4:30 p.m.")
     }
 
     func testCarryingAPickAcrossTheLine() {
