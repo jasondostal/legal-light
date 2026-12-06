@@ -50,6 +50,26 @@ public enum ClockZone: String, Codable, Sendable, CaseIterable {
     public var name: String { self == .ET ? "Eastern" : self == .MT ? "Mountain" : "Central" }
     /// The clock on this device, for the note that says when it isn't the one shown. A variable so tests can stand in another.
     nonisolated(unsafe) public static var device: () -> TimeZone = { TimeZone.current }
+
+    /// The clock `tz` keeps at `d`, when that is NOT the clock on this device:
+    /// the tag a time needs wherever the phone's own clock sits beside it (the
+    /// lock screen). nil when they agree, which is the usual case.
+    /// (Jason, 2026-12-06: a Pennsylvania countdown read "6:47" under a 6:46
+    /// Central lock-screen clock, 23 hours out.)
+    public static func foreign(_ tz: TimeZone, at d: Date) -> ClockZone? {
+        let off = tz.secondsFromGMT(for: d)
+        if off == device().secondsFromGMT(for: d) { return nil }
+        return allCases.first { $0.timeZone.secondsFromGMT(for: d) == off }
+    }
+
+    /// "an hour behind", "2 hours ahead": this device's clock against `tz` at `d`. nil when they agree.
+    public static func deviceGap(_ tz: TimeZone, at d: Date) -> String? {
+        let ahead = (device().secondsFromGMT(for: d) - tz.secondsFromGMT(for: d)) / 60
+        if ahead == 0 { return nil }
+        let m = abs(ahead)
+        let span = m % 60 == 0 ? (m == 60 ? "an hour" : "\(m / 60) hours") : "\(m) minutes"
+        return "\(span) \(ahead > 0 ? "ahead" : "behind")"
+    }
 }
 
 /// A bound of the legal window: `sun` ("rise"/"set") plus `off` minutes, or a

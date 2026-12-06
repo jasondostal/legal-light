@@ -36,13 +36,13 @@ enum Alerts {
             if wantsOpen, h.open > now, !announced.contains(h.open) {
                 add(center, id: "open-\(h.date)", at: h.open,
                     title: "Legal light · \(what)",
-                    body: "Shooting hours are open at \(name). Closes at \(Fmt.time(h.close, h)).\(old)")
+                    body: "Shooting hours are open at \(name). Closes at \(Fmt.timeTagged(h.close, tz: h.tz)).\(old)")
             }
             let warn = h.close.addingTimeInterval(-Double(lead) * 60)
             if wantsClose, warn > now {
                 add(center, id: "close-\(h.date)", at: warn,
                     title: "\(lead) minutes of legal light left",
-                    body: "\(what): closes at \(Fmt.time(h.close, h)) at \(name).\(old)")
+                    body: "\(what): closes at \(Fmt.timeTagged(h.close, tz: h.tz)) at \(name).\(old)")
             }
         }
     }

@@ -54,7 +54,7 @@ struct WidgetGallery: View {
                             }
                         }
                         CountdownText(phase: .open, state: c, size: 40)
-                        Text("\(attrs.spotName) · \(attrs.zoneLine)").font(.mono(10)).foregroundStyle(Theme.reed)
+                        Text(attrs.footnote(c).warn ? attrs.footnote(c).text : "\(attrs.spotName) · \(attrs.zoneLine)").font(.mono(10)).foregroundStyle(attrs.footnote(c).warn ? Theme.lantern : Theme.reed)
                     }
                     .padding(18).frame(width: 370).background(.black, in: RoundedRectangle(cornerRadius: 40))
                     Text("Home screen").font(.headline)

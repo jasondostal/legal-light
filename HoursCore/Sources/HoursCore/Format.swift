@@ -17,6 +17,20 @@ public enum Fmt {
         return minutes(Central.roundedMinutes(d, in: tz), bare: bare)
     }
 
+    /// The same with the clock's tag when it isn't this device's: "4:39 p.m. ET".
+    public static func timeTagged(_ d: Date, tz: TimeZone, bare: Bool = false) -> String {
+        time(d, tz: tz, bare: bare) + (ClockZone.foreign(tz, at: d).map { " \($0.rawValue)" } ?? "")
+    }
+
+    /// "Mon" when `d` is not on today's date on the `tz` clock, "" when it is.
+    /// A weekday and not "tomorrow": a Live Activity is drawn once and would
+    /// still say "tomorrow" after midnight.
+    public static func dayTag(_ d: Date, tz: TimeZone, now: Date) -> String {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = tz
+        return c.isDate(d, inSameDayAs: now) ? "" : dow[c.component(.weekday, from: d) - 1]
+    }
+
     /// "1:02:03" or "12:34".
     public static func duration(_ t: TimeInterval) -> String {
         let s = max(0, Int(t.rounded(.down)))

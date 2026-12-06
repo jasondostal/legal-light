@@ -23,9 +23,9 @@ struct HuntLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text("open \(Fmt.time(ctx.state.open, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
+                        Text("open \(Fmt.timeTagged(ctx.state.open, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
                             .foregroundStyle(phase == .before ? c : Theme.reed)
-                        Text("close \(Fmt.time(ctx.state.close, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
+                        Text("close \(Fmt.timeTagged(ctx.state.close, tz: ctx.attributes.zone, bare: true))").font(.mono(11))
                             .foregroundStyle(phase == .open ? c : Theme.reed)
                     }
                     .padding(.trailing, 6)
@@ -38,8 +38,9 @@ struct HuntLiveActivity: Widget {
                                          countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                                 .tint(c)
                         }
-                        Text("\(ctx.attributes.spotName) · \(ctx.attributes.zoneLine)")
-                            .font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
+                        let foot = ctx.attributes.footnote(ctx.state)
+                        Text(foot.warn ? foot.text : "\(ctx.attributes.spotName) · \(foot.text)")
+                            .font(.mono(10)).foregroundStyle(foot.warn ? Theme.lantern : Theme.reed).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .padding(.horizontal, 6)
                 }
@@ -118,6 +119,7 @@ struct HuntBanner: View {
             HStack(alignment: .lastTextBaseline) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(phase.headline(state, tz: attrs.zone).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     if let t = phase.target(state) {
                         Text(timerInterval: Date.distantPast...max(Date.distantPast, t), countsDown: true)
                             .font(.mono(38, .bold)).kerning(-1.5).monospacedDigit()
@@ -132,6 +134,9 @@ struct HuntBanner: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     row("OPENS", state.open, on: phase == .before, c)
                     row("CLOSES", state.close, on: phase == .open, c)
+                    if let cap = phase.caption(state, tz: attrs.zone) {
+                        Text(cap.uppercased()).font(.pixel(8)).kerning(0.5).foregroundStyle(Theme.lantern).lineLimit(1)
+                    }
                 }
             }
             if let t = phase.target(state) {
@@ -139,7 +144,9 @@ struct HuntBanner: View {
                              countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
                     .tint(c)
             }
-            Text(attrs.zoneLine).font(.mono(10)).foregroundStyle(Theme.reed)
+            let foot = attrs.footnote(state)
+            Text(foot.text).font(.mono(10)).foregroundStyle(foot.warn ? Theme.lantern : Theme.reed)
+                .lineLimit(1).minimumScaleFactor(0.8)
         }
         .padding(14)
     }

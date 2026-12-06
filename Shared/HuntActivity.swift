@@ -93,8 +93,31 @@ extension HuntPhase {
     /// A lead-in can't change once legal light passes and it freezes at 0:00,
     /// so it names the time ("Legal light at 6:14 a.m. · 0:00" reads as "it's
     /// here"; "Legal light in · 0:00" reads as broken).
-    func headline(_ s: HuntAttributes.ContentState, tz: TimeZone = Central.zone) -> String {
-        self == .before && s.handoff ? "Legal light at \(Fmt.time(s.open, tz: tz))" : headline
+    ///
+    /// It also names the day when legal light isn't today (a shut day, or the
+    /// evening before) and the clock when it isn't the phone's, because the
+    /// phone's own clock is right above it on the lock screen.
+    func headline(_ s: HuntAttributes.ContentState, tz: TimeZone = Central.zone, now: Date = Date()) -> String {
+        guard self == .before else { return headline }
+        let day = Fmt.dayTag(s.open, tz: tz, now: now)
+        if !s.handoff && day.isEmpty && ClockZone.foreign(tz, at: s.open) == nil { return headline }
+        return "Legal light \(day.isEmpty ? "at" : day) \(Fmt.timeTagged(s.open, tz: tz))"
+    }
+
+    /// Under the times, when they need it: "MON · EASTERN TIME".
+    func caption(_ s: HuntAttributes.ContentState, tz: TimeZone, now: Date = Date()) -> String? {
+        let day = self == .before ? Fmt.dayTag(s.open, tz: tz, now: now) : ""
+        let parts = [day.isEmpty ? nil : day, ClockZone.foreign(tz, at: s.open).map { "\($0.name) time" }].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+}
+
+extension HuntAttributes {
+    /// The last line: how the times were made, or, when they're on another
+    /// clock than the phone's, that.
+    func footnote(_ s: ContentState) -> (text: String, warn: Bool) {
+        guard let z = ClockZone.foreign(zone, at: s.open), let gap = ClockZone.deviceGap(zone, at: s.open) else { return (zoneLine, false) }
+        return ("\(z.name) time. This phone's clock is \(gap).", true)
     }
 }
 

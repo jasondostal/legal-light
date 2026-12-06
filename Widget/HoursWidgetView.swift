@@ -99,10 +99,16 @@ private struct Counting: View {
     private var tz: TimeZone { st.hours.tz }
     /// Past the regulation year the rules came from: the phone needs the update.
     private var old: Bool { st.hours.reg == .after }
-    /// " tmrw", or " Mon" when a shut day lies between; "closed today · Mon" on the shut day itself.
-    private var dayTail: String {
+    /// The clock the times are on, when it isn't the phone's: the lock screen's own clock sits right above these.
+    private var foreign: ClockZone? { ClockZone.foreign(tz, at: st.target) }
+    private var zoneTag: String { foreign.map { " \($0.rawValue)" } ?? "" }
+    /// "6:47 – 4:39", then " ET" on another clock and " tmrw" (or " Mon") when it
+    /// isn't today's. A shut day leads with that: "shut today · tmrw 6:47 ET".
+    private var window: String {
         let d = st.dayWord(from: e.date, short: true)
-        return d.isEmpty ? "" : st.shut != nil ? " \(d) · shut today" : " \(d)"
+        let open = Fmt.time(st.hours.open, tz: tz, bare: true)
+        if st.shut != nil { return "shut today · \(d.isEmpty ? "" : "\(d) ")\(open)\(zoneTag)" }
+        return "\(open) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(zoneTag)\(d.isEmpty ? "" : " \(d)")"
     }
     private var timer: some View {
         Text(timerInterval: e.date...max(e.date, st.target), countsDown: true).monospacedDigit()
@@ -138,9 +144,12 @@ private struct Counting: View {
     private var inline: some View {
         let icon = Text(Image(systemName: old ? "exclamationmark.triangle.fill" : st.isLegal ? "sun.max.fill" : "sunrise.fill"))
         if old { return icon + Text(" Old rules · \(st.isLegal ? "closes" : "opens") in ") + timerText }
+        // one line, and the countdown is the point: a long rule name ("Waterfowl /
+        // dove / woodcock") goes by its first word so the timer isn't cut off
+        let name = e.label.count > 12 ? e.label.components(separatedBy: " / ").first ?? e.label : e.label
         return st.isLegal
-            ? icon + Text(" \(e.label) ") + timerText + Text(" left")
-            : icon + Text(" \(e.label) legal in ") + timerText
+            ? icon + Text(" \(name) ") + timerText + Text(" left")
+            : icon + Text(" \(name) legal in ") + timerText
     }
 
     // The next event's clock time: certain to render, no animation needed.
@@ -151,7 +160,7 @@ private struct Counting: View {
                 Image(systemName: st.isLegal ? "sunset.fill" : "sunrise.fill").font(.system(size: 13, weight: .semibold))
                 Text(Fmt.time(st.target, tz: tz, bare: true)).font(.mono(16, .bold))
                     .minimumScaleFactor(0.6).lineLimit(1)
-                Text(old ? "OLD RULES" : e.label.uppercased()).font(.pixel(7)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(old ? "OLD RULES" : foreign.map { $0.name.uppercased() } ?? e.label.uppercased()).font(.pixel(7)).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 4)
         }
@@ -160,10 +169,14 @@ private struct Counting: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(e.label.uppercased()) · \(Theme.verb(st.shut != nil ? .after : st.state).uppercased())")
-                .font(.pixel(10)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
+            // a long rule name ("Waterfowl / dove / woodcock") gives way; the verb never does
+            HStack(spacing: 0) {
+                Text(e.label.uppercased()).lineLimit(1).minimumScaleFactor(0.8)
+                Text(" · \(Theme.verb(st.shut != nil ? .after : st.state).uppercased())").lineLimit(1).fixedSize().layoutPriority(1)
+            }
+            .font(.pixel(10)).widgetAccentable()
             timer.font(.mono(25, .bold)).kerning(-1).lineLimit(1)
-            Text(old ? "Old rules: update the app" : "\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(dayTail)")
+            Text(old ? "Old rules: update the app" : window)
                 .font(.mono(12)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,8 +203,8 @@ private struct Counting: View {
             if old {
                 Text("OLD RULES · UPDATE APP").font(.pixel(8)).kerning(0.5).foregroundStyle(Theme.rust).lineLimit(1).minimumScaleFactor(0.7)
             } else {
-                Text(e.hasSpot ? (e.spot.name ?? "Your spot") : "Open to set spot")
-                    .font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
+                Text(e.hasSpot ? (e.spot.name ?? "Your spot") + (foreign.map { " · \($0.name) time" } ?? "") : "Open to set spot")
+                    .font(.mono(10)).foregroundStyle(foreign != nil ? Theme.lantern : Theme.reed).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
     }

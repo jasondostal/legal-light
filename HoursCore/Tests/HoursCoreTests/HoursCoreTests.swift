@@ -259,4 +259,32 @@ final class HoursCoreTests: XCTestCase {
         XCTAssertLessThan(worstSun, 1, "local sun differs from the web engine by \(worstSun) ms")
         XCTAssertGreaterThan(computed, 1000)
     }
+
+    /// A time on another clock than the phone's gets its tag, and a time on
+    /// another day gets its weekday (Jason, 2026-12-06: Harrisburg's Monday
+    /// 6:47 a.m. Eastern read as "one minute away" under a 6:46 Central clock).
+    func testForeignClockAndDayTags() {
+        let saved = ClockZone.device
+        defer { ClockZone.device = saved }
+        let eastern = ClockZone.ET.timeZone, central = Central.zone
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = eastern
+        let open = cal.date(from: DateComponents(year: 2026, month: 12, day: 7, hour: 6, minute: 47))!     // Mon 6:47 a.m. ET
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 6, hour: 7, minute: 46))!      // Sun 6:46 a.m. CT
+
+        ClockZone.device = { central }
+        XCTAssertEqual(ClockZone.foreign(eastern, at: open), .ET)
+        XCTAssertEqual(ClockZone.deviceGap(eastern, at: open), "an hour behind")
+        XCTAssertEqual(Fmt.timeTagged(open, tz: eastern), "6:47 a.m. ET")
+        XCTAssertNil(ClockZone.foreign(central, at: open))
+        XCTAssertEqual(Fmt.timeTagged(open, tz: central), "5:47 a.m.")
+        XCTAssertEqual(ClockZone.deviceGap(ClockZone.MT.timeZone, at: open), "an hour ahead")
+
+        ClockZone.device = { eastern }     // standing in Pennsylvania: nothing to say
+        XCTAssertNil(ClockZone.foreign(eastern, at: open))
+        XCTAssertNil(ClockZone.deviceGap(eastern, at: open))
+        XCTAssertEqual(Fmt.timeTagged(open, tz: eastern), "6:47 a.m.")
+
+        XCTAssertEqual(Fmt.dayTag(open, tz: eastern, now: now), "Mon")
+        XCTAssertEqual(Fmt.dayTag(open, tz: eastern, now: open.addingTimeInterval(-3600)), "")
+    }
 }

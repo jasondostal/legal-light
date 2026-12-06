@@ -85,7 +85,7 @@ enum HuntLive {
                 attributes: attrs, content: ActivityContent(state: legal, staleDate: close, relevanceScore: 20),
                 pushType: nil, style: .standard,
                 alertConfiguration: AlertConfiguration(title: "Legal light · \(attrs.label)",
-                                                       body: "Shooting hours are open at \(spot). Closes at \(Fmt.time(close, tz: attrs.zone)).",
+                                                       body: "Shooting hours are open at \(spot). Closes at \(Fmt.timeTagged(close, tz: attrs.zone)).",
                                                        sound: .default),
                 start: open)
         }
@@ -95,7 +95,7 @@ enum HuntLive {
                 attributes: attrs, content: ActivityContent(state: legal, staleDate: close, relevanceScore: 30),
                 pushType: nil, style: .standard,
                 alertConfiguration: AlertConfiguration(title: "Still legal · \(attrs.label)",
-                                                       body: "Closes at \(Fmt.time(close, tz: attrs.zone)).", sound: .default),
+                                                       body: "Closes at \(Fmt.timeTagged(close, tz: attrs.zone)).", sound: .default),
                 start: legalStart.addingTimeInterval(cap - 5 * 60))
         }
     }
