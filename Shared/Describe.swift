@@ -27,6 +27,12 @@ enum Describe {
     }
     static func plain(_ html: String) -> String { String(rich(html).characters) }
 
+    /// A label set mid-sentence: "Public land" → "public land", but "WMA or leased dove field" keeps its capitals.
+    static func midSentence(_ s: String) -> String {
+        let two = Array(s.prefix(2))
+        return two.count == 2 && two[1].isUppercase ? s : s.prefix(1).lowercased() + s.dropFirst()
+    }
+
     /// The agency whose regulations govern, for the fine print.
     static func agency(_ code: String?) -> String {
         switch code {
@@ -39,6 +45,10 @@ enum Describe {
         case "SD": return "South Dakota Game, Fish and Parks"
         case "IN": return "the Indiana DNR"
         case "OH": return "the Ohio Division of Wildlife"
+        case "MO": return "the Missouri Department of Conservation"
+        case "NE": return "Nebraska Game and Parks"
+        case "KY": return "Kentucky Fish and Wildlife"
+        case "PA": return "the Pennsylvania Game Commission"
         default: return "your state's wildlife agency"
         }
     }
@@ -63,9 +73,20 @@ enum Describe {
 
     /// The lines that belong next to the big number when today isn't the usual
     /// rule or the land can change it (web: renderAlert).
-    static func notes(spot: Spot, h: LegalHours) -> [String] {
+    /// `shut`: today, when the rule is shut today and `h` is the next day it opens.
+    static func notes(spot: Spot, h: LegalHours, shut: LegalHours? = nil) -> [String] {
         var out: [String] = []
+        if let shut, let why = shut.why { out.append(why) }
         if let line = regsLine(h) { out.append(line) }
+        // the one thing the app can't know, when the stricter answer is standing in and changes this day's times
+        if let a = h.answer, a.assumed, spot.answerMatters(on: h.date, rule: h.rule), let q = Rulebook.states[h.state]?.choices[a.id], let first = q.options.first {
+            #if os(watchOS)
+            let whereToSet = "Somewhere else? Say so in Legal Light on your phone."
+            #else
+            let whereToSet = "Somewhere else? Say so under Hunting."
+            #endif
+            out.append("<b>Counting \(midSentence(first.label)),</b> the stricter answer. " + whereToSet)
+        }
         // the clock in the hunter's hand isn't the one these times are read on
         let now = Clock.now, ahead = (ClockZone.device().secondsFromGMT(for: now) - h.tz.secondsFromGMT(for: now)) / 60
         if ahead != 0 {
@@ -86,7 +107,7 @@ enum Describe {
             let tail = s.today == nil || s.closeMin == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
             out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + tail)
         }
-        if let why = h.why, h.fixedOpen || h.fixedClose { out.append(why) }
+        if let why = h.why, h.fixedOpen || h.fixedClose || h.say { out.append(why) }
         // a known site's own line replaces the general Illinois site note
         if let site = h.site, !(h.rule.siteKnown && !hits.isEmpty) { out.append(site) }
         if h.method == .mitable, let county = h.county, let z = h.miZone {
@@ -98,7 +119,11 @@ enum Describe {
                 out.append("You're \(km < 0.1 ? "right at" : String(format: "%.1f km from", km)) a zone line. Michigan's zones follow county lines: you're in \(county) County, zone \(z). The next county over is 6 minutes different.")
             }
         }
-        if let n = Rulebook.states[h.state]?.stateNote { out.append(n) }
+        // the state's clock note only where this county is the exception to it
+        // (a Central county in Kentucky); everywhere else the method line names
+        // the clock and the note sits in the fine print (Jason, 2026-12-05)
+        if let st = Rulebook.states[h.state], let n = st.stateNote,
+           st.keepsOtherClock(county: h.county), !st.isSplit(county: h.county) { out.append(n) }
         return out
     }
 
@@ -117,6 +142,8 @@ enum Describe {
             return "Bismarck table\(corr) · Central time"
         case .local:
             return h.clockZone == .CT ? "Sun at your spot" : "Sun at your spot · \(h.tzAbbrev)"
+        case .meridian:
+            return "\(h.source == .table ? "Regulation table" : "Philadelphia's sun")\(h.corr > 0 ? " +\(h.corr) min" : "") · \(h.tzAbbrev)"
         }
     }
 
@@ -124,13 +151,14 @@ enum Describe {
     static func how(_ h: LegalHours) -> (rule: String, method: String, source: String) {
         let rule = "\(h.rule.short): \(h.rule.rule)."
         let st = Rulebook.states[h.state]
+        let year = st?.regs.label ?? String(h.date.y)
         switch h.method {
         case .wi:
             guard let w = h.wi else { return (rule, "", "") }
             let ref = w.area == .north ? "Powers, MI" : "Sheboygan"
             let method = "\(w.area.name) area (\(ref) table), zone \(w.zone.id) (\(w.zone.desc))" + (w.zone.minutes > 0 ? ", table +\(w.zone.minutes) min." : ", table as printed.")
             let source = h.source == .dnr ? "Read from the DNR's published \(String(h.date.y)) table."
-                : "No DNR table in the app for \(String(h.date.y)): computed the DNR's way, usually exact, at most a minute off."
+                : "No \(String(h.date.y)) DNR table in the app: computed the DNR's way, within a minute."
             return (rule, method, source)
         case .mitable:
             let zone = h.miZoneMinutes > 0 ? "Zone A table +\(h.miZoneMinutes) min" : "Zone A table as printed"
@@ -138,17 +166,40 @@ enum Describe {
             // off the printed tables the zone doesn't apply: it's the sun at your spot
             let method = h.source == .local ? "\(h.county ?? "?") County, \(clock)."
                 : "\(h.county ?? "?") County, zone \(h.miZone ?? "?") (\(zone)), " + (h.tzAbbrev == "CT" ? "Central time (the printed Eastern time minus an hour)." : "Eastern time.")
-            let source = h.source == .table ? "Read from the Michigan DNR's printed 2026-27 Zone A table." : "No printed table covers this date: sunrise and sunset at your spot, as the digest says to use."
+            let source = h.source == .table ? "Read from the DNR's printed \(year) Zone A table." : "No printed table for this date: the sun at your spot."
             return (rule, method, source)
         case .bismarck:
-            let base = h.source == .table ? "NDGF's printed Bismarck table" : "Bismarck's sun, computed (outside the printed table's Aug. 15-Jan. 4 dates; can differ by 1-3 min)"
+            let table = h.source == .table
             let corr = h.corr == 0 ? "" : ", \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min for \(h.corr > 0 ? "west" : "east") of Bismarck"
-            return (rule, base + corr + ", Central time.", st.map { plain($0.fidelityText) } ?? "")
+            return (rule, (table ? "NDGF's printed Bismarck table" : "Bismarck's sun, computed") + corr + ", Central time.",
+                    table ? "Read from NDGF's printed \(year) table." : "Outside the printed table's dates: can differ by 1-3 min.")
         case .local:
-            // say which clock where the state keeps two, or isn't Central
+            // say which clock where the state keeps two, or isn't Central; where
+            // the rule comes from is in the fine print at the bottom
             let clock = h.clockZone != .CT || (st?.keepsTwoClocks ?? false) ? ", \(h.clockZone.name) time" : ""
-            return (rule, "Sunrise and sunset at your spot\(clock).", st.map { plain($0.fidelityText) } ?? "")
+            return (rule, "Sunrise and sunset at your spot\(clock).", "")
+        case .meridian:
+            let table = h.source == .table
+            let corr = h.corr > 0 ? " +\(h.corr) min (west of the 75th meridian)" : " as printed (east of the 76th meridian)"
+            return (rule, (table ? "Philadelphia weekly table" : "Philadelphia's sun, computed,") + corr + ", Eastern time.",
+                    table ? "Read from the table in the \(year) regulations." : "Outside the printed \(year) table: can differ by a few min.")
         }
+    }
+
+    /// The whole story of how a state's times are made, for the fine print:
+    /// the source and its caveats, then the state's clock note.
+    static func fidelity(_ st: StateRules) -> [String] { [st.fidelityText] + (st.stateNote.map { [$0] } ?? []) }
+
+    /// A rule in words, short enough for one line of a menu: "30 min before
+    /// sunrise to sunset". A long rule keeps its first clause and an ellipsis;
+    /// the note under the picker has the rest.
+    static func ruleLine(_ rule: String, limit: Int = 52) -> String {
+        var s = rule.replacingOccurrences(of: "minutes", with: "min")
+        guard s.count > limit else { return s }
+        for cut in [";", ","] where s.count > limit {
+            if let i = s.firstIndex(of: Character(cut)) { s = String(s[..<i]) }
+        }
+        return s + (s.hasSuffix(".") ? " …" : "…")
     }
 }
 

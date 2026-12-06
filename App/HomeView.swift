@@ -7,7 +7,7 @@ struct HomeView: View {
     @State private var settings = false
     @AppStorage("icon.followRules") private var followIcon = false
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
-    /// 1.2's "four more states" card, for people who had an earlier version.
+    /// 1.2's "eight more states" card, for people who had an earlier version.
     @AppStorage("seenWhatsNew.1.2") private var seenWhatsNew = false
     @AppStorage(StateList.favoritesKey) private var favoriteStates = ""
     /// The dropdown open now (state or game), drawn over everything.
@@ -27,7 +27,9 @@ struct HomeView: View {
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
                 if model.spot.status(at: Clock.now) != nil || HuntLive.isRunning { HuntButton(spot: model.spot) }
                 if let s = model.spot.stateRules, let r = model.spot.rule {
-                    RulePicker(state: s, selection: r, open: menu == .rule) { withAnimation(.snappy(duration: 0.22)) { menu = .rule } }
+                    RulePicker(state: s, selection: r, open: menu == .rule, question: model.spot.question(),
+                               answer: { id, v in withAnimation(.snappy(duration: 0.2)) { model.setAnswer(id, v) } }) { withAnimation(.snappy(duration: 0.22)) { menu = .rule } }
+                        .id("rule")
                 }
                 DayBar(spot: model.spot).id("daybar")
                 ZoneMap(spot: model.spot) { lat, lon in model.setCoordinates(lat: lat, lon: lon) }
@@ -35,6 +37,7 @@ struct HomeView: View {
                 WeekCard(spot: model.spot).id("week")
                 SunCard(spot: model.spot)
                 Disclaimer(spot: model.spot)
+                FeedbackCard(spot: model.spot).id("feedback")
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
@@ -42,7 +45,7 @@ struct HomeView: View {
         .scrollIndicators(.hidden)
         .onAppear {
             #if DEBUG
-            // screenshot aid: simctl launch ... -scroll map|week
+            // screenshot aid: simctl launch ... -scroll rule|daybar|map|week
             if let i = CommandLine.arguments.firstIndex(of: "-scroll"), i + 1 < CommandLine.arguments.count {
                 let target = CommandLine.arguments[i + 1]
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .top) }
@@ -50,6 +53,7 @@ struct HomeView: View {
             if CommandLine.arguments.contains("-settings") { settings = true }
             if CommandLine.arguments.contains("-picker") { picking = true }
             if CommandLine.arguments.contains("-statemenu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { menu = .state } }
+            if CommandLine.arguments.contains("-rulemenu") { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { menu = .rule } }
             if CommandLine.arguments.contains("-store") { Task { await HuntLive.endAll() } }
             if CommandLine.arguments.contains("-hunttest") { Task { try? await HuntLive.startTest(model.spot) } }
             if CommandLine.arguments.contains("-whatsnew") { seenDisclaimer = true; seenWhatsNew = false }
@@ -88,7 +92,7 @@ struct HomeView: View {
             }
         case .rule:
             return (model.spot.stateRules?.rules ?? []).map { r in
-                DropItem(id: r.id, title: r.short, detail: r.none ? "No shooting hours" : r.rule.prefix(1).uppercased() + r.rule.dropFirst())
+                DropItem(id: r.id, title: r.short, detail: r.none ? "No shooting hours" : Describe.ruleLine(r.rule.prefix(1).uppercased() + r.rule.dropFirst()))
             }
         }
     }
@@ -191,12 +195,15 @@ struct OutOfDateCard: View {
 }
 
 struct FirstRunNote: View {
+    /// Where to say so when the app is wrong: on both first-time notes.
+    static let ask = "See something wrong? There's an Email us button at the bottom of this page."
     let dismiss: () -> Void
     var body: some View {
         Callout {
             (Text("Heads up. ").bold().foregroundStyle(Theme.lantern)
              + Text("Legal Light reads each state's published shooting hours rules and tables, but it isn't the law. Check the regulations and season dates, and give yourself a margin."))
                 .font(.mono(12)).foregroundStyle(Theme.bone)
+            Text(Self.ask).font(.mono(12)).foregroundStyle(Theme.reed)
             CalloutButton(title: "Got it", action: dismiss)
         }
     }
@@ -206,11 +213,12 @@ struct WhatsNewCard: View {
     let dismiss: () -> Void
     var body: some View {
         Callout(color: Theme.mallard) {
-            Text("NEW: FOUR MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
-            Text("Legal Light now covers Iowa, South Dakota, Indiana and Ohio too: nine states. Times read on your county's own clock, Eastern, Central or Mountain.")
+            Text("NEW: EIGHT MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
+            Text("Legal Light now covers Iowa, South Dakota, Indiana, Ohio, Missouri, Nebraska, Kentucky and Pennsylvania too: thirteen states. Times read on your county's own clock, Eastern, Central or Mountain.")
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Text("Also new: an Apple Watch app with complications, and a warning when the rules in the app are older than the season you're looking at.")
+            Text("Also new: a public or private land switch where the hours turn on it, days a season is shut, and a warning when the rules in the app are older than the season you're looking at.")
                 .font(.mono(12)).foregroundStyle(Theme.reed)
+            Text(FirstRunNote.ask).font(.mono(12)).foregroundStyle(Theme.bone)
             CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)
         }
     }
@@ -262,7 +270,8 @@ struct HuntButton: View {
     /// While a hunt runs, say what it's counting to rather than where it shows.
     private func runningNote(_ st: HoursStatus?) -> String {
         guard let st else { return "" }
-        return st.state == .open ? "until close at \(Fmt.time(st.target, st.hours))" : "legal light at \(Fmt.time(st.target, st.hours))"
+        let day = st.dayWord(from: Clock.now)
+        return st.state == .open ? "until close at \(Fmt.time(st.target, st.hours))" : "legal light at \(Fmt.time(st.target, st.hours))\(day.isEmpty || day == "tomorrow" ? "" : " \(day)")"
     }
 }
 
@@ -313,6 +322,9 @@ struct RulePicker: View {
     let state: StateRules
     let selection: HuntRule
     let open: Bool
+    /// What this rule asks the hunter (public or private land), and the answer in force.
+    var question: (id: String, choice: StateRules.Choice, answer: StateRules.Answer)? = nil
+    var answer: (String, String) -> Void = { _, _ in }
     let tap: () -> Void
 
     var body: some View {
@@ -321,7 +333,7 @@ struct RulePicker: View {
             Button(action: tap) {
                 HStack(spacing: 10) {
                     Text("HUNTING").font(.pixel(10)).kerning(1).foregroundStyle(Theme.ink.opacity(0.6))
-                    Text(selection.short).font(.mono(16, .bold)).foregroundStyle(Theme.ink).lineLimit(1)
+                    Text(selection.short).font(.mono(16, .bold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.75)
                     Spacer(minLength: 6)
                     Image(systemName: "chevron.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Theme.ink)
                         .rotationEffect(.degrees(open ? 180 : 0))
@@ -335,6 +347,7 @@ struct RulePicker: View {
             .accessibilityLabel("Hunting: \(selection.short)")
             .accessibilityHint("Choose what you're hunting")
             .accessibilityIdentifier("ruleMenu")
+            if let q = question { AnswerRow(id: q.id, choice: q.choice, answer: q.answer, pick: answer) }
             Group {
                 if let n = selection.note { Text(Describe.rich(n)) }
                 if selection.inSeason(today) == false {
@@ -348,6 +361,47 @@ struct RulePicker: View {
         }
         .sensoryFeedback(.selection, trigger: selection.id)
         .animation(.snappy, value: selection.id)
+    }
+}
+
+/// The one thing the app can't know and a rule turns on: which land you're on.
+/// Two buttons in the app's own look. Until one is tapped the first, always
+/// the stricter, is the one counted, and the row says so.
+struct AnswerRow: View {
+    let id: String
+    let choice: StateRules.Choice
+    let answer: StateRules.Answer
+    let pick: (String, String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(choice.options) { o in
+                    let on = answer.value == o.id, sure = on && !answer.assumed
+                    Button { pick(id, o.id) } label: {
+                        Text(o.label).font(.mono(13, on ? .bold : .regular))
+                            .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                            .foregroundStyle(sure ? Theme.ink : on ? Theme.lantern : Theme.reed)
+                            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
+                            .background(sure ? Theme.mallard : Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8)
+                                .stroke(sure ? .clear : on ? Theme.lantern : Theme.line, style: StrokeStyle(lineWidth: 1, dash: on && !sure ? [4, 3] : [])))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(o.label)
+                    .accessibilityValue(sure ? "selected" : on ? "assumed" : "")
+                    .accessibilityIdentifier("answer.\(o.id)")
+                }
+            }
+            if answer.assumed, let first = choice.options.first {
+                Text("Not set: counting \(Describe.midSentence(first.label)), the stricter. Tap the one you're on.")
+                    .font(.mono(11)).foregroundStyle(Theme.lantern)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: answer)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(choice.label)
     }
 }
 
@@ -380,9 +434,11 @@ struct DropOverlay: View {
                 .accessibilityAddTraits(.isButton)
             Group {
                 if below {
-                    panel(room).offset(x: x, y: anchor.maxY + 6)
+                    panel(room, edge: .top).offset(x: x, y: anchor.maxY + 6)
                 } else {
-                    VStack(spacing: 0) { Spacer(minLength: 0); panel(room) }
+                    // opening upward: the panel's foot rests on the trigger, not the top of the room
+                    // (it floated to the top of the screen, a hunt button away; Jason, 2026-12-05)
+                    VStack(spacing: 0) { Spacer(minLength: 0); panel(room, edge: .bottom) }
                         .frame(height: max(0, anchor.minY - 6))
                         .offset(x: x)
                 }
@@ -403,7 +459,7 @@ struct DropOverlay: View {
 
     /// Rows at their own height when they fit the room, a scrolling list
     /// opened at the current row when they don't.
-    private func panel(_ room: CGFloat) -> some View {
+    private func panel(_ room: CGFloat, edge: Alignment) -> some View {
         ViewThatFits(in: .vertical) {
             rows
             ScrollViewReader { proxy in
@@ -417,7 +473,7 @@ struct DropOverlay: View {
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.line))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .shadow(color: .black.opacity(0.5), radius: 18, y: 8)
-        .frame(maxHeight: room, alignment: .top)
+        .frame(maxHeight: room, alignment: edge)
     }
 
     private var rows: some View {
@@ -450,12 +506,14 @@ struct DropOverlay: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(it.title).font(.mono(15, on ? .bold : .medium))
                                     .foregroundStyle(on ? Theme.lantern : Theme.bone)
+                                    .lineLimit(1).minimumScaleFactor(0.8)
+                                // one line each, so every row is the same height and a long list stays short
                                 if let d = it.detail {
                                     Text(d).font(.mono(11)).foregroundStyle(Theme.comment)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                        .lineLimit(1).minimumScaleFactor(0.85)
                                 }
                             }
-                            .padding(.horizontal, 14).padding(.vertical, 10)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
                             Spacer(minLength: 0)
                         }
                     }
@@ -510,6 +568,7 @@ struct CountdownCard: View {
     let spot: Spot
     let isDefault: Bool
     let setSpot: () -> Void
+    @AppStorage(HeroStyle.key) private var heroRaw = HeroStyle.countdown.rawValue
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -562,28 +621,10 @@ struct CountdownCard: View {
     }
 
     @ViewBuilder private func counting(_ st: HoursStatus, _ now: Date) -> some View {
-        let c = Theme.color(st.state)
         let h = st.hours
-        Text(st.state == .open ? "SHOOTING HOURS" : st.state == .before ? "LEGAL LIGHT IN" : "DONE FOR TODAY")
-            .font(.pixel(13)).kerning(2).foregroundStyle(c)
-            .padding(.top, 14)
-        Text(Fmt.duration(st.target.timeIntervalSince(now)))
-            .font(.mono(72, .bold)).kerning(-2)
-            .monospacedDigit()
-            .foregroundStyle(Theme.countColor(st.state))
-            .minimumScaleFactor(0.5).lineLimit(1)
-        Text(st.state == .open ? "closes at \(Fmt.time(st.target, h))" : "opens at \(Fmt.time(st.target, h))\(st.state == .after ? " tomorrow" : "")")
-            .font(.mono(14)).foregroundStyle(Theme.reed)
-            .padding(.bottom, 14)
+        Hero(st: st, now: now, style: HeroStyle.stored(heroRaw))
 
-        HStack(alignment: .top) {
-            tile(st.state == .after ? "OPENS TOMORROW" : "OPENS", h.open, h, fixed: h.fixedOpen, color: st.state == .open ? Theme.bone : c)
-            tile(st.state == .after ? "CLOSES TOMORROW" : "CLOSES", h.close, h, fixed: h.fixedClose, color: st.state == .open ? c : Theme.bone)
-        }
-        .padding(.top, 12)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
-
-        let notes = Describe.notes(spot: spot, h: h)
+        let notes = Describe.notes(spot: spot, h: h, shut: st.shut)
         if !notes.isEmpty {
             Callout {
                 ForEach(notes.indices, id: \.self) { i in Text(Describe.rich(notes[i])).font(.mono(12)).foregroundStyle(Theme.bone) }
@@ -594,20 +635,13 @@ struct CountdownCard: View {
         let how = Describe.how(h)
         VStack(spacing: 2) {
             Text(how.method).font(.mono(11)).foregroundStyle(Theme.reed)
-            Text(how.source).font(.mono(10))
-                .foregroundStyle(h.source == .computed || h.source == .reference ? Theme.lantern : Theme.comment)
+            if !how.source.isEmpty {
+                Text(how.source).font(.mono(10))
+                    .foregroundStyle(h.source == .computed || h.source == .reference ? Theme.lantern : Theme.comment)
+            }
         }
         .multilineTextAlignment(.center)
         .padding(.top, 10)
-    }
-
-    private func tile(_ label: String, _ d: Date, _ h: LegalHours, fixed: Bool, color: Color) -> some View {
-        VStack(spacing: 2) {
-            Text(label).font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.reed)
-            BigTime(date: d, size: 34, color: color, tz: h.tz)
-            if fixed { Text("FIXED TIME").font(.pixel(8)).kerning(1).foregroundStyle(Theme.lantern) }
-        }
-        .frame(maxWidth: .infinity)
     }
 
     private var anytime: some View {
@@ -663,12 +697,18 @@ struct DayBar: View {
                         .frame(width: x(sun.civilDusk) - x(sun.civilDawn), height: 22).offset(x: x(sun.civilDawn), y: 18)
                     Rectangle().fill(Theme.dayFill)
                         .frame(width: x(sun.sunset) - x(sun.sunrise), height: 22).offset(x: x(sun.sunrise), y: 18)
-                    Rectangle().fill(Theme.mallard)
-                        .frame(width: x(h.close) - x(h.open), height: 6).offset(x: x(h.open), y: 26)
-                    Text(Fmt.time(h.open, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
-                        .fixedSize().position(x: x(h.open), y: 7)
-                    Text(Fmt.time(h.close, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
-                        .fixedSize().position(x: x(h.close), y: 7)
+                    if h.closed {
+                        // a shut day: the sun still comes up, but there is no legal stretch to draw
+                        Text("closed today").font(.mono(11, .bold)).foregroundStyle(Theme.lantern)
+                            .fixedSize().position(x: W / 2, y: 7)
+                    } else {
+                        Rectangle().fill(Theme.mallard)
+                            .frame(width: x(h.close) - x(h.open), height: 6).offset(x: x(h.open), y: 26)
+                        Text(Fmt.time(h.open, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
+                            .fixedSize().position(x: x(h.open), y: 7)
+                        Text(Fmt.time(h.close, h, bare: true)).font(.mono(11, .bold)).foregroundStyle(Theme.bone)
+                            .fixedSize().position(x: x(h.close), y: 7)
+                    }
                     if now > t0 && now < t1 {
                         Rectangle().fill(Theme.lantern).frame(width: 2, height: 30).offset(x: x(now) - 1, y: 14)
                     }
@@ -710,6 +750,10 @@ struct WeekCard: View {
     let spot: Spot
     /// First day shown; nil = today (follows the date as it rolls over).
     @State private var start: YMD? = nil
+    /// The month grid is open (tap the date).
+    @State private var picking = false
+    /// The month the open grid shows; nil = the month of the week on show.
+    @State private var month: YMD? = nil
 
     private var today: YMD { Central.today(Clock.now) }
     private var first: YMD { start ?? today }
@@ -722,7 +766,8 @@ struct WeekCard: View {
 
     private func card(_ days: [YMD], _ hours: [LegalHours]) -> some View {
         let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .mitable && $0.source == .local) }
-        let anyFixed = hours.contains { $0.fixedOpen || $0.fixedClose }
+        let anyFixed = hours.contains { !$0.closed && ($0.fixedOpen || $0.fixedClose) }
+        let shut = hours.first { $0.closed }
         // days outside the regulation year the rules came from, marked †
         let undated = hours.first { $0.reg != .current }
         return VStack(alignment: .leading, spacing: 0) {
@@ -751,10 +796,14 @@ struct WeekCard: View {
                     (Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
                      + Text(h.reg != .current ? " †" : "").foregroundStyle(Theme.rust))
                     Spacer()
-                    Text(Fmt.time(h.open, h) + (est ? "*" : " ")).frame(width: 84, alignment: .leading)
-                        .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
-                    Text(Fmt.time(h.close, h)).frame(width: 84, alignment: .leading)
-                        .foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                    if h.closed {
+                        Text("closed").frame(width: 174, alignment: .leading).foregroundStyle(Theme.rust)
+                    } else {
+                        Text(Fmt.time(h.open, h) + (est ? "*" : " ")).frame(width: 84, alignment: .leading)
+                            .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
+                        Text(Fmt.time(h.close, h)).frame(width: 84, alignment: .leading)
+                            .foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                    }
                 }
                 .font(.mono(13, isToday ? .bold : .regular)).monospacedDigit()
                 .padding(.vertical, 8).padding(.horizontal, 6)
@@ -764,6 +813,10 @@ struct WeekCard: View {
             if anyFixed {
                 Text("Amber: a fixed clock time that day (an opener, a 2 p.m. close).")
                     .font(.mono(10)).foregroundStyle(Theme.comment).padding(.top, 8)
+            }
+            if let why = shut?.why {
+                (Text("Closed: ").foregroundStyle(Theme.rust) + Text(Describe.rich(why))).font(.mono(10)).foregroundStyle(Theme.comment).padding(.top, 8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let e = estimated.first {
                 Text(Self.estimateNote(e)).font(.mono(10)).foregroundStyle(Theme.lantern).padding(.top, 8)
@@ -781,27 +834,49 @@ struct WeekCard: View {
         switch h.method {
         case .wi: return "* Computed the DNR's way: the app has no \(String(h.date.y)) table yet. Check the official one before you hunt."
         case .bismarck: return "* Outside NDGF's printed Bismarck table: computed from Bismarck's sun, can differ by 1-3 min."
+        case .meridian: return "* Outside the regulation's printed table: computed from Philadelphia's sun, can differ by a few minutes."
         default: return "* No printed table for these dates: sunrise and sunset at your spot, as the digest says."
         }
     }
 
-    /// ‹ week · date picker · week ›
+    /// ‹ week · the date, which opens a month to pick from · week ›
+    /// (the system date capsule looked stock; Jason, 2026-12-05)
     private var controls: some View {
-        HStack(spacing: 8) {
-            stepButton("chevron.left") { start = first.adding(days: -7) }
-            DatePicker("Date", selection: Binding(
-                get: { Central.toDate(first, minutes: 720) },
-                set: { start = Central.today($0) }), displayedComponents: .date)
-                .labelsHidden()
-                .datePickerStyle(.compact)
-                .environment(\.timeZone, Central.zone)
-                .tint(Theme.lantern)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 3)
-                .background(Theme.night, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line))
-            stepButton("chevron.right") { start = first.adding(days: 7) }
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                stepButton("chevron.left") { start = first.adding(days: -7) }
+                Button { withAnimation(.snappy(duration: 0.2)) { month = nil; picking.toggle() } } label: {
+                    HStack(spacing: 10) {
+                        Text("FROM").font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.comment)
+                        Text(Fmt.day(first) + (first.y != today.y ? ", \(String(first.y))" : ""))
+                            .font(.mono(15, .bold)).foregroundStyle(Theme.lantern).lineLimit(1).minimumScaleFactor(0.75)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.down").font(.system(size: 11, weight: .bold)).foregroundStyle(Theme.lantern)
+                            .rotationEffect(.degrees(picking ? 180 : 0))
+                    }
+                    .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 40)
+                    .background(Theme.night, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(picking ? Theme.mallardDim : Theme.line))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Week from \(Fmt.day(first))")
+                .accessibilityHint(picking ? "Close the calendar" : "Pick another date")
+                .accessibilityIdentifier("weekDate")
+                stepButton("chevron.right") { start = first.adding(days: 7) }
+            }
+            if picking {
+                MonthGrid(shown: first, today: today,
+                          month: Binding(get: { month ?? YMD(first.y, first.m, 1) }, set: { month = $0 })) { day in
+                    withAnimation(.snappy(duration: 0.2)) { start = day == today ? nil : day; picking = false }
+                }
+                .transition(.opacity)
+            }
         }
+        #if DEBUG
+        // stills: -weekpick opens the month grid
+        .onAppear { if CommandLine.arguments.contains("-weekpick") { picking = true } }
+        #endif
     }
 
     private func stepButton(_ icon: String, _ act: @escaping () -> Void) -> some View {
@@ -813,6 +888,74 @@ struct WeekCard: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line))
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// A month to pick a day from, in the app's own look: the week on show is
+/// tinted, its first day filled, today ringed. Tap a day and the week starts there.
+struct MonthGrid: View {
+    let shown: YMD
+    let today: YMD
+    @Binding var month: YMD
+    let pick: (YMD) -> Void
+    private static let names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    private static let days = ["S", "M", "T", "W", "T", "F", "S"]
+    private let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
+
+    private func step(_ n: Int) -> YMD {
+        let i = month.y * 12 + (month.m - 1) + n
+        return YMD(i / 12, i % 12 + 1, 1)
+    }
+
+    var body: some View {
+        let first = YMD(month.y, month.m, 1)
+        let count = step(1).adding(days: -1).d
+        VStack(spacing: 8) {
+            HStack {
+                arrow("chevron.left", "Earlier month") { month = step(-1) }
+                Spacer()
+                Text("\(Self.names[month.m - 1]) \(String(month.y))".uppercased())
+                    .font(.pixel(10)).kerning(1.5).foregroundStyle(Theme.bone)
+                Spacer()
+                arrow("chevron.right", "Later month") { month = step(1) }
+            }
+            LazyVGrid(columns: cols, spacing: 4) {
+                // every cell gets an id of its own (head, blank, day): three loops
+                // over plain numbers shared ids, and the grid dropped the 1st to the 6th
+                ForEach(0..<7, id: \.self) { i in
+                    Text(Self.days[i]).font(.pixel(9)).foregroundStyle(Theme.reed).accessibilityHidden(true)
+                }
+                ForEach((0..<first.weekday).map { "blank\($0)" }, id: \.self) { _ in Color.clear.frame(height: 40) }
+                ForEach((1...count).map { "day\($0)" }, id: \.self) { key in
+                    let d = Int(key.dropFirst(3)) ?? 1
+                    let day = YMD(month.y, month.m, d)
+                    let isStart = day == shown, inWeek = day >= shown && day < shown.adding(days: 7), isToday = day == today
+                    Button { pick(day) } label: {
+                        Text(String(d)).font(.mono(14, isStart || isToday ? .bold : .regular)).monospacedDigit()
+                            .foregroundStyle(isStart ? Theme.ink : isToday ? Theme.lantern : Theme.bone)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(isStart ? Theme.lantern : inWeek ? Theme.lantern.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(isToday && !isStart ? Theme.lantern.opacity(0.7) : .clear))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Fmt.day(day) + (isToday ? ", today" : ""))
+                    .accessibilityAddTraits(isStart ? .isSelected : [])
+                }
+            }
+        }
+        .padding(10)
+        .background(Theme.night, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.line))
+    }
+
+    private func arrow(_ icon: String, _ label: String, _ act: @escaping () -> Void) -> some View {
+        Button { withAnimation(.snappy(duration: 0.15)) { act() } } label: {
+            Image(systemName: icon).font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.bone)
+                .frame(width: 44, height: 36).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 }
 
@@ -849,6 +992,7 @@ struct SunCard: View {
         switch h.method {
         case .bismarck: why = "it uses Bismarck's sun and a distance correction"
         case .mitable: why = "it uses one printed table for all of Zone A and whole-zone minutes"
+        case .meridian: why = "it uses Philadelphia's weekly table and whole-meridian minutes"
         default: why = "it uses a reference town and whole-degree zones"
         }
         return "Measured from the sun at your exact spot. The legal time opens \(diff == 0 ? "the same minute" : "\(abs(diff)) min \(diff > 0 ? "later" : "earlier")"), because \(why)."
@@ -886,6 +1030,15 @@ struct Disclaimer: View {
             (Text("Not the law. ").bold().foregroundStyle(Theme.lantern)
              + Text("\(Describe.agency(s?.code).prefix(1).uppercased() + Describe.agency(s?.code).dropFirst())'s regulations govern. This app reads their published rules and tables; check the season dates and rules before you shoot, and allow yourself the margin."))
                 .font(.mono(12)).foregroundStyle(Theme.bone)
+            if let s {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("HOW THESE TIMES ARE MADE").font(.pixel(9)).kerning(1).foregroundStyle(Theme.reed)
+                    ForEach(Describe.fidelity(s), id: \.self) { line in
+                        Text(Describe.rich(line)).font(.mono(11)).foregroundStyle(Theme.reed)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
             if let s, !s.sources.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("SOURCES").font(.pixel(9)).kerning(1).foregroundStyle(Theme.reed)

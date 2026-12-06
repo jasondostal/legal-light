@@ -45,9 +45,16 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
         if let i = args.firstIndex(of: "-rules"), i + 1 < args.count, let s = spot.stateRules,
            let r = s.rules.first(where: { $0.id == args[i + 1] }) { spot.pick(r) }
         if args.contains("-forgetspots") { LastSpots.forget() }
-        // -favorites "MN,WI" (or "" for none), -splitclock MT|CT: the two settings, for stills
+        // -favorites "MN,WI" (or "" for none), -splitclock MT|CT: settings, for stills
+        // -hero countdown|times|arc: the main display's look
+        if let i = args.firstIndex(of: "-hero"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: HeroStyle.key) }
         if let i = args.firstIndex(of: "-favorites"), i + 1 < args.count { UserDefaults.standard.set(args[i + 1], forKey: StateList.favoritesKey) }
         if let i = args.firstIndex(of: "-splitclock"), i + 1 < args.count { spot.splitClock = ClockZone(rawValue: args[i + 1]) }
+        // -answer land=private: the rule's question, answered (stills); -answer none clears this state's answers
+        if let i = args.firstIndex(of: "-answer"), i + 1 < args.count {
+            let kv = args[i + 1].split(separator: "=").map(String.init)
+            if kv.count == 2 { spot.answer(kv[0], kv[1]) } else if let code = spot.stateRules?.code { spot.choices[code] = nil }
+        }
         if let i = args.firstIndex(of: "-layer"), i + 1 < args.count {
             UserDefaults.standard.set(args[i + 1], forKey: "map.layer")
             UserDefaults.standard.removeObject(forKey: "map.layers")   // back to the default sets
@@ -68,8 +75,12 @@ final class AppModel: NSObject, CLLocationManagerDelegate {
     var whereabouts: Whereabouts { spot.whereabouts }
 
     func setRule(_ r: HuntRule) { spot.pick(r) }
+    /// The hunter's answer to what a rule asks (public or private land), kept per state.
+    func setAnswer(_ id: String, _ value: String) { spot.answer(id, value) }
+    /// A state's setting, from Settings: set for that state wherever the spot is. nil clears it.
+    func set(_ value: String?, for s: StateSetting, in code: String) { spot.set(value, for: s, in: code) }
+    func resetSettings(in code: String) { spot.resetSettings(in: code) }
     /// The clock to read a split county's times on (Stanley, SD). nil = the state's own.
-    func setSplitClock(_ z: ClockZone?) { spot.splitClock = z }
 
     func setTown(_ t: Towns.Town) {
         spot = spot.moved(lat: t.lat, lon: t.lon, name: t.name, gps: false)

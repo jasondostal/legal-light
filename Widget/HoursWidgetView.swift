@@ -20,6 +20,8 @@ struct HoursEntry: TimelineEntry {
 
 extension Theme {
     static func verb(_ s: HoursStatus.State) -> String { s == .open ? "Closes in" : "Opens in" }
+    /// "Closed · opens in" on a day the rule is shut.
+    static func verb(_ st: HoursStatus) -> String { st.shut != nil ? "Closed · opens in" : verb(st.state) }
 }
 
 struct HoursWidgetView: View {
@@ -97,6 +99,11 @@ private struct Counting: View {
     private var tz: TimeZone { st.hours.tz }
     /// Past the regulation year the rules came from: the phone needs the update.
     private var old: Bool { st.hours.reg == .after }
+    /// " tmrw", or " Mon" when a shut day lies between; "closed today · Mon" on the shut day itself.
+    private var dayTail: String {
+        let d = st.dayWord(from: e.date, short: true)
+        return d.isEmpty ? "" : st.shut != nil ? " \(d) · shut today" : " \(d)"
+    }
     private var timer: some View {
         Text(timerInterval: e.date...max(e.date, st.target), countsDown: true).monospacedDigit()
     }
@@ -153,10 +160,10 @@ private struct Counting: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(e.label.uppercased()) · \(Theme.verb(st.state).uppercased())")
+            Text("\(e.label.uppercased()) · \(Theme.verb(st.shut != nil ? .after : st.state).uppercased())")
                 .font(.pixel(10)).widgetAccentable().lineLimit(1).minimumScaleFactor(0.8)
             timer.font(.mono(25, .bold)).kerning(-1).lineLimit(1)
-            Text(old ? "Old rules: update the app" : "\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(st.state == .after ? " tmrw" : "")")
+            Text(old ? "Old rules: update the app" : "\(Fmt.time(st.hours.open, tz: tz, bare: true)) – \(Fmt.time(st.hours.close, tz: tz, bare: true))\(dayTail)")
                 .font(.mono(12)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -165,7 +172,7 @@ private struct Counting: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(e.label.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone).lineLimit(1).minimumScaleFactor(0.7)
-            Text(Theme.verb(st.state).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c)
+            Text(Theme.verb(st).uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(c).lineLimit(1).minimumScaleFactor(0.7)
             timer.font(.mono(30, .bold)).kerning(-1.5).foregroundStyle(Theme.countColor(st.state))
                 .minimumScaleFactor(0.6).lineLimit(1)
             Spacer(minLength: 0)
@@ -201,7 +208,7 @@ private struct Counting: View {
                             Text(i == 0 ? "Today" : Fmt.day(h.date).components(separatedBy: " ").first!)
                                 .foregroundStyle(i == 0 ? Theme.lantern : Theme.reed)
                             Spacer()
-                            Text("\(Fmt.time(h.open, h, bare: true))–\(Fmt.time(h.close, h, bare: true))").foregroundStyle(Theme.bone)
+                            Text(h.closed ? "closed" : "\(Fmt.time(h.open, h, bare: true))–\(Fmt.time(h.close, h, bare: true))").foregroundStyle(h.closed ? Theme.rust : Theme.bone)
                         }
                         .font(.mono(12, i == 0 ? .bold : .regular)).monospacedDigit()
                     }

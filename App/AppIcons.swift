@@ -101,6 +101,7 @@ struct SettingsSheet: View {
             ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
+                    HeroSetting().panel().id("display")
                     VStack(alignment: .leading, spacing: 12) {
                         SectionHead(text: "App icon")
                         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 14) {
@@ -138,8 +139,7 @@ struct SettingsSheet: View {
                     .panel()
 
                     AlertSettings(spot: model.spot).panel()
-                    FavoriteStates().panel().id("favorites")
-                    if !(model.spot.stateRules?.splitCounties.isEmpty ?? true) { SplitClockSetting().panel() }
+                    StateSettings().panel().id("states")
                     #if DEBUG
                     if !CommandLine.arguments.contains("-store") {
                     VStack(alignment: .leading, spacing: 8) {
@@ -161,12 +161,19 @@ struct SettingsSheet: View {
                     }
                     #endif
 
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHead(text: "See something wrong?")
+                        FeedbackAsk(spot: model.spot)
+                    }
+                    .panel().id("feedback")
+
                     VStack(alignment: .leading, spacing: 8) {
                         SectionHead(text: "About")
-                        Text("Nine states, each by its own method. Wisconsin: the DNR's published tables (NR 10.06), one reference town per area plus 4 minutes per degree west of 88° W. Michigan: the DNR's printed Zone A tables plus 6 minutes per zone, in Eastern time. North Dakota: NDGF's printed Bismarck table plus a minute per 12.5 miles west. Minnesota, Illinois, Iowa, South Dakota, Indiana and Ohio: sunrise and sunset at your spot, on your county's clock.")
+                        Text("\(StateList.count.prefix(1).uppercased() + StateList.count.dropFirst()), each by its own method. Wisconsin: the DNR's published tables (NR 10.06), one reference town per area plus 4 minutes per degree west of 88° W. Michigan: the DNR's printed Zone A tables plus 6 minutes per zone, in Eastern time. North Dakota: NDGF's printed Bismarck table plus a minute per 12.5 miles west. Pennsylvania: the weekly hours table in its regulations plus 4 minutes per meridian west of the 75th. Minnesota, Illinois, Iowa, South Dakota, Indiana, Ohio, Missouri, Nebraska and Kentucky: sunrise and sunset at your spot, on your county's clock.")
                         Text("Everything runs on your phone, with no account and no network.")
                         Text("Made in the blind by ducktyping.dev. Fonts: Silkscreen and JetBrains Mono (SIL Open Font License).")
                             .foregroundStyle(Theme.comment)
+                        Text("Version \(Feedback.version)").foregroundStyle(Theme.comment)
                     }
                     .font(.mono(12)).foregroundStyle(Theme.bone)
                     .panel()
@@ -174,7 +181,7 @@ struct SettingsSheet: View {
                 .padding(16)
             }
             #if DEBUG
-            // screenshot aid: -settings -settingsat favorites
+            // screenshot aid: -settings -settingsat states (and -settingsstate KY, -settingsopen)
             .onAppear {
                 if let i = CommandLine.arguments.firstIndex(of: "-settingsat"), i + 1 < CommandLine.arguments.count {
                     let to = CommandLine.arguments[i + 1]

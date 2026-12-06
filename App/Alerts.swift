@@ -28,7 +28,8 @@ enum Alerts {
         let announced = MainActor.assumeIsolated { HuntLive.announcedOpens }
         for i in 0..<days {
             // nothing to announce for a no-hours rule or off the map
-            guard let h = spot.hours(on: today.adding(days: i)) else { continue }
+            // nor on a day the rule is shut (Pennsylvania's Sundays)
+            guard let h = spot.hours(on: today.adding(days: i)), !h.closed else { continue }
             let what = h.rule.short
             // a phone that never got the update: the alert still fires, and says what it is
             let old = h.reg == .after ? " These are the \(Rulebook.states[h.state]?.regs.label ?? "old") rules: update Legal Light." : ""

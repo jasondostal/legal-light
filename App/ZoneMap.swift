@@ -429,6 +429,11 @@ struct ZoneMap: View {
             // the zone and its minutes are on the next line
             let tz = info.clockZone(county: county).name
             return "the DNR's printed table, \(tz) time"
+        case .meridian:
+            // Pennsylvania: the same step for every rule
+            let r = info.rules.first { !$0.none } ?? info.rules[0]
+            let c = LegalHours.make(info, r, Central.today(), lat: lat, lon: lon, area: .south, county: county)?.corr ?? 0
+            return "the regulation’s Philadelphia table " + (c == 0 ? "as printed" : "+\(c) min") + ", Eastern time"
         case .local, .wi:
             return "sunrise and sunset at this spot"
         }
@@ -660,6 +665,8 @@ extension MapScene {
         "WI": (44.6, -89.8), "MN": (46.3, -94.4), "ND": (47.45, -100.45), "IL": (40.0, -89.2), "MI": (43.7, -84.7),
         "IA": (42.0, -93.4), "SD": (44.4, -100.2), "IN": (40.0, -86.2), "MT": (47.0, -108.5), "OH": (40.3, -82.8),
         "NE": (41.5, -99.8), "MO": (38.6, -92.5), "KY": (37.6, -85.3), "WV": (38.7, -80.8), "PA": (41.0, -78.4), "WY": (43.0, -107.5),
+        "CO": (39.0, -105.5), "KS": (38.5, -98.4), "OK": (35.6, -97.4), "AR": (34.9, -92.4), "TN": (35.85, -86.4), "VA": (37.5, -78.8),
+        "MD": (39.45, -77.0), "DE": (38.95, -75.45), "NJ": (40.1, -74.6), "NY": (42.8, -75.6),
     ]
     private static let nearWI: [String: (Double, Double)] = ["MN": (46.1, -93.2), "IA": (43.15, -91.75), "IL": (42.3, -89.6), "MI": (46.15, -88.15)]
 

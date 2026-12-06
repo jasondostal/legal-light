@@ -15,7 +15,7 @@ final class MapButtonTests: XCTestCase {
         print("STEP zoomed in on the east: \(z())")
         // change the spot from the sheet (stands in for "Use my location")
         app.buttons["spotButton"].tap()
-        let search = app.searchFields.firstMatch
+        let search = app.textFields["spotSearch"]
         if search.waitForExistence(timeout: 3) { search.tap(); search.typeText("Wausau") }
         let wausau = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Wausau'")).firstMatch
         XCTAssertTrue(wausau.waitForExistence(timeout: 3)); wausau.tap()

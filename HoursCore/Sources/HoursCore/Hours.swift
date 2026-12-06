@@ -73,8 +73,20 @@ public struct HoursStatus: Equatable, Sendable {
     public let target: Date
     /// The day whose window `target` belongs to.
     public let hours: LegalHours
+    /// Today, when the rule is shut today: its `why` says so.
+    public var shut: LegalHours? = nil
 
     public var isLegal: Bool { state == .open }
+    /// The day `target` falls on, read from `now`: "" for today, "tomorrow",
+    /// or the weekday ("Monday") when a shut day lies between.
+    public func dayWord(from now: Date, short: Bool = false) -> String {
+        let today = Central.today(now)
+        if hours.date == today { return "" }
+        if hours.date == today.adding(days: 1) { return short ? "tmrw" : "tomorrow" }
+        let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+        let name = names[hours.date.weekday]
+        return short ? String(name.prefix(3)) : name
+    }
     /// 0 → 1 through the current state, for progress rings.
     public func progress(at now: Date) -> Double {
         let span = target.timeIntervalSince(since)
@@ -104,24 +116,34 @@ public struct Spot: Codable, Equatable, Sendable {
     public var last: RulePick
     /// Wisconsin only. nil = from the county lookup.
     public var areaOverride: Area?
-    /// The clock to read a county the zone line splits on (Stanley, SD): a
-    /// setting, so it stays through moves and rides to the widgets and the
-    /// watch with the spot. nil = the state's own (Central).
-    public var splitClock: ClockZone?
+    /// The clock to read a county the zone line splits on (Stanley, SD;
+    /// Cherry, NE), by state: a setting, so it stays through moves and rides
+    /// to the widgets and the watch with the spot. No entry = the state's own.
+    public var splitClocks: [String: ClockZone]
+    /// That setting for the state the spot is in.
+    public var splitClock: ClockZone? {
+        get { stateRules.flatMap { splitClocks[$0.code] } }
+        set { if let code = stateRules?.code { splitClocks[code] = newValue } }
+    }
+    /// The hunter's answers to the questions rules ask (public or private
+    /// land): state code → question id → answer. They ride with the spot to
+    /// the widgets and the watch. No answer = the stricter option, assumed.
+    public var choices: [String: [String: String]]
 
     public init(lat: Double, lon: Double, name: String? = nil, gps: Bool = false, fixedAt: Date? = nil,
                 ruleBy: [String: String] = [:], last: RulePick = RulePick(id: "waterfowl", kind: "waterfowl"), areaOverride: Area? = nil,
-                splitClock: ClockZone? = nil) {
+                splitClocks: [String: ClockZone] = [:], choices: [String: [String: String]] = [:]) {
         self.lat = lat; self.lon = lon; self.name = name; self.gps = gps; self.fixedAt = fixedAt
-        self.ruleBy = ruleBy; self.last = last; self.areaOverride = areaOverride; self.splitClock = splitClock
+        self.ruleBy = ruleBy; self.last = last; self.areaOverride = areaOverride; self.splitClocks = splitClocks
+        self.choices = choices
     }
 
     /// The same picks at a new place.
     public func moved(lat: Double, lon: Double, name: String?, gps: Bool, fixedAt: Date? = nil) -> Spot {
-        Spot(lat: lat, lon: lon, name: name, gps: gps, fixedAt: fixedAt, ruleBy: ruleBy, last: last, areaOverride: nil, splitClock: splitClock)
+        Spot(lat: lat, lon: lon, name: name, gps: gps, fixedAt: fixedAt, ruleBy: ruleBy, last: last, areaOverride: nil, splitClocks: splitClocks, choices: choices)
     }
 
-    enum K: String, CodingKey { case lat, lon, name, gps, fixedAt, ruleBy, last, areaOverride, splitClock, rules }
+    enum K: String, CodingKey { case lat, lon, name, gps, fixedAt, ruleBy, last, areaOverride, splitClock, splitClocks, rules, choices }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         lat = try c.decode(Double.self, forKey: .lat)
@@ -130,7 +152,11 @@ public struct Spot: Codable, Equatable, Sendable {
         gps = try c.decodeIfPresent(Bool.self, forKey: .gps) ?? false
         fixedAt = try c.decodeIfPresent(Date.self, forKey: .fixedAt)
         areaOverride = try c.decodeIfPresent(Area.self, forKey: .areaOverride)
-        splitClock = try c.decodeIfPresent(ClockZone.self, forKey: .splitClock)
+        if let by = try c.decodeIfPresent([String: ClockZone].self, forKey: .splitClocks) { splitClocks = by }
+        // 1.2's test builds kept one clock, and South Dakota was the only state with a split county then
+        else if let one = try c.decodeIfPresent(ClockZone.self, forKey: .splitClock) { splitClocks = ["SD": one] }
+        else { splitClocks = [:] }
+        choices = try c.decodeIfPresent([String: [String: String]].self, forKey: .choices) ?? [:]
         if let by = try c.decodeIfPresent([String: String].self, forKey: .ruleBy) {
             ruleBy = by
             last = try c.decodeIfPresent(RulePick.self, forKey: .last) ?? RulePick(id: "waterfowl", kind: "waterfowl")
@@ -148,7 +174,8 @@ public struct Spot: Codable, Equatable, Sendable {
         try c.encodeIfPresent(fixedAt, forKey: .fixedAt)
         try c.encode(ruleBy, forKey: .ruleBy); try c.encode(last, forKey: .last)
         try c.encodeIfPresent(areaOverride, forKey: .areaOverride)
-        try c.encodeIfPresent(splitClock, forKey: .splitClock)
+        if !splitClocks.isEmpty { try c.encode(splitClocks, forKey: .splitClocks) }
+        if !choices.isEmpty { try c.encode(choices, forKey: .choices) }
     }
 
     public var whereabouts: Whereabouts { Locator.locate(lat: lat, lon: lon) }
@@ -178,7 +205,38 @@ public struct Spot: Codable, Equatable, Sendable {
     public func hours(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours? {
         guard let s = stateRules, let rr = r ?? rule else { return nil }
         let w = whereabouts
-        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county, splitClock: splitClock)
+        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county, splitClock: splitClock, choices: choices[s.code])
+    }
+
+    /// What the rule here asks the hunter, and the answer in force.
+    public func question(rule r: HuntRule? = nil) -> (id: String, choice: StateRules.Choice, answer: StateRules.Answer)? {
+        guard let s = stateRules, let rr = r ?? rule, let (id, c) = s.choice(for: rr), let a = s.answer(for: rr, given: choices[s.code]) else { return nil }
+        return (id, c, a)
+    }
+    /// Do the answers to the rule's question give different times that day?
+    /// (Kentucky's dove question only matters Sept. 1 to Oct. 26.)
+    public func answerMatters(on ymd: YMD, rule r: HuntRule? = nil) -> Bool {
+        guard let s = stateRules, let rr = r ?? rule, let (id, c) = s.choice(for: rr) else { return false }
+        let w = whereabouts
+        let all = c.options.map { o in
+            LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: areaOverride ?? w.area ?? .south, county: w.county, splitClock: splitClock, choices: [id: o.id])
+        }
+        return all.contains { $0?.openMin != all[0]?.openMin || $0?.closeMin != all[0]?.closeMin || $0?.closed != all[0]?.closed }
+    }
+    public mutating func answer(_ id: String, _ value: String) {
+        guard let s = stateRules else { return }
+        choices[s.code, default: [:]][id] = value
+    }
+
+    /// The first day after `ymd` the rule isn't shut, within a month.
+    func nextOpenDay(after ymd: YMD, rule r: HuntRule?) -> LegalHours? {
+        for i in 1...31 { if let h = hours(on: ymd.adding(days: i), rule: r), !h.closed { return h } }
+        return nil
+    }
+    /// The last day before `ymd` the rule wasn't shut, within a month.
+    func lastOpenDay(before ymd: YMD, rule r: HuntRule?) -> LegalHours? {
+        for i in 1...31 { if let h = hours(on: ymd.adding(days: -i), rule: r), !h.closed { return h } }
+        return nil
     }
 
     /// Status at `now`: before today's opening, open until today's close, or
@@ -187,12 +245,17 @@ public struct Spot: Codable, Equatable, Sendable {
     public func status(at now: Date = Date(), rule r: HuntRule? = nil) -> HoursStatus? {
         let today = Central.today(now)
         guard let h = hours(on: today, rule: r) else { return nil }
+        // a shut day has no window: count from the last close to the next day that opens
+        if h.closed {
+            guard let y = lastOpenDay(before: today, rule: r), let t = nextOpenDay(after: today, rule: r) else { return nil }
+            return HoursStatus(state: .after, since: y.close, target: t.open, hours: t, shut: h)
+        }
         if now < h.open {
-            guard let y = hours(on: today.adding(days: -1), rule: r) else { return nil }
+            guard let y = lastOpenDay(before: today, rule: r) else { return nil }
             return HoursStatus(state: .before, since: y.close, target: h.open, hours: h)
         }
         if now < h.close { return HoursStatus(state: .open, since: h.open, target: h.close, hours: h) }
-        guard let t = hours(on: today.adding(days: 1), rule: r) else { return nil }
+        guard let t = nextOpenDay(after: today, rule: r) else { return nil }
         return HoursStatus(state: .after, since: h.close, target: t.open, hours: t)
     }
 
@@ -201,7 +264,7 @@ public struct Spot: Codable, Equatable, Sendable {
     public func transitions(from: Date, days: Int, rule r: HuntRule? = nil) -> [Date] {
         let d0 = Central.today(from)
         return (0..<days).flatMap { i -> [Date] in
-            guard let h = hours(on: d0.adding(days: i), rule: r) else { return [] }
+            guard let h = hours(on: d0.adding(days: i), rule: r), !h.closed else { return [] }
             return [h.open, h.close]
         }.filter { $0 > from }
     }

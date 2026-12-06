@@ -51,18 +51,19 @@ struct WatchCountdown: View {
 
     @ViewBuilder private func counting(_ st: HoursStatus, _ now: Date) -> some View {
         let c = Theme.color(st.state), h = st.hours
-        Text(st.state == .open ? "SHOOTING HOURS" : st.state == .before ? "LEGAL LIGHT IN" : "DONE FOR TODAY")
+        let day = st.dayWord(from: now, short: true).uppercased()
+        Text(st.state == .open ? "SHOOTING HOURS" : st.state == .before ? "LEGAL LIGHT IN" : st.shut != nil ? "CLOSED TODAY" : "DONE FOR TODAY")
             .font(.pixel(9)).kerning(1).foregroundStyle(c)
         Text(Fmt.duration(st.target.timeIntervalSince(now)))
             .font(.mono(40, .bold)).kerning(-1.5).monospacedDigit()
             .foregroundStyle(Theme.countColor(st.state))
             .minimumScaleFactor(0.5).lineLimit(1)
         HStack(alignment: .top, spacing: 4) {
-            tile(st.state == .after ? "OPENS TMRW" : "OPENS", h.open, h, fixed: h.fixedOpen, color: st.state == .open ? Theme.bone : c)
-            tile(st.state == .after ? "CLOSES TMRW" : "CLOSES", h.close, h, fixed: h.fixedClose, color: st.state == .open ? c : Theme.bone)
+            tile(day.isEmpty ? "OPENS" : "OPENS \(day)", h.open, h, fixed: h.fixedOpen, color: st.state == .open ? Theme.bone : c)
+            tile(day.isEmpty ? "CLOSES" : "CLOSES \(day)", h.close, h, fixed: h.fixedClose, color: st.state == .open ? c : Theme.bone)
         }
         .padding(.top, 2)
-        let notes = Describe.notes(spot: spot, h: h)
+        let notes = Describe.notes(spot: spot, h: h, shut: st.shut)
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(notes.indices, id: \.self) { i in
@@ -175,15 +176,17 @@ struct WatchWeek: View {
                         (Text(i == 0 ? "Today" : String(Fmt.day(h.date).prefix(3))).foregroundStyle(i == 0 ? Theme.lantern : Theme.reed)
                          + Text(h.reg != .current ? "†" : "").foregroundStyle(Theme.rust))
                         Spacer(minLength: 2)
-                        Text(Fmt.time(h.open, h, bare: true)).foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
-                        Text("–").foregroundStyle(Theme.comment)
-                        Text(Fmt.time(h.close, h, bare: true)).foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                        if h.closed { Text("closed").foregroundStyle(Theme.rust) } else {
+                            Text(Fmt.time(h.open, h, bare: true)).foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
+                            Text("–").foregroundStyle(Theme.comment)
+                            Text(Fmt.time(h.close, h, bare: true)).foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                        }
                     }
                     .font(.mono(11, i == 0 ? .bold : .regular)).monospacedDigit()
                     .padding(.vertical, 4)
                     .overlay(alignment: .bottom) { if i < 6 { Rectangle().fill(Theme.line).frame(height: 1) } }
                 }
-                if hours.contains(where: { $0.fixedOpen || $0.fixedClose }) {
+                if hours.contains(where: { !$0.closed && ($0.fixedOpen || $0.fixedClose) }) {
                     Text("Amber: a fixed clock time that day.").font(.mono(8)).foregroundStyle(Theme.comment).padding(.top, 5)
                 }
             }

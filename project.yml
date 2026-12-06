@@ -15,7 +15,7 @@ settings:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "1.2"
-    CURRENT_PROJECT_VERSION: "15"
+    CURRENT_PROJECT_VERSION: "21"
 targets:
   ShootingHours:
     type: application
@@ -32,8 +32,10 @@ targets:
       - package: HoursCore
       - target: HoursWidget
         embed: true
-      - target: LegalLightWatch
-        embed: true
+      # The watch app is held out of 1.2: it has never run on a real watch
+      # (Jason, 2026-12-06). To ship it, put this back:
+      #   - target: LegalLightWatch
+      #     embed: true
     entitlements:
       path: App/ShootingHours.entitlements
       properties:

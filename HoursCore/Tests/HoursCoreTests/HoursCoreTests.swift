@@ -221,7 +221,7 @@ final class HoursCoreTests: XCTestCase {
         // no-hours rules and the edge of the map have no countdown
         var c = s; c.pick(c.stateRules!.rule("nohours"))
         XCTAssertNil(c.status(at: Date())); XCTAssertNil(c.hours(on: YMD(2026, 12, 1)))
-        XCTAssertNil(s.moved(lat: 38.58, lon: -92.17, name: "Jefferson City", gps: false).status(at: Date()))
+        XCTAssertNil(s.moved(lat: 35.15, lon: -90.05, name: "Memphis", gps: false).status(at: Date()))
         // Michigan formats in Eastern
         let mq = s.moved(lat: 46.54, lon: -87.4, name: "Marquette", gps: false)
         let h = mq.hours(on: YMD(2026, 11, 15))!

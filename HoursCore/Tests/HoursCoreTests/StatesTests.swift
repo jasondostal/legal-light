@@ -3,7 +3,7 @@ import XCTest
 
 /// The multi-state rulebook against the ducktyping web page's own answers
 /// (Fixtures/states-cases.json, from tools/gen-data.mjs): which state and
-/// county a point is in, every rule's hours in all nine states over dates
+/// county a point is in, every rule's hours in all thirteen states over dates
 /// that cross every printed table's edges, the openers and DST, Wisconsin's
 /// land with its own hours, and carrying a pick across a state line.
 final class StatesTests: XCTestCase {
@@ -19,6 +19,11 @@ final class StatesTests: XCTestCase {
             let inSeason: Bool?
             let reg: String?
             let sites: [String]?
+            /// A shut day, a reason worth showing, the answers given, and the answer in force.
+            let closed: Bool?, say: Bool?, choices: [String: String]?, answer: String?, assumed: Bool?
+            func agrees(_ h: LegalHours) -> Bool {
+                h.closed == (closed ?? false) && h.say == (say ?? false) && h.answer?.value == answer && h.answer?.assumed == assumed
+            }
         }
         struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
@@ -31,7 +36,7 @@ final class StatesTests: XCTestCase {
     /// state's regulation year: a date left behind at the yearly refresh, or
     /// a typo'd one, fails here.
     func testEveryDateSitsInItsRegulationYear() {
-        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI", "IA", "SD", "IN", "OH"])
+        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI", "IA", "SD", "IN", "OH", "MO", "NE", "KY", "PA"])
         func real(_ k: Int) -> Bool {
             var c = DateComponents(); c.year = k / 10000; c.month = k / 100 % 100; c.day = k % 100
             return c.isValidDate(in: Central.calendar)
@@ -115,12 +120,12 @@ final class StatesTests: XCTestCase {
             n += 1
             let st = Rulebook.states[c.st]!, r = st.rule(c.rule)
             XCTAssertEqual(r.id, c.rule)
-            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: Area(rawValue: c.area ?? "south") ?? .south, county: c.county)
+            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: Area(rawValue: c.area ?? "south") ?? .south, county: c.county, choices: c.choices)
             var ok: Bool
             if c.none == true { ok = h == nil && r.none }
             else if c.nil == true { ok = h == nil }
             else if let h {
-                ok = h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
+                ok = c.agrees(h) && h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
                     && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg
@@ -162,6 +167,14 @@ final class StatesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(Rulebook.sites["MI"]?.count ?? 0, 7)
         XCTAssertEqual(Rulebook.sites["ND"]?.count, 2)
         XCTAssertTrue(Self.C.sites.contains { $0.st == "ND" && $0.hits.contains { $0.closeMin == nil } }, "closures checked")
+        // Kentucky: nineteen areas with a 2 p.m. waterfowl close and a refuge, from the Nov. 21 youth day through the light goose order
+        XCTAssertEqual(Rulebook.sites["KY"]?.count, 20)
+        XCTAssertTrue(Rulebook.states["KY"]!.rule("waterfowl").siteKnown && Rulebook.states["KY"]!.rule("lightgoose").siteKnown)
+        let ky = Self.C.sites.filter { $0.st == "KY" }
+        XCTAssertTrue(ky.contains { $0.rule == "waterfowl" && $0.ymd == YMD(2026, 11, 21) && !$0.hits.isEmpty })
+        XCTAssertTrue(ky.contains { $0.rule == "lightgoose" && $0.ymd == YMD(2027, 3, 31) && $0.hits.contains { $0.text.contains("2:00 p.m.") } })
+        XCTAssertFalse(ky.contains { $0.rule == "lightgoose" && $0.ymd == YMD(2027, 4, 1) && !$0.hits.isEmpty })
+        XCTAssertFalse(ky.contains { $0.rule == "deer" && !$0.hits.isEmpty })
     }
 
     /// Iowa, South Dakota, Indiana and Ohio with the county given: clock zones
@@ -175,12 +188,12 @@ final class StatesTests: XCTestCase {
         for c in Self.C.pinned {
             let st = all[c.st]!, r = st.rule(c.rule)
             XCTAssertEqual(r.id, c.rule)
-            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county)
+            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county, choices: c.choices)
             var ok: Bool
             if c.none == true { ok = h == nil && r.none }
             else if c.nil == true { ok = h == nil }
             else if let h {
-                ok = h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
+                ok = c.agrees(h) && h.corr == (c.corr ?? 0) && h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
                     && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg && h.tzAbbrev == c.tz
@@ -192,7 +205,13 @@ final class StatesTests: XCTestCase {
         }
         XCTAssertEqual(bad, 0, "of \(Self.C.pinned.count)")
         XCTAssertGreaterThan(Self.C.pinned.count, 5000)
-        for st in ["IA", "SD", "IN", "OH"] { XCTAssertTrue(Self.C.pinned.contains { $0.st == st && $0.none != true }, "no cases for \(st)") }
+        for st in ["IA", "SD", "IN", "OH", "MO", "NE", "KY", "PA"] { XCTAssertTrue(Self.C.pinned.contains { $0.st == st && $0.none != true }, "no cases for \(st)") }
+        // the new shapes are really in the fixture: shut days, answers given and assumed, Pennsylvania's table and its sun
+        let P = Self.C.pinned
+        XCTAssertGreaterThan(P.filter { $0.closed == true }.count, 300)
+        XCTAssertGreaterThan(P.filter { $0.assumed == true }.count, 300); XCTAssertGreaterThan(P.filter { $0.assumed == false }.count, 600)
+        XCTAssertTrue(P.contains { $0.st == "PA" && $0.source == "table" } && P.contains { $0.st == "PA" && $0.source == "reference" })
+        XCTAssertEqual(Set(P.filter { $0.st == "PA" }.compactMap(\.corr)), [0, 4, 8, 12, 16, 20])
         for m in Self.C.nextMatch { XCTAssertEqual(all[m.to]!.match(id: m.id, kind: m.kind).id, m.got, "\(m.from).\(m.id) → \(m.to)") }
         // in plain words
         let sd = all["SD"]!, oh = all["OH"]!, ia = all["IA"]!
@@ -205,6 +224,102 @@ final class StatesTests: XCTestCase {
         XCTAssertFalse(LegalHours.make(oh, oh.rule("springturkey"), YMD(2027, 4, 26), lat: 41.87, lon: -80.79, area: .south, county: "Ashtabula")!.fixedClose)
         let ph = LegalHours.make(ia, ia.rule("pheasant"), YMD(2026, 11, 14), lat: 41.59, lon: -93.62, area: .south, county: "Polk")!
         XCTAssertEqual(Fmt.time(ph.open, tz: ph.tz), "8:00 a.m."); XCTAssertEqual(Fmt.time(ph.close, tz: ph.tz), "4:30 p.m.")
+    }
+
+    /// A shut day, and the one thing a rule asks the hunter, in plain words.
+    func testClosedDaysAndAnswers() {
+        let pa = Rulebook.states["PA"]!, mo = Rulebook.states["MO"]!, ky = Rulebook.states["KY"]!
+        let at = { (st: StateRules, id: String, d: YMD, lat: Double, lon: Double, county: String, ch: [String: String]?) in
+            LegalHours.make(st, st.rule(id), d, lat: lat, lon: lon, area: .south, county: county, choices: ch)! }
+        // Pennsylvania: no Sunday for migratory birds; crow is Thursday to Sunday
+        let hbg = (40.2732, -76.8867)
+        let sat = at(pa, "waterfowl", YMD(2026, 11, 14), hbg.0, hbg.1, "Dauphin", nil), sun = at(pa, "waterfowl", YMD(2026, 11, 15), hbg.0, hbg.1, "Dauphin", nil)
+        let mon = at(pa, "waterfowl", YMD(2026, 11, 16), hbg.0, hbg.1, "Dauphin", nil)
+        XCTAssertFalse(sat.closed); XCTAssertTrue(sun.closed); XCTAssertTrue(sun.say); XCTAssertFalse(mon.closed)
+        XCTAssertEqual(sun.why, "<b>Sunday:</b> migratory game bird hunting is closed in Pennsylvania.")
+        XCTAssertTrue(at(pa, "crow", YMD(2026, 10, 12), hbg.0, hbg.1, "Dauphin", nil).closed)
+        XCTAssertFalse(at(pa, "crow", YMD(2026, 10, 15), hbg.0, hbg.1, "Dauphin", nil).closed)
+        // ...and next year's Sundays aren't this year's rule
+        XCTAssertFalse(at(pa, "waterfowl", YMD(2027, 11, 14), hbg.0, hbg.1, "Dauphin", nil).closed)
+        // its table: Harrisburg is one meridian west (+4); downtown Pittsburgh sits just east of the 80th (+16), across it +20
+        XCTAssertEqual(sat.source, .table); XCTAssertEqual(sat.method, .meridian)
+        XCTAssertEqual([sat.corr, sat.openMin, sat.closeMin], [4, 319, 949]); XCTAssertEqual(sat.tzAbbrev, "ET")
+        XCTAssertEqual(Fmt.time(sat.open, tz: sat.tz), "6:19 a.m."); XCTAssertEqual(Fmt.time(sat.close, tz: sat.tz), "4:49 p.m.")
+        XCTAssertEqual(at(pa, "deer", YMD(2026, 11, 28), 40.4406, -79.9959, "Allegheny", nil).corr, 16)
+        XCTAssertEqual(at(pa, "deer", YMD(2026, 11, 28), 40.44, -80.004, "Allegheny", nil).corr, 20)
+        let off = at(pa, "deer", YMD(2027, 7, 10), 39.95, -75.16, "Philadelphia", nil)
+        XCTAssertEqual(off.source, .reference); XCTAssertEqual(off.reg, .after); XCTAssertEqual(pa.regs.lastDay, YMD(2027, 6, 30))
+        // nothing counts down to a shut day: Saturday night and all of Sunday point at Monday's open
+        var spot = Spot(lat: hbg.0, lon: hbg.1, name: "Harrisburg"); spot.pick(pa.rule("waterfowl"))
+        XCTAssertEqual(spot.stateRules?.code, "PA")
+        let satNight = spot.status(at: sat.close.addingTimeInterval(600))!
+        XCTAssertEqual(satNight.state, .after); XCTAssertEqual(satNight.target, mon.open); XCTAssertEqual(satNight.since, sat.close); XCTAssertNil(satNight.shut)
+        let sunNoon = spot.status(at: Central.toDate(YMD(2026, 11, 15), minutes: 660))!
+        XCTAssertEqual(sunNoon.state, .after); XCTAssertEqual(sunNoon.target, mon.open); XCTAssertEqual(sunNoon.since, sat.close)
+        XCTAssertEqual(sunNoon.shut?.date, YMD(2026, 11, 15)); XCTAssertEqual(sunNoon.shut?.closed, true)
+        let monEarly = spot.status(at: mon.open.addingTimeInterval(-600))!
+        XCTAssertEqual(monEarly.state, .before); XCTAssertEqual(monEarly.since, sat.close); XCTAssertEqual(monEarly.target, mon.open)
+        let tr = spot.transitions(from: Central.toDate(YMD(2026, 11, 14), minutes: 0), days: 3)
+        XCTAssertEqual(tr, [sat.open, sat.close, mon.open, mon.close])
+
+        // Missouri spring turkey: 1 p.m. on public land, sunset on private. Unanswered = public, the stricter.
+        let jc = (38.5767, -92.1735), day = YMD(2027, 4, 20)
+        let unasked = at(mo, "turkey", day, jc.0, jc.1, "Cole", nil), pub = at(mo, "turkey", day, jc.0, jc.1, "Cole", ["land": "public"]), priv = at(mo, "turkey", day, jc.0, jc.1, "Cole", ["land": "private"])
+        XCTAssertEqual(unasked.answer, StateRules.Answer(id: "land", value: "public", assumed: true))
+        XCTAssertEqual(pub.answer, StateRules.Answer(id: "land", value: "public", assumed: false))
+        XCTAssertEqual([unasked.closeMin, pub.closeMin, priv.closeMin], [780, 780, 1190]); XCTAssertTrue(unasked.fixedClose); XCTAssertTrue(unasked.say); XCTAssertFalse(priv.fixedClose); XCTAssertFalse(priv.say)
+        XCTAssertNotEqual(unasked, priv); XCTAssertNotEqual(unasked, pub)
+        // an answer that isn't one of the options is no answer
+        XCTAssertEqual(at(mo, "turkey", day, jc.0, jc.1, "Cole", ["land": "moon"]).answer?.assumed, true)
+        // the public-land close is the standing rule, so it holds in a year whose dates aren't known
+        XCTAssertEqual(at(mo, "turkey", YMD(2028, 4, 20), jc.0, jc.1, "Cole", nil).closeMin, 780)
+        XCTAssertFalse(at(mo, "turkey", YMD(2028, 4, 20), jc.0, jc.1, "Cole", ["land": "private"]).fixedClose)
+        // a rule that asks nothing carries no answer
+        XCTAssertNil(at(mo, "deer", YMD(2026, 11, 14), jc.0, jc.1, "Cole", ["land": "private"]).answer)
+        // Kentucky dove: 11 a.m. every day through Oct. 26 on WMAs and leased fields, on private land only Sept. 1
+        let lou = (38.2527, -85.7585)
+        XCTAssertEqual(at(ky, "dove", YMD(2026, 9, 15), lou.0, lou.1, "Jefferson", nil).openMin, 600)
+        XCTAssertFalse(at(ky, "dove", YMD(2026, 9, 15), lou.0, lou.1, "Jefferson", ["land": "private"]).fixedOpen)
+        XCTAssertEqual(at(ky, "dove", YMD(2026, 9, 1), lou.0, lou.1, "Jefferson", ["land": "private"]).openMin, 600)
+        XCTAssertEqual(Fmt.time(at(ky, "dove", YMD(2026, 9, 15), lou.0, lou.1, "Jefferson", nil).open, tz: ClockZone.ET.timeZone), "11:00 a.m.")
+
+        // the answer rides on the spot, per state, through a move and a save
+        var s = Spot(lat: jc.0, lon: jc.1, name: "Jefferson City"); s.pick(mo.rule("turkey"))
+        XCTAssertEqual(s.question()?.answer.assumed, true); XCTAssertEqual(s.question()?.choice.options.map(\.id), ["public", "private"])
+        XCTAssertEqual(s.hours(on: day)?.closeMin, 780)
+        s.answer("land", "private")
+        XCTAssertEqual(s.question()?.answer, StateRules.Answer(id: "land", value: "private", assumed: false)); XCTAssertEqual(s.hours(on: day)?.closeMin, 1190)
+        XCTAssertEqual(s.choices, ["MO": ["land": "private"]])
+        var k = s.moved(lat: lou.0, lon: lou.1, name: "Louisville", gps: false); k.pick(ky.rule("dove"))
+        XCTAssertEqual(k.question()?.answer.assumed, true, "Missouri's answer is not Kentucky's")
+        let back = try! JSONDecoder().decode(Spot.self, from: JSONEncoder().encode(k)).moved(lat: jc.0, lon: jc.1, name: nil, gps: false)
+        XCTAssertEqual(back.choices, ["MO": ["land": "private"]]); XCTAssertEqual(back.hours(on: day, rule: mo.rule("turkey"))?.closeMin, 1190)
+        XCTAssertNil(Spot(lat: 44.52, lon: -89.57).question()); XCTAssertTrue(try! JSONDecoder().decode(Spot.self, from: Data(#"{"lat":44.5,"lon":-89.5,"ruleBy":{}}"#.utf8)).choices.isEmpty)
+        // settings come from the rulebook, state by state: a question the rules ask, a county the clock line splits
+        let sd = Rulebook.states["SD"]!, ne = Rulebook.states["NE"]!
+        XCTAssertEqual(mo.settings.map(\.id), ["answer.land"]); XCTAssertEqual(ky.settings.map(\.id), ["answer.land"])
+        XCTAssertEqual(sd.settings.map(\.id), ["clock"]); XCTAssertEqual(ne.settings.map(\.id), ["clock"])
+        XCTAssertEqual(ne.settings[0].title, "Cherry County clock"); XCTAssertEqual(ne.settings[0].options.map(\.id), ["CT", "MT"]); XCTAssertEqual(ne.settings[0].fallback, "CT")
+        XCTAssertEqual(mo.settings[0].fallback, "public"); XCTAssertTrue(mo.settings[0].detail.contains("Spring turkey"))
+        XCTAssertTrue(Rulebook.states["OH"]!.settings.isEmpty); XCTAssertTrue(pa.settings.isEmpty)
+        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE"])
+        var t = Spot(lat: 44.52, lon: -89.57)   // set from anywhere: the settings are the state's, not the spot's
+        XCTAssertTrue(t.customizedStates.isEmpty)
+        t.set("private", for: mo.settings[0], in: "MO"); t.set("MT", for: ne.settings[0], in: "NE")
+        XCTAssertEqual(t.customizedStates, ["MO", "NE"]); XCTAssertEqual(t.value(of: mo.settings[0], in: "MO"), "private")
+        XCTAssertNil(t.value(of: sd.settings[0], in: "SD"), "Nebraska's clock is not South Dakota's")
+        XCTAssertNil(t.splitClock, "and neither is Wisconsin's")
+        let valentine = try! JSONDecoder().decode(Spot.self, from: JSONEncoder().encode(t)).moved(lat: 42.873, lon: -100.551, name: "Valentine", gps: false)
+        XCTAssertEqual(valentine.splitClock, .MT); XCTAssertEqual(valentine.customizedStates, ["MO", "NE"])
+        XCTAssertEqual(valentine.moved(lat: jc.0, lon: jc.1, name: nil, gps: false).hours(on: day, rule: mo.rule("turkey"))?.closeMin, 1190)
+        t.set("CT", for: ne.settings[0], in: "NE"); XCTAssertEqual(t.customizedStates, ["MO"], "the state's own clock is not a change")
+        t.set("moon", for: mo.settings[0], in: "MO"); XCTAssertNil(t.value(of: mo.settings[0], in: "MO"), "not one of the options")
+        t.resetSettings(in: "MO"); XCTAssertTrue(t.customizedStates.isEmpty); XCTAssertTrue(t.choices.isEmpty)
+        // a spot saved by 1.2's test builds kept one clock, South Dakota's
+        let old = try! JSONDecoder().decode(Spot.self, from: Data(#"{"lat":44.354,"lon":-100.374,"ruleBy":{},"splitClock":"MT"}"#.utf8))
+        XCTAssertEqual(old.splitClocks, ["SD": .MT]); XCTAssertEqual(old.splitClock, .MT)
+        // every question's first option is the stricter one, every day of the regulation year (the web check proves it; here: it is declared)
+        for (code, st) in Rulebook.states { for r in st.rules where r.choice != nil { XCTAssertNotNil(st.choice(for: r), "\(code).\(r.id) asks an undeclared question") } }
     }
 
     func testCarryingAPickAcrossTheLine() {
@@ -235,7 +350,8 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(Locator.locate(lat: 46.79, lon: -92.10).state, "MN")
         XCTAssertEqual(Locator.locate(lat: 46.72, lon: -92.10).state, "WI")
         XCTAssertEqual(Locator.locate(lat: 41.59, lon: -93.62).county, "Polk")
-        XCTAssertEqual(Locator.locate(lat: 38.58, lon: -92.17).state, "MO"); XCTAssertNil(Rulebook.state("MO"))
+        XCTAssertEqual(Locator.locate(lat: 38.58, lon: -92.17).state, "MO"); XCTAssertNotNil(Rulebook.state("MO"))
+        XCTAssertEqual(Locator.locate(lat: 35.15, lon: -90.05).state, "TN"); XCTAssertNil(Rulebook.state("TN"))
         // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky
         XCTAssertEqual(Locator.locate(lat: 39.1, lon: -84.51).county, "Hamilton"); XCTAssertEqual(Locator.locate(lat: 39.08, lon: -84.51).state, "KY")
         let sd = Rulebook.states["SD"]!
