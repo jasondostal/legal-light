@@ -1,0 +1,395 @@
+# Arizona: legal hunting/shooting hours, 2026-27 regulation year
+
+Researched 2026-12-06. Every point is tagged **VERIFIED** (I opened the cited official source in this session; URL, page/section and a short verbatim quote given) or **UNVERIFIED**. Arithmetic I did myself (sun calculations, date formulas) is marked **derived** and is never VERIFIED on its own. A claim that rests only on an Internet Archive copy is tagged **UNVERIFIED-live** (the archive copy was read, the live file was not).
+
+## Sources and how they were read
+
+Every file below is saved in `shooting-hours-sources/AZ/`. PDFs were read with `pdftotext` (plain and `-layout`).
+
+**Access problem.** `www.azgfd.com` (the agency site) and `apps.azsos.gov` (the Secretary of State's Administrative Code) both answered every request with a Cloudflare "Just a moment..." challenge (HTTP 403) on 2026-12-06. I did not try to get around it. The agency's PDFs are served from an Amazon S3 bucket that is not behind the challenge. I found their URLs on an Internet Archive copy of the agency's regulations landing page, then downloaded the PDFs live from S3.
+
+| Key | File | URL | Edition evidence |
+|---|---|---|---|
+| [HR] | `AZGFD-2026-27-Hunting-Regulations.pdf` | https://azgfd-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/05/04081122/2026-27-Arizona-Hunting-Regulations.pdf | 120 pp. Every odd page has the footer "2026-2027 ARIZONA HUNTING REGULATIONS". PDF created and modified 2026-04-24; S3 Last-Modified 2026-05-04. The sunrise table is headed "July 1, 2026 — June 30, 2027". **Printed page = PDF page − 2** (checked on PDF 7, 20, 56, 57, 65, 73, 83, 107, 109). Cited "p. 21 (PDF 23)". |
+| [WF] | `AZGFD-2026-27-Waterfowl-and-Snipe-Regulations.pdf` | …/uploads/2026/05/04082841/2026-27-Waterfowl-and-Snipe-Regulations_web.pdf | 7 pp. Cover "Waterfowl and Snipe Regulations 2026-2027"; created 2026-05-01; seasons Oct 23, 2026 – Feb 7, 2027. Unnumbered; cited by PDF page. |
+| [DV] | `AZGFD-2026-27-Dove-and-Pigeon-Regulations.pdf` | …/uploads/2026/05/04082836/2026-27-Dove-and-Pigeon-Regulations.pdf | 2 pp. "2026-2027 Arizona Dove and Band-tailed Pigeon Regulations"; created 2026-04-20. |
+| [TR] | `AZGFD-2026-27-Trapping-Regulations.pdf` | …/uploads/2026/05/04082322/2026-27-Trapping-Regulations.pdf | 2 pp.; created 2026-04-16. |
+| [PE] | `AZGFD-2026-Pronghorn-and-Elk-Regulations.pdf` | …/uploads/2025/12/23143704/2026-Pronghorn-and-Elk-Regulations_251223.pdf | 40 pp.; created 2025-12-22. Covers the **2026** elk and pronghorn hunts (Aug–Dec 2026). |
+| [SP] | `AZGFD-2026-Spring-Regulations_prev-edition.pdf` | …/uploads/2025/09/05122248/2026-Spring-Regulations_250908.pdf | 32 pp.; created 2025-08-15. **This is the spring 2026 edition, i.e. last year's.** It was read only for hours language. The 2027 spring edition was not found (section 9). |
+| [LAND] | `AZGFD-hunting-regulations-page_archive-20260617.html` | archive copy of 2026-06-17 of https://www.azgfd.com/hunting/regulations/ , not the live page | This copy links all five S3 PDFs above. Later archive captures (2026-07-08, 2026-10-29) recorded the 403 challenge. |
+| [ARS] | `ARS-17-301.htm`, `ARS-17-101.htm`, `ARS-1-215.htm`, `ARS-1-242.htm` | https://www.azleg.gov/ars/17/00301.htm , …/17/00101.htm , …/1/00215.htm , …/1/00242.htm | Live Legislature pages, fetched 2026-12-06. |
+| [AAC] | `AAC-12-04_archive-20250808.pdf` | archive copy of 2025-08-08 of https://apps.azsos.gov/public_services/Title_12/12-04.pdf , not the live file | 160 pp.; "Supp. 25-2" (rules codified through June 30, 2025). The live file returned 403. |
+| [LRB] | `AZGFD-Laws-and-Rules-Book-20260209_archive-20260227.pdf` | archive copy of 2026-02-27 of …/uploads/2026/02/09154801/26-0209-Laws-and-Rules-Book.pdf , not the live file | "February 2026 Edition"; 346 pp. It says its rules are from "the Arizona Administrative Code, Supplement 24-01" and that it "does not take the place of the official text". The live S3 file now returns 404 (gone, not blocked). |
+| [CFR49] | `eCFR-49-CFR-71_2026-12-01.xml` | https://www.ecfr.gov/api/versioner/v1/full/2026-12-01/title-49.xml?part=71 | eCFR point-in-time 2026-12-01. |
+| [CFR32] | `eCFR-50-CFR-32.22_2026-12-01.xml` | …/title-50.xml?part=32&section=32.22 | Arizona refuges. Last amended "86 FR 48849, Aug. 31, 2021" (the eCFR versions list shows no later change). |
+| [CFR20] | `eCFR-50-CFR-20-subpartK_2026-12-01.xml`, `eCFR-50-CFR-20.23_2026-12-01.xml` | …/title-50.xml?part=20&subpart=K ; …&section=20.23 | Subpart K source "91 FR 55810, Aug. 31, 2026". |
+| [FWSGIS] | `FWS-interest-AZ-refuges-query_2026-12-06.json` | https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0 | USFWS refuge boundaries. |
+| [FWSHU] | `FWS-hunt-units-2025-26-Havasu-Cibola-query_2026-12-06.json` | https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWS_National_Hunt_Units_2025-2026/FeatureServer/0 | USFWS refuge hunt units, 2025-26 edition (no 2026-27 service found in the folder listing). |
+| [BIA] | `BIA-AIAN-LAR-Navajo-Hopi-query_2026-12-06.json` | https://biamaps.geoplatform.gov/server/rest/services/DivLTR/BIA_AIAN_National_LAR/FeatureServer/0 | BIA Land Area Representations. |
+| [HAV] | `FWS-Havasu-hunting-page_2026-12-06.html` | https://www.fws.gov/refuge/havasu/visit-us/activities/hunting | Live; it mentions the "2026-27 season". |
+| [CIB] | `FWS-Cibola-hunting-page_2026-12-06.html`, `FWS-Cibola-hunt-brochure-2024-08.pdf`, `FWS-Cibola-hunt-permit-3-2439-2026.pdf` | https://www.fws.gov/refuge/cibola/visit-us/activities/hunting ; …/sites/default/files/documents/2024-08/cibola-nwr-hunt-brochure.pdf ; …/sites/default/files/2026-11/cibola-hunt-application-permit-3-2439-2026.pdf | The brochure PDF was created 2023-08-03 and is still linked from the live page; that it is the edition in force is **UNVERIFIED**. The permit form was created 2026-08-27 and gives 2026-27 dates. |
+
+The agency's own disclaimer on its legal hierarchy is not in [HR]. I searched for "legal document", "summary", "official" and "complete text" and found no "not a legal document" sentence. The booklet prints the Commission Orders (season tables) and reprints selected statutes and rules ([HR] p. 80 (PDF 82) "Select Legal Information … (see azgfd.gov, azleg.gov and azsos.gov for all statutes and rules)").
+
+---
+
+## 1. How Arizona turns the sun into legal time
+
+**Short answer:**
+- The statute says "daylight hours" and nothing in Arizona law defines that phrase.
+- The Commission Orders for migratory birds say "one-half hour before sunrise until sunset".
+- The booklets print a Phoenix sunrise/sunset table with a loose east/west correction. They call it a chart to consult, not the law.
+- Recommended model: **local sun at the hunter's spot**. Migratory birds run 30 min before sunrise to sunset. Everything else that has "daylight hours" is read as **sunrise to sunset**, the stricter reading, pending ruling 1.
+- Confidence: high for migratory birds; low for the meaning of "daylight hours".
+
+- **VERIFIED: the statute.** [ARS] A.R.S. § 17-301(A): "A person may take wildlife, except aquatic wildlife, only during daylight hours unless otherwise prescribed by the commission." The same text is reprinted in [HR] p. 81 (PDF 83).
+- **VERIFIED (absence, live statute): § 17-101 does not define "daylight".** [ARS] § 17-101 (all 26 subsection-A definitions and 14 subsection-B definitions, read in full): there is no "daylight", "sunrise" or "sunset".
+- **VERIFIED: the general-definitions statute defines "daytime" and "nighttime".** [ARS] A.R.S. § 1-215 ("In the statutes and laws of this state, unless the context otherwise requires"):
+  - item 9: "'Daytime' means the period between sunrise and sunset."
+  - item 26: "'Nighttime' means the period between sunset and sunrise."
+  - § 17-301 says "daylight hours", not "daytime". Carrying § 1-215 over to it is my inference (**UNVERIFIED**; ruling 1).
+- **UNVERIFIED-live (absence): the Commission rules do not define "daylight hours" either.**
+  - I searched [AAC] (archive copy, Supp. 25-2) and [LRB] (archive copy, Feb 2026) for "daylight", "sunrise", "sunset" and "twilight".
+  - R12-4-101 defines only "'Day-long' means the 24-hour period from one midnight to the following midnight". The live booklet reprints the same line: [HR] p. 85 (PDF 87).
+  - "Daylight hours" appears in the rules only as an undefined term: R12-4-303 "Hold wildlife at bay other than during daylight hours, unless authorized by Commission Order". "Sunrise/sunset" appear only in wildlife-area entry rules (section 6).
+  - [HR]'s reprint of R12-4-101 is partial (it starts at "Antlered"; [AAC] starts at "Arizona Conservation Education"), so the live booklet cannot settle this absence alone.
+- **VERIFIED: what the booklet tells hunters.** [HR] p. 21 (PDF 23), "SHOOTING HOURS": "Legal shooting time is during daylight hours (see sunrise-sunset chart on page 25) or as prescribed by the Commission (see individual Commission Orders). In general, if you can see well enough to shoot safely, you are legal. Taking wild animals or birds by moonlight or artificial light is illegal, except for raccoons, reptiles and other mammals as prescribed in R12-4-304, page 100. Other time requirements apply for migratory birds (see Migratory Bird Regulations)."
+- **VERIFIED: the main booklet's table is Phoenix, with a vague correction.** [HR] p. 25 (PDF 27): "Sunrise and Sunset July 1, 2026 — June 30, 2027 / Times shown are for Phoenix. Figure up to nine minutes earlier for eastern areas, nine minutes later for western areas."
+  - It has weekly rows from July 1 to June 30, rise and set only, no offsets; e.g. "Dec. 2 7:15 5:20" and "Jan. 6 7:33 5:35".
+  - Source line: "Source: NOAA Solar Calculator (https://gml.noaa.gov/grad/solcalc/)".
+- **VERIFIED: the bird booklets print a different, three-column table.** [WF] PDF 4 and [DV] PDF 2: "SUNRISE/SUNSET 2026-2027", columns "EASTERN / CENTRAL / WESTERN". Rows run every 5 days, e.g. "Dec. 1 7:08 5:14 7:14 5:20 7:20 5:26". [WF] runs Oct. 1 – Feb. 5 and [DV] Sept. 1 – Jan. 5.
+  - **VERIFIED (absence):** neither booklet says which areas are "Eastern", "Central" or "Western". In [WF] and [DV] the words occur only as the column headings and in the place name "Central Arizona Project".
+  - Derived: CENTRAL equals the Phoenix table to the minute on the dates both print (Sept. 30 "6:22 6:14", Nov. 25 "7:09 5:21", Dec. 30 "7:32 5:30"). EASTERN and WESTERN are exactly CENTRAL − 6 and + 6 minutes in all 30 rows of each table (checked by script). So the bird booklets use ±6 minutes where the main booklet says "up to nine minutes".
+- **VERIFIED (absence): no document makes either table binding.** None of [HR], [WF], [DV], [SP] or [PE] uses "legal" or "shall" about the tables. The Commission Order hours lines ([WF] PDF 5-6, [DV] PDF 2, [HR] p. 63 (PDF 65)) state sun offsets and do not mention the table. **DISPUTED: see 11.1**
+- **VERIFIED (absence): no 30-minute offset appears for non-migratory game.** I searched [HR], [SP] and [PE] for "one-half hour", "1/2 hour", "30 minutes", "sunrise" and "sunset". The only hours text is: **DISPUTED: see 11.2**
+  - the p. 21 paragraph above;
+  - the sandhill crane line (section 3);
+  - the "(DAYLIGHT SHOOTING HOURS)" / "(DAYLONG SHOOTING HOURS)" table headings for lion and predators;
+  - [SP] and [PE] contain no hours statement at all.
+  - Unlike most states, Arizona never writes "30 minutes before sunrise to 30 minutes after sunset" for big game.
+- **Derived (my NOAA-approximation arithmetic, not from any source): table vs local sun.**
+  - My computed Phoenix times match [HR]'s table within 1 minute (e.g. Dec. 2: 7:15 / 5:21 vs table 7:15 / 5:20), so the table is standard geometric sunrise/sunset for Phoenix on MST.
+  - Local sun differs from Phoenix by far more than "up to nine minutes":
+    - Teec Nos Pos (NE corner): sunset about 21 min earlier on Dec. 21 and sunrise 22 min earlier on June 23.
+    - Portal/San Simon (SE): sunrise 16 min earlier in December.
+    - Beaver Dam (NW): sunrise 17 min later in December.
+    - Yuma: 8-12 min later.
+  - So a hunter in the northeast using Phoenix + 9 would shoot up to ~12 minutes past local sunset in winter. Latitude (31.3°–37°N) drives much of the error, and the booklet's correction ignores it.
+- **Recommended (UNVERIFIED, needs ruling 1): `method: 'local'`.** Support:
+  - the statute's bare "daylight hours" and the Commission Orders' bare "sunrise"/"sunset";
+  - the table is offered only as a chart to "see";
+  - the correction is vague, and the booklets disagree with each other (±9 vs ±6).
+
+## 2. Time zones
+
+- **VERIFIED: all of Arizona is in the Mountain zone in federal law.**
+  - [CFR49] § 71.8: "the mountain standard time zone, includes that part of the United States that is west of the boundary line between the central and mountain standard time zones described in § 71.7 and east of the boundary line between the mountain and Pacific standard time zones described in § 71.9."
+  - § 71.9(b) runs the Mountain/Pacific line "southerly along the Utah-Nevada boundary, the Nevada-Arizona boundary, and the Arizona-California boundary to the boundary between the United States and Mexico."
+  - § 71.7 does not mention Arizona (searched; it names New Mexico only in a railroad-changing-point clause). **DISPUTED: see 11.3**
+  - **No Arizona county is on a minority clock, and no county is split.**
+- **VERIFIED: Arizona does not observe daylight saving time.**
+  - [ARS] A.R.S. § 1-242(A): "The standard time in Arizona shall be the solar time of the one hundred fifth meridian west of Greenwich, commonly known as standard mountain time."
+  - § 1-242(C): "the state of Arizona elects to reject such time and elects to continue in force the terms of subsection A".
+  - [CFR49] § 71.2(a): the Uniform Time Act "authorizes any State to exempt itself from this requirement."
+  - So Arizona's clock is **MST (UTC−7) all year**. During U.S. DST (Mar. 8 – Nov. 1, 2026; Mar. 14 – Nov. 7, 2027, derived from § 71.2's "second Sunday in March … first Sunday in November") Arizona reads the same as Pacific Daylight time and two hours behind Central Daylight time. In winter it reads like the rest of the Mountain zone.
+- **UNVERIFIED-live / not read: the Navajo Nation keeps daylight saving time; the Hopi Reservation inside it does not.**
+  - The Navajo Nation's own notice (https://opvp.navajo-nsn.gov/260307-daylight-savings-times/) served a JavaScript bot check. Both Internet Archive captures (2026-10-31, 2026-11-08) recorded the same check, so I could not read it (section 9, hand download).
+  - The search snippet says the Nation observes DST; under the task rules that is not evidence.
+  - Hopi practice: no official source opened.
+- **VERIFIED: tribal hunting is outside the state's rules.** [HR] p. 18 (PDF 20): "TRIBAL LANDS comprise 28 percent of Arizona. Individual tribal governments establish hunting and fishing regulations for their reservations." The same page's contact box repeats: "Hunting on Indian Reservations, if allowed, is controlled by each individual tribe."
+  - So the Navajo DST question matters only to a hunter on tribal land (tribal rules) or to someone reading a Navajo-time clock near the boundary.
+- **VERIFIED: tribal boundary layer.** [BIA] layer 0 "BIA AIAN National LAR" (fields `LARID`, `LARNAME`, `CLASSIFICATION`, `GISACRES`, `REGION`) returns "Navajo" (LAR0052, 23,980,200 GIS acres, spans AZ/NM/UT), "Navajo (Ramah)", "Navajo (Alamo)" and "Hopi" (LAR0261).
+- **VERIFIED: rules that name their clock.**
+  - [CFR32] § 32.22(e)(1)(v)(E), Havasu NWR: "Waterfowl hunting ends at 2 p.m. MST (Mountain Standard Time). Hunters must be out of the Pintail Slough area by 3 p.m. MST."
+  - [CIB] brochure: "Hunter access is permitted 4:30 a.m. MST to one hour after sunset daily"; Hart Mine Marsh "10:00 a.m. to 3:00 p.m. MST".
+  - [HR] uses "Arizona time" for draw deadlines (p. 3 (PDF 5) "11:59 p.m. (Arizona time)"). **DISPUTED: see 11.4**
+  - Because Arizona never leaves MST, "MST" and local Arizona clock are the same all year.
+- **VERIFIED: Colorado River refuges straddle the Pacific zone.** [FWSHU] lists California units of the Arizona-managed refuges: Havasu "Headquarters" (State "CA"), "Lake Havasu - CA", "Topock Gorge - CA", "Havasu Wilderness - CA"; Cibola "Colorado River & Levees - CA", "California Lands".
+  - Those units are in California under § 71.9 (Pacific, with DST) and California hunting law. In winter the California bank's clock is one hour behind the Arizona bank's; in summer they match. Not researched further (section 9).
+
+## 3. Per-game shooting hours (statewide)
+
+"Daylight" in this table means § 17-301's undefined "daylight hours" (section 1; recommended reading sunrise to sunset, ruling 1). "CO n" = Commission Order n as printed in the booklet.
+
+| Game | Open | Close | Status / source |
+|---|---|---|---|
+| Ducks incl. mergansers, coots, gallinules, white and dark geese incl. brant; scaup | 30 min before sunrise | sunset | **VERIFIED** [WF] PDF 5, CO 21 General Waterfowl: "SHOOTING HOURS: One-half hour before sunrise until sunset." Federal: [CFR20] § 20.117(f) "Shooting and hawking hours are from one-half hour before sunrise to sunset daily." |
+| Youth-only waterfowl (Feb. 6-7, 2027) | 30 min before sunrise | sunset | **VERIFIED** [WF] PDF 5, CO 21 Youth-Only: "SHOOTING HOURS: One-half hour before sunrise until sunset." |
+| Falconry-only waterfowl | 30 min before sunrise | sunset | **VERIFIED** [WF] PDF 6: "HAWKING HOURS: One-half hour before sunrise until sunset." |
+| Early teal | no season | | **VERIFIED absence**: CO 21 lists only the Oct. 23 general season and the Nov. 7 scaup season; "teal" occurs 0 times in [WF] and [DV], and once in [HR] (in "stealing"). |
+| Geese (separate rule) | same as ducks | | **VERIFIED**: geese are in the same CO 21 rows ([WF] PDF 5). No sunrise-only goose rule. |
+| Light goose conservation order | none | | **VERIFIED absence**: "conservation order" and "light goose" occur 0 times in [WF], [DV], [HR]. |
+| Common snipe | 30 min before sunrise | sunset | **VERIFIED** [WF] PDF 6, CO 22: "SHOOTING HOURS: One-half hour before sunrise until sunset." |
+| Mourning, white-winged, Eurasian collared dove; band-tailed pigeon; falconry dove | 30 min before sunrise | sunset | **VERIFIED** [DV] PDF 2: "Legal shooting and hawking hours are one-half hour before sunrise until sunset." The booklet covers CO 19 (dove, incl. the year-round Eurasian collared-dove season) and CO 20 (pigeon). It also says: "When state law differs from federal law, hunters must follow the more restrictive law." |
+| Sandhill crane (permit) | 30 min before sunrise | sunset | **VERIFIED** [HR] p. 63 (PDF 65), CO 24: "Shooting hours: one-half hour before sunrise until sunset." |
+| Rails, woodcock | no season | | **VERIFIED absence**: "woodcock" 0 hits in all three booklets; "rail" appears in [WF] only in the HIP species list. |
+| Crow | daylight | | **VERIFIED**: CO 14 [HR] p. 56 (PDF 58) lists "Sep 1 – Dec 31, 2026 … Crow" with no hours line; the statute governs. |
+| Deer, elk, pronghorn, bighorn sheep, bison, javelina, bear (all weapons) | daylight | daylight | **VERIFIED (by absence + statute)**: the CO 2, 5-9 tables in [HR] and the elk/pronghorn tables in [PE] carry no hours line (searched "hours", "sunrise", "sunset"); § 17-301(A) applies. |
+| Mountain lion | daylight | daylight | **VERIFIED** [HR] p. 47 (PDF 49) heading "Mountain Lion: Commission Order 10 / GENERAL (DAYLIGHT SHOOTING HOURS) MOUNTAIN LION". No day-long lion season in 2026-27 (searched "DAYLONG"). |
+| Turkey, fall and spring | daylight | daylight | **VERIFIED (absence)**: no hours line in CO 5 ([HR] pp. 34-35 (PDF 36-37)) or anywhere in [SP] (the 2026 spring edition). No noon close. The spring 2027 booklet was not read (section 5). |
+| Tree squirrel, cottontail, quail, chukar, dusky grouse, pheasant, jackrabbit, other birds and mammals | daylight | daylight | **VERIFIED (by absence + statute)**: CO 11, 12, 14-18 carry no hours line. |
+| Coyote, skunks, bobcat, foxes, ringtail, weasel, badger (general and shotgun-shot seasons) | daylight | daylight | **VERIFIED** [HR] p. 54 (PDF 56): "GENERAL (DAYLIGHT SHOOTING HOURS) PREDATORY & FUR-BEARING MAMMALS"; [HR] p. 55 (PDF 57): "LIMITED WEAPON-SHOTGUN SHOOTING SHOT (DAYLIGHT SHOOTING HOURS)". |
+| **Raccoon** (Aug. 1, 2026 – Mar. 31, 2027, statewide except refuges and Units 11M, 25M, 26M, 38M) | **any hour** | | **VERIFIED** [HR] p. 55 (PDF 57): "GENERAL (DAYLONG SHOOTING HOURS) PREDATORY & FUR-BEARING MAMMALS … Aug 1, 2026 – Mar 31, 2027 … Raccoon"; p. 54 (PDF 56) "Daylong means the 24-hour period between midnight and midnight." Note 125, p. 71 (PDF 73): "Raccoon may be taken at night with the aid of artificial light; however the light may not be attached to or operated from a vehicle." |
+| **Coyote, night** (Dec. 1, 2026 – May 31, 2027, listed units only) | **any hour** | | **VERIFIED** [HR] p. 55 (PDF 57): "Dec 1, 2026 – May 31, 2027 (3,29,30,32,127,129) 4A, 4B (north of Interstate 40), 5A, 5B, 8, 10, 12A, 12B, 13A, 13B, 15A, 15B, 15C, 15D, 16A, 17A, 17B, 18A, 18B, 19A, 19B, 20A, 31, 32, 42 and 44A … Coyote". Note 127: "coyotes may be taken at night with the aid of artificial light". Elsewhere coyote is daylight only. |
+| Raccoon pursuit-only (Jul. 1-31, 2026; Apr. 1 – Jun. 30, 2027) | no take | | **VERIFIED** [HR] p. 55 (PDF 57). No kill, so no hours shown. |
+| Falconry, non-migratory quarry (squirrel, cottontail, quail, pheasant) | daylight | | **VERIFIED (absence)**: falconry-only CO rows carry no hours line; only the migratory booklets state "hawking hours". |
+| Trapping | day or night | | **VERIFIED** [TR] PDF 2: "wildlife may be trapped day or night." Not a shooting rule. |
+
+## 4. Date-dependent exceptions (statewide)
+
+- **VERIFIED (absence): no noon or fixed-clock openers, no early closes, no weekday or Sunday closures, and no opening-day late start statewide.** **DISPUTED: see 11.5**
+  - "noon" occurs 0 times in [HR], [WF] and [DV]. The only clock times in [HR] are office, draw and check-station hours (e.g. R12-4-308's "8:00 a.m. to 8:00 p.m.", p. 104 (PDF 106)).
+  - "Sunday", "Saturday", "Monday" and "weekday" occur only in office hours, event listings and note 145.
+  - Hours are the same on every day of every season.
+- **VERIFIED: youth days keep adult hours** (CO 21 Youth-Only, quoted in section 3).
+- **VERIFIED: the night (day-long) windows are dated and scoped by Game Management Unit, not by county.**
+  - Raccoon is day-long Aug. 1 – Mar. 31.
+  - Coyote is day-long only Dec. 1, 2026 – May 31, 2027, and only in the 26 listed units (section 3). Units follow roads and rivers ([HR] R12-4-108 unit descriptions, from p. 87 (PDF 89)), so this is a non-county polygon scope.
+  - Outside those windows and units, the daylight rule governs.
+- **VERIFIED: Robbins Butte Wildlife Area youth dove closure** (a closure, not hours). [HR] note 145, p. 72 (PDF 74) and [DV] PDF 1: "Except for Department-sanctioned hunter event(s), the following area is closed to hunting from September 1 until the Monday morning following the youth-only dove hunt". [DV] PDF 2 gives the Robbins Butte youth-only dove hunt as "Sept. 5, 2026".
+- **No zone-scoped hours.** Waterfowl, snipe, dove and pigeon seasons are statewide single zones in 2026-27 ([WF] PDF 5 "Open areas Statewide"; [DV] PDF 1 "Statewide Early Dove Season"). **VERIFIED.**
+
+## 5. 2026-27 season dates
+
+All **VERIFIED** against the cited page unless marked.
+
+| Season | Dates | Source |
+|---|---|---|
+| Ducks, mergansers, coots, gallinules, geese (statewide) | Oct. 23, 2026 – Jan. 31, 2027 | [WF] PDF 5, CO 21 "Oct 23, 2026 – Jan 31, 2027" |
+| Scaup | Nov. 7, 2026 – Jan. 31, 2027 | [WF] PDF 5 |
+| Falconry-only waterfowl | Feb. 1-4, 2027 | [WF] PDF 6 "Feb 1 – 4, 2027" |
+| Youth-only waterfowl | Feb. 6-7, 2027 | [WF] PDF 5 |
+| Common snipe | Oct. 23, 2026 – Jan. 31, 2027 | [WF] PDF 6, CO 22 |
+| Dove, early / late | Sept. 1-15, 2026; Nov. 20, 2026 – Jan. 3, 2027 | [DV] PDF 1 "Sept. 1–15, 2026", "Nov. 20, 2026–Jan. 3, 2027" |
+| Eurasian collared-dove | Sept. 1, 2026 – Aug. 31, 2027 | [DV] PDF 1 |
+| Falconry-only dove | Sept. 16 – Nov. 1, 2026 | [DV] PDF 2 |
+| Band-tailed pigeon | Sept. 25 – Oct. 8, 2026 | [DV] PDF 1, CO 20 |
+| Sandhill crane (permit hunts) | Nov. 13, 2026 (archery) to Jan. 25, 2027; 3-day hunts | [HR] p. 63 (PDF 65), CO 24, hunts 9001-9018, 9501-9503 **DISPUTED: see 11.6** |
+| Quail (Gambel's, scaled, California) / Mearns' | Oct. 16, 2026 – Feb. 7, 2027 / Dec. 4, 2026 – Feb. 7, 2027 | [HR] CO 16, p. 59 |
+| Chukar; dusky grouse | Sept. 1, 2026 – Feb. 7, 2027; Sept. 1 – Nov. 8, 2026 | [HR] CO 17, 18 |
+| Tree squirrel (general) | Oct. 2, 2026 – Jan. 31, 2027 (Unit 31 all year; Unit 33 Sept. 1 – May 31) | [HR] CO 11, p. 51 |
+| Cottontail | Jul. 1, 2026 – Jun. 30, 2027 | [HR] CO 12, p. 53 |
+| Crow | Sept. 1 – Dec. 31, 2026 (listed units) | [HR] CO 14, p. 56 |
+| Predators (daylight) | coyote and skunks Jul. 1, 2026 – Jun. 30, 2027; bobcat, foxes, ringtail, weasel, badger Aug. 1, 2026 – Mar. 31, 2027 | [HR] CO 13, p. 54 |
+| Raccoon day-long / coyote day-long | Aug. 1, 2026 – Mar. 31, 2027 / Dec. 1, 2026 – May 31, 2027 | [HR] CO 13, p. 55 |
+| Mountain lion | Aug. 21, 2026 – May 31, 2027 | [HR] CO 10, p. 47 |
+| Fall turkey | archery nonpermit Aug. 21 – Sept. 10, 2026; shotgun hunts Oct. 2-8, 2026 (Unit 12A youth to Oct. 12) | [HR] CO 5, pp. 34-35 |
+| Deer, javelina, bighorn, bison, bear | many unit hunts, Aug. 21, 2026 – Jan. 31, 2027 (deer), with calendar-year archery and HAM javelina nonpermit seasons through Dec. 31, 2026 | [HR] CO 2, 6-9. Hours do not vary, so the unit tables are not reproduced. |
+| Elk and pronghorn 2026 | Aug. – Dec. 2026 unit hunts | [PE] (2026 edition) |
+| **Spring 2027 turkey, javelina, bison, bear** | **NOT READ.** [HR] p. 4 (PDF 6) says the spring booklet is "Available in early September" (draw "In October"), so it should exist, but I could not reach it: azgfd.com is blocked and the Internet Archive index of the S3 bucket holds no 2026/08-12 regulation PDF. No spring 2027 season is claimed here. | section 9 |
+| **2027 elk and pronghorn** | **Not yet published**: [HR] p. 4 "Pronghorn, elk … Available in early January". | VERIFIED schedule; booklet absent |
+
+Derived from the dates above: the waterfowl, dove and crane seasons fall partly in DST months elsewhere (Sept. 1 – Nov. 1, 2026). Arizona's clock does not change, so the shown hours need no DST step. **DISPUTED: see 11.7**
+
+## 6. Land with its own hours or closures
+
+### 6a. Land with different daily hours (drawn land)
+
+| Site | Rule | Legal cite | County / clock | GIS |
+|---|---|---|---|---|
+| **Havasu NWR, Pintail Slough Quota Hunt Area** | Waterfowl only **Wed, Sat, Sun**; waterfowl hunting **ends 2 p.m. MST**; out of the area by 3 p.m. MST | **VERIFIED** [CFR32] § 32.22(e)(1)(v)(E): "We allow waterfowl hunting on Wednesdays, Saturdays, and Sundays. Waterfowl hunting ends at 2 p.m. MST (Mountain Standard Time)." [HAV] (live): blind reservations via recreation.gov for 2026-27 in three windows; the youth-only weekend is "the first weekend after the hunt season". | AZ side (layer `State` "AZ"); county not in the layer (Mohave, **UNVERIFIED**). Clock MST, which is local Arizona time. | **VERIFIED** [FWSHU] layer 0, `Hunt_Unit_Name` "Pintail Slough", `Organization_Name` "Havasu National Wildlife Refuge", `State` "AZ", `Huntable` "Special Regulations Apply". Whole refuge: [FWSGIS] `ORGNAME` "HAVASU NATIONAL WILDLIFE REFUGE". |
+| **Cibola NWR, Hart Mine Marsh** | Entry only **10 a.m. – 3 p.m. MST, Oct. 1 – Mar. 14** (which caps hunting hours there) | **VERIFIED** [CFR32] § 32.22(d)(1)(iv): "The Hart Mine Marsh area is open to entry from 10 a.m. to 3 p.m. from October 1 through March 14." [CIB] brochure adds "MST". | AZ (`State` "AZ"); county **UNVERIFIED** (La Paz). MST. | **VERIFIED** [FWSHU] "Hart Mine Marsh", Cibola, AZ. |
+| **Cibola NWR, Unit 2 goose hunt** | Drawn blinds; access from the 4:30 a.m. MST draw on **Tue, Wed, Sat, Sun**, first Saturday after Thanksgiving to the end of goose season; 2026-27 blocks Nov. 28, 2026 – Jan. 31, 2027, none Dec. 12-13 | [CFR32] § 32.22(d)(1)(ii) "Hunters may only hunt during designated days and times" (**VERIFIED**; the days are not in the CFR). Days: [CIB] brochure (2023 PDF; current edition **UNVERIFIED**) and [CIB] 2026 permit: "Up to four, 2-day reservations blocks (Tuesday/Wednesday or Saturday/Sunday)". | AZ; MST. | **VERIFIED** [FWSHU] "Unit 2", Cibola, AZ. |
+| City, county and town parks and preserves opened to hunting | Hunt **only during posted park hours** | **VERIFIED** [HR] p. 105 (PDF 107), R12-4-321(B)(3): "Allow a person to take wildlife in a city, county, or town park or preserve only during the posted park or preserve hours." Opened parks are listed in CO notes (e.g. Maricopa: Lake Pleasant, White Tank Mountains, McDowell Mountain, Estrella Mountain; Pima: A-7 Ranch and others; [WF] notes 14, 18). | various; MST | No official park-hours layer found; the hours are posted, not published. |
+
+Refuge-wide: Bill Williams River, Buenos Aires, Cabeza Prieta, Havasu and Leslie Canyon refuges "prohibit night hunting from 1/2 hour after legal sunset until 1/2 hour before legal sunrise the following day" for upland and, at some, big game ([CFR32] § 32.22(a)(2)(v), (b)(2)(ii), (c)(2)(iii), (e)(2)(ii), (h)(2)(ii); **VERIFIED**). This is looser than the recommended sunrise–sunset state reading, so state hours bind on those refuges. Refuges are outside "statewide" ([ARS] § 17-101(A)(19): "'Statewide' means all lands except those areas lying within the boundaries of state and federal refuges, parks and monuments, unless specifically provided differently by commission order"). The Commission Orders open each refuge by name, so the day-long raccoon and coyote rows exclude refuges (section 3). **VERIFIED.**
+
+### 6b. Plain closures and access rules (summary)
+
+**VERIFIED** from [HR] pp. 106-107 (PDF 108-109), R12-4-802, unless noted.
+- Several state wildlife areas close by date:
+  - Roosevelt Lake WA: "Posted portions closed to hunting and all public entry from November 15 through February 15 annually" (also [WF] note 22).
+  - Willcox Playa WA: closed to hunting and entry Oct. 15 – Mar. 15.
+  - Whitewater Draw WA: posted portions closed to entry Oct. 15 – Mar. 15.
+  - Chevelon Creek WA: posted portions closed to waterfowl Oct. 1 – Feb. 15.
+  - Luna Lake WA: posted portions closed to all entry Feb. 15 – Jul. 31.
+- Two wildlife areas shut **parking and access areas** "from one hour after sunset to one hour before sunrise": Becker Lake and Fool Hollow Lake. That is an entry rule, not shooting hours. **DISPUTED: see 11.8**
+- Camp Navajo is closed to waterfowl, dove and pigeon ([WF] note 27; [DV] PDF 1).
+- City of Tucson Water properties are closed to waterfowl ([WF] note 23).
+- Military land needs access coordination or permits: Barry M. Goldwater Range and Florence Military Reservation ([WF] notes 8-9); Fort Huachuca is open only to post permit holders ([WF] PDF 2).
+- Hopi-owned ranches in Units 4A, 5A and 5B North are open by sign-in or written permission ([WF] note 24).
+- None of these changes the daily hours. No state wildlife area has its own shooting hours (searched R12-4-802 as printed in [HR] for "a.m.", "p.m.", "noon", "sunrise", "sunset" and weekday names).
+
+## 7. Validity and publication timing
+
+- **VERIFIED: the documents' own windows.**
+  - [HR]'s sunrise table is "July 1, 2026 — June 30, 2027". Its Commission Orders run from "Jul 1, 2026" to "Jun 30, 2027" (cottontail, predators, other birds and mammals) and include calendar-2026 nonpermit seasons.
+  - [WF] covers Oct. 23, 2026 – Feb. 7, 2027.
+  - [DV] covers Sept. 1, 2026 – Aug. 31, 2027 (the Eurasian collared-dove season).
+- **VERIFIED: licences run 365 days from purchase, not a fixed year.** [HR] p. 5 (PDF 7), note 1: "All licenses are valid 365 days from the date of purchase." Statute: [ARS] § 17-101(A)(13) "'License year' means the twelve-month period between January 1 and December 31, inclusive, or a different twelve-month period as prescribed by the commission by rule." Bag limits for big game run per **calendar year** (e.g. [HR] CO 5 turkey "One (1) turkey per calendar year").
+- **VERIFIED: publication schedule.** [HR] p. 4 (PDF 6):
+  - "Pronghorn, elk … Available in early January"
+  - "Deer, fall turkey, fall javelina, bighorn sheep, fall bison, Sandhill crane … Available in early May"
+  - "Spring javelina, spring turkey, spring bison, raptor capture … Available in early September"
+  - The 2026-27 booklets were uploaded on 2026-05-04 (S3 Last-Modified), matching "early May".
+- **Fit to REGS_2026 (Aug. 1, 2026 – Jul. 31, 2027):**
+  - The fall booklet ([HR]) and the bird booklets ([WF], [DV]) cover it.
+  - Spring 2027 hunts (turkey, javelina, bear, bison) fall inside it but their booklet was not read. Their hours would still be "daylight" unless that booklet says otherwise (the 2026 edition says nothing; [SP]).
+  - The 2027 elk and pronghorn booklet (early January 2027) will add 2027 hunts.
+- **UNVERIFIED: Commission Order amendments mid-year.** Not checked; the Commission agendas on S3 were seen in the archive index only.
+
+## 8. Official source list (pollable)
+
+1. AZGFD hunting regulations landing page: https://www.azgfd.com/hunting/regulations/ (lists every booklet; **blocked to automated fetch**, poll by hand or via its archive copies).
+2. Booklet PDFs (filenames change every year; the S3 path embeds the upload date):
+   - https://azgfd-portal-wordpress-pantheon.s3.us-west-2.amazonaws.com/wp-content/uploads/2026/05/04081122/2026-27-Arizona-Hunting-Regulations.pdf
+   - …/2026/05/04082841/2026-27-Waterfowl-and-Snipe-Regulations_web.pdf
+   - …/2026/05/04082836/2026-27-Dove-and-Pigeon-Regulations.pdf
+   - …/2026/05/04082322/2026-27-Trapping-Regulations.pdf
+   - …/2025/12/23143704/2026-Pronghorn-and-Elk-Regulations_251223.pdf (watch for the 2027 edition, early January)
+   - spring 2027 booklet (URL unknown; the 2026 one was …/2025/09/05122248/2026-Spring-Regulations_250908.pdf)
+3. A.R.S. § 17-301 https://www.azleg.gov/ars/17/00301.htm ; § 17-101 …/17/00101.htm ; § 1-215 …/1/00215.htm ; § 1-242 …/1/00242.htm
+4. Arizona Administrative Code Title 12, Ch. 4: https://apps.azsos.gov/public_services/Title_12/12-04.pdf (blocked; quarterly supplements)
+5. AZGFD hunt guidelines and proposed seasons page (where 2027 spring proposals were posted): https://www.azgfd.com/?p=764 (blocked; not opened)
+6. 49 CFR 71: https://www.ecfr.gov/current/title-49/subtitle-A/part-71
+7. 50 CFR 32.22 (Arizona refuges): https://www.ecfr.gov/current/title-50/chapter-I/subchapter-C/part-32/subpart-B/section-32.22
+8. 50 CFR 20 subpart K: https://www.ecfr.gov/current/title-50/chapter-I/subchapter-B/part-20/subpart-K
+9. FWS refuge hunting pages: https://www.fws.gov/refuge/havasu/visit-us/activities/hunting , https://www.fws.gov/refuge/cibola/visit-us/activities/hunting
+10. GIS: FWSInterest_Simplified_Authoritative/FeatureServer/0; FWS_National_Hunt_Units_2025-2026/FeatureServer/0 (and its yearly successor); BIA_AIAN_National_LAR/FeatureServer/0
+
+## 9. Open questions / not verified
+
+1. **What does "daylight hours" mean?** It is undefined in § 17-101 and in the rules I could read.
+   - § 1-215 defines "daytime" as sunrise to sunset.
+   - The booklet says "if you can see well enough to shoot safely, you are legal" and points to a sunrise/sunset chart.
+   - No Arizona document gives a 30-minute offset for non-migratory game.
+   - Options: (a) sunrise to sunset; (b) 30/30 like most states; (c) civil twilight.
+   - **Recommendation: (a) sunrise to sunset**, the stricter reading and the only one with statutory text behind it (§ 1-215), with a note that AZGFD's own wording may be read more loosely. Ask AZGFD in writing.
+2. **Phoenix table vs local sun.** The tables are not stated to be binding, and their corrections disagree (±9 in [HR], ±6 in [WF]/[DV]). Real local differences reach ~21 minutes (derived). **Recommendation:** local sun; do not implement the table.
+3. **Navajo Nation and Hopi clocks.** Is Navajo DST worth showing at all, given that state rules do not apply on tribal land? **Recommendation:** show Arizona (MST) times statewide, mark tribal land as "tribal rules apply" from the BIA layer, and add a note that the Navajo Nation keeps daylight time (after the hand download confirms it).
+4. **California units of Colorado River refuges** (Havasu, Cibola): California law and Pacific time with DST. **Recommendation:** out of scope for AZ; note only.
+5. **Cibola Unit 2 days and times**: is the 2023 brochure current? Only the 2026 permit form confirms Tue/Wed and Sat/Sun blocks. **Recommendation:** model as a weekday site rule only after a current brochure is read.
+6. **Crane, crow, falconry of non-migratory quarry**: crane and the migratory booklets state 30 min before sunrise; crow (federally a migratory bird) has no hours line and falls to "daylight". **Recommendation:** crow sunrise to sunset under ruling 1.
+7. **Spring 2027 booklet not read** (turkey, javelina, bear, bison dates and any hours text).
+8. **Live Administrative Code not read.** The absence of a "daylight hours" definition rests on archive copies ([AAC] Supp. 25-2; [LRB] Feb 2026, built from Supp. 24-01). R12-4-101 was amended after them per [HR] ("R12-4-101 — Amended").
+9. **Counties of the Havasu and Cibola sub-units** are not in the FWS layers (believed Mohave and La Paz).
+10. **Commission Order changes after May 2026** were not checked.
+
+**Needs hand download** (the official site refused automated fetches; nothing was bypassed):
+- https://www.azgfd.com/hunting/regulations/ (Cloudflare challenge; to confirm the live booklet links and find the 2027 spring booklet)
+- https://apps.azsos.gov/public_services/Title_12/12-04.pdf (Cloudflare challenge; current R12-4-101 and R12-4-802)
+- https://opvp.navajo-nsn.gov/260307-daylight-savings-times/ (JavaScript bot check; Navajo Nation DST statement)
+- https://www.azgfd.com/?p=764 (hunt guidelines and 2027 spring proposals)
+
+## 10. Engine fit
+
+I read the header comment and helpers (lines 1-90) and the KY and PA entries (lines 664-814) of `ducktyping/public/shooting-hours-states.js`, plus the `siteRules` handling near line 1093. Read-only.
+
+**Fits existing shapes**
+- `method: 'local'`, `fidelity: 'local'` (section 1, if ruling 1/2 go as recommended).
+- Migratory rule `SR(-30)`→`SS(0)`: waterfowl, snipe, dove, pigeon, crane, falconry waterfowl.
+  - Season windows: waterfowl `[D(2026,10,23), D(2027,1,31)]` plus youth `[D(2027,2,6), D(2027,2,7)]`.
+  - Dove `[[D(2026,9,1), D(2026,9,15)], [D(2026,11,20), D(2027,1,3)]]`.
+- "Daylight" rule for big game, lion, turkey, small game, crow and daylight predators: `SR(0)`→`SS(0)` under ruling 1 (or `SR(-30)`→`SS(30)` if ruled otherwise). One rule, with a note.
+- Raccoon (and, outside the coyote units, nothing): `none: true` with a note on the Aug. 1 – Mar. 31 day-long window.
+- No `adjust` entries are needed statewide: no openers, early closes or weekday rules (section 4).
+- Havasu Pintail Slough and Hart Mine Marsh: `siteRules` with `own: true` text, keyed to [FWSHU] hunt-unit polygons, like KY's `ky-refuge`.
+- `regs: REGS_2026`; `sources`/`watch` map onto section 8.
+
+**Needs something new**
+1. **`no-dst`.** `TZ_SHIFT` is a fixed offset from the Central clock (`MT: -60`), and the engine's Central clock follows U.S. DST. Arizona is UTC−7 all year: 60 minutes behind Central in winter and 120 in summer. A `tz: 'MST'` (no-DST) zone is needed, or a per-state flag.
+2. **`tribal-land`.** About 28% of the state is tribal ([HR] p. 18), where state hours do not apply. The Navajo Nation keeps DST (UNVERIFIED), inside a no-DST state, and the Hopi Reservation inside it does not. Needs a BIA-polygon "tribal rules apply" mask, plus a site clock if Navajo times are ever shown.
+3. **`zone-scoped-override`.** The coyote day-long window covers 26 Game Management Units (roads and rivers, not counties), and the raccoon window excludes Units 11M, 25M, 26M and 38M. `counties`/`exceptCounties` cannot express this. It needs GMU polygons, or note text only (as KY's coyote note does).
+4. **`weekday-site-closure`.** Pintail Slough waterfowl is Wed/Sat/Sun only and Cibola Unit 2 Tue/Wed/Sat/Sun. `siteRules` support only `weekdays: true` (Mon–Fri) and `except` dates, not a day list.
+5. **`site-tz-override`.** The California units of Havasu and Cibola are on Pacific time with DST. Out of scope unless California is added; note only.
+6. **Site clock window**: Hart Mine Marsh entry 10 a.m. – 3 p.m. MST is a fixed-clock open *and* close on a site. Expressible as `own: true` text now; a modelled site `open: CLOCK(10)` would be new.
+7. **Night-only windows** (`night-only-window`): none in Arizona. The day-long seasons add night hours; they never forbid daytime.
+
+## 11. Verification pass (independent, 2026-12-06)
+
+### What I opened and how
+
+- **Agency booklets.** I sent a HEAD request for each S3 URL in the source table. Each live ETag equals the MD5 of the saved copy, so [HR], [WF], [DV], [TR], [PE] and [SP] are byte-identical to the live files (Last-Modified 2026-05-04 for the four 2026-27 booklets, 2025-12-23 for [PE], 2025-09-05 for [SP]). I read them with `pdftotext` and `-layout`. I checked page by page with a script that splits on form feeds, and I read the footers on PDF 5-109: printed page = PDF page − 2.
+- **Landing page.** `www.azgfd.com/hunting/regulations/` and `apps.azsos.gov/.../12-04.pdf` both returned 403 to me as well. The Internet Archive's last 200 captures are 2026-06-17 (landing page) and 2025-08-08 (AAC). Later captures are 403.
+- **S3 bucket.** The bucket allows public listing. I listed `wp-content/uploads/2026/05` through `/12` with the standard S3 list request; no access control was involved. That listing turned up a newer Laws and Rules Book (below). It shows no re-upload of any 2026-27 booklet and no spring 2027 booklet. Almost nothing is uploaded after 2026-09-10 (October and December are empty), so the department may now host new files elsewhere.
+- **Statutes.** I re-fetched A.R.S. § 17-301, § 17-101, § 1-215 and § 1-242 live from azleg.gov. Each is the same size as the saved copy and the quoted text matches.
+- **eCFR.** I re-fetched 49 CFR 71, 50 CFR 32.22 and 50 CFR 20 subpart K at point-in-time 2026-12-03, the latest issue date the API offered. All three are byte-identical to the saved 2026-12-01 copies. I also read 50 CFR 20.133 (crows): it sets no hours.
+- **GIS layers.** I re-queried the FWS hunt-units 2025-2026 layer and the BIA LAR layer live. Both match the saved results. The FWS services folder still lists no 2026-27 hunt-unit service.
+- **FWS refuge pages.** The Havasu and Cibola pages were fetched live; they now 308-redirect to `/locations/...-national-wildlife-refuge/hunting`. The quoted text is present. The Cibola page still lists the brochure as "August 24, 2023".
+- **Sun times.** I recomputed sunrise and sunset with the NOAA spreadsheet algorithm (zenith 90.833°, UTC−7) for Phoenix, Teec Nos Pos, Portal, San Simon, Beaver Dam and Yuma. I also recomputed the DST dates and the weekdays.
+- **Not saved.** I also read the agency's 2026-2030 Reptile and Amphibian Regulations (S3, linked from the archived landing page). That copy is in my scratchpad only.
+
+### Disputed claims
+
+1. **§1, "no document makes either table binding. None of [HR], [WF], [DV], [SP] or [PE] uses 'legal' or 'shall' about the tables."**
+   - Source: [HR] p. 21 (PDF 23) ties "legal" to the chart: "Legal shooting time is during daylight hours (see sunrise-sunset chart on page 25) or as prescribed by the Commission".
+   - Whether this makes the chart binding is a matter of reading. But the "absence of 'legal'" claim is wrong as worded, and it weakens the case in ruling 2 for ignoring the table.
+2. **§1, "The only hours text is: [p. 21, crane line, DAYLIGHT/DAYLONG headings]; [SP] and [PE] contain no hours statement at all."** The 30-minute absence itself is confirmed. The list of "only" hours text is not complete:
+   - [HR] p. 76 (PDF 78), "Take Wildlife During Closed Season, After Legal Hours or with Aid of Artificial Light": "Hunters cannot use lighted sight pins or other artificial light sources to extend legal shooting hours."
+   - [HR] notes 117 and 120, p. 71 (PDF 73); note 137, p. 72 (PDF 74); and the CO 2 special regulation, p. 31 (PDF 33): units or zones "will close … at sundown the Wednesday immediately following".
+   - [SP] note 117 (PDF 27) carries the same bear "closed at sundown the Wednesday immediately following" text, so [SP] is not free of hours statements.
+3. **§2, "§ 71.7 does not mention Arizona (searched; it names New Mexico only in a railroad-changing-point clause)."**
+   - eCFR 49 CFR 71 (2026-12-03): the railroad changing-point clause ("Tucumcari, New Mexico … Sixela, New Mexico … Clovis, New Mexico") is in **§ 71.6**, not § 71.7.
+   - § 71.7(e), "Oklahoma-Texas-New Mexico", does name New Mexico as a boundary: "to the southeast corner of the State of New Mexico; thence westerly along the Texas-New Mexico boundary".
+   - Arizona appears only in § 71.9(b). The conclusion (all of Arizona is Mountain, no county split) stands.
+4. **§2, "[HR] … (p. 3 (PDF 5) '11:59 p.m. (Arizona time)')".**
+   - p. 3 (PDF 5) reads "at 11:59 p.m. Arizona time." with no parentheses.
+   - The quoted form is on p. 4 (PDF 6): "Deadline 11:59 p.m. (Arizona time)".
+   - Citation slip only.
+5. **§4, "VERIFIED (absence): no noon or fixed-clock openers, no early closes, no weekday or Sunday closures … Hours are the same on every day of every season."** Three harvest-limit rules end the season early at sundown on a Wednesday, a date not known in advance:
+   - [HR] p. 31 (PDF 33), CO 2 archery-only deer nonpermit-tag special regulation, repeated as note 137, p. 72 (PDF 74): "that unit will close to archery deer hunting at sundown the Wednesday immediately following for the remainder of the archery deer hunting season."
+   - Note 117, p. 71 (PDF 73), bear: "the unit(s) will be closed at sundown the Wednesday immediately following."
+   - Note 120, p. 71 (PDF 73), lion: "that zone will close to take at sundown the Wednesday immediately following".
+   - The search terms used ("Sunday", "Saturday", "Monday", "weekday") miss "Wednesday" and "sundown".
+   - Effect on the engine: the daily window is unchanged under a sunrise–sunset reading. But a "Wednesday sundown, after the harvest limit is reached" season-end needs at least note text, and a hard stop at sundown if ruling 1 goes 30/30.
+6. **§5, sandhill crane row cited to "[HR] p. 63 (PDF 65), CO 24, hunts 9001-9018, 9501-9503".**
+   - The CO 24 hunt table (9001-9018, 9501-9503, Nov. 13, 2026 – Jan. 25, 2027) is on p. 64 (PDF 66).
+   - p. 63 (PDF 65) holds the legal requirements and the hours line.
+   - The dates are correct; the citation is off by one page.
+7. **§5 derived, "the waterfowl, dove and crane seasons fall partly in DST months elsewhere (Sept. 1 – Nov. 1, 2026)".**
+   - DST ends Nov. 1, 2026 (first Sunday in November, per 49 CFR 71.2(a); recomputed).
+   - The first crane hunt opens Nov. 13, 2026 ([HR] p. 64), so crane does not overlap DST.
+   - Waterfowl (Oct. 23 – Nov. 1), dove (Sept. 1-15), falconry dove and band-tailed pigeon do overlap.
+   - The conclusion (no DST step for Arizona) stands.
+8. **§6b, "Two wildlife areas shut parking and access areas 'from one hour after sunset to one hour before sunrise'."** R12-4-802, [HR] p. 106 (PDF 108), is wider than that:
+   - Becker Lake: "The Becker Lake boat launch access road and parking areas along with any other posted portions of the wildlife area will be closed to all public entry".
+   - Fool Hollow Lake: "The parking area adjacent to Sixteenth Avenue and other posted portions of the wildlife area will be closed to all public entry daily … except for anglers possessing a valid fishing license".
+   - It is still an entry rule, not shooting hours. Minor.
+
+Arithmetic I re-ran that held:
+- Phoenix Dec. 2: 7:15 / 5:20 against table 7:15 / 5:20.
+- Teec Nos Pos sunset −20.5 to −21.2 min in December; sunrise −21.7 min on June 23.
+- Portal sunrise −15.6 min and San Simon −14.3 min in December.
+- Beaver Dam sunrise +15.9 to +16.6 min in December.
+- Yuma +8 to +12 min.
+- Bird tables: all 30 rows in [WF] and in [DV] are exactly CENTRAL ± 6 minutes. CENTRAL equals the Phoenix table on Sept. 30, Nov. 25 and Dec. 30.
+- DST dates: 2026-03-08 / 2026-11-01 and 2027-03-14 / 2027-11-07.
+- The coyote day-long list has 26 units. Cibola Unit 2 blocks start Sat. Nov. 28, 2026, the Saturday after Thanksgiving.
+
+### Claims I could not re-open live (not disputes)
+
+- **[LAND] landing page.** `azgfd.com/hunting/regulations/` returned 403 (Cloudflare challenge). So I could not confirm on the live page that it still links these booklets or that it lists a spring 2027 booklet. The only evidence is the 2026-06-17 archive copy and the S3 identity checks.
+- **[AAC] live.** `apps.azsos.gov` Title 12 Ch. 4 returned 403. The newest archive capture with content is 2025-08-08 (Supp. 25-2, the saved copy). A newer Supplement cannot be ruled out.
+- **[CIB] brochure.** That the 2023 brochure is current remains open. The live page still links it, but the 2026 permit form describes a mail-in lottery for 2-day blocks rather than the brochure's day-of 4:30 a.m. draw.
+
+### Omissions (hours rules in the official sources that the sheet does not carry)
+
+1. **Wednesday-sundown harvest closures** for archery-only deer (CO 2 and note 137), bear (note 117, also in [SP]) and mountain lion zones (note 120). See 11.5.
+2. **[HR] p. 76 (PDF 78):** "Hunters cannot use lighted sight pins or other artificial light sources to extend legal shooting hours", in the "After Legal Hours" paragraph citing A.R.S. 17-309(A)(10) and 17-301(A).
+3. **R12-4-208 (guide license).** "Daylight hours" also appears here: "Hold wildlife at bay other than during daylight hours, unless a Commission Order authorizes the take of the species at night". It is in [AAC] and the July 2026 Laws and Rules Book, and in [HR] p. 97 (PDF 99). §1 names only R12-4-303. Like R12-4-303, it gives no definition.
+4. **50 CFR 32.22(a)(1)(iv), Bill Williams River NWR:** "Hunters may enter the refuge 1/2 hour before legal sunrise and must leave the refuge no later than 1/2 hour after legal sunset." Paragraphs (a)(2)(i) and (a)(3)(i) apply it to upland and big game hunting by reference. §6 lists this refuge only for the night-hunting ban.
+5. **[CIB] brochure, Island Unit:** "During the Arizona 10-day general deer hunting season, hunter access is permitted 4:30 a.m. MST to one hour after sunset." It also says Unit 2 is "closed to hunters the second weekend of December" (youth camp).
+6. **[HR] note 28, p. 67 (PDF 69):** "Areas of public or private land within or surrounded by the Navajo Nation are included as part of the open area for this hunt number." So state-rule hunting does happen on non-tribal land inside the Navajo Nation. That cuts against §2's "the Navajo DST question matters only to a hunter on tribal land". Clock notes there may need care.
+7. **Reptiles**, 2026-2030 Reptile and Amphibian Regulations (S3 Last-Modified 2026-04-13):
+   - "Reptiles may be taken day or night."
+   - R12-4-304(F): "Shall not use firearms at night".
+   - Probably out of scope for the app, but it is an hours rule the sheet does not mention.
+8. **[HAV] live page:** AZGFD holds "a youth hunter education hunt camp at Pintail Slough the first full weekend of January. Blind reservations will not be available for those dates." This is a date closure on a §6a site, not an hours rule.
+9. **[HR] note 2, p. 65 (PDF 67):** listed refuges "are open to hunting as permitted by refuge regulations when Commission Order opens a hunt and the hunt occurs in their respective game management units". Refuges are opened by note as well as by name. The day-long raccoon and coyote rows do not carry note 2, so §6's conclusion holds.
+
+Searches of [HR], [WF], [DV], [SP], [PE], [TR], [AAC] and both Laws and Rules Books for "noon", "Sunday", "a.m."/"p.m.", "daylight", "sunrise"/"sunset" and "legal hours"/"hunting hours" turned up nothing else beyond what the sheet already has, apart from the items above. Office, draw, check-station (R12-4-308) and event hours are not hunting hours.
+
+### Edition check per main source
+
+| Key | Live check | In force? |
+|---|---|---|
+| [HR] | Live S3 ETag = saved MD5; Last-Modified 2026-05-04; footer "2026-2027"; no re-upload in the bucket listing | Yes, as far as can be seen. The landing page is blocked. |
+| [WF], [DV], [TR] | Live S3 ETag = saved MD5; Last-Modified 2026-05-04 | Yes, as far as can be seen |
+| [PE] | Live S3 ETag = saved MD5; 2026 edition | Yes for the 2026 hunts. The 2027 edition is due early January 2027. |
+| [SP] | Live S3 ETag = saved MD5; spring **2026** edition | **No.** It is last year's. The spring 2027 booklet should have been out since early September ([HR] p. 4) but is in neither the S3 listing nor the Internet Archive. |
+| [LRB] | Saved Feb 2026 file now 404 | **No, superseded.** The July 2026 edition (`26-0723-Law-and-Rules-Book.pdf`, S3 Last-Modified 2026-07-23, 354 pp., "July 2026 Edition", still "Supplement 24-01") is saved as `AZGFD-Laws-and-Rules-Book-20260723-live.pdf`. Same "daylight" result: no definition; uses in 17-301, R12-4-208 and R12-4-303 only. |
+| [AAC] | Live 403; archive Supp. 25-2 (2025-08-08) | **Unconfirmed.** |
+| [ARS] | Live pages identical | Yes |
+| [CFR49], [CFR32], [CFR20] | eCFR 2026-12-03 identical to the saved 2026-12-01 copies | Yes |
+| [FWSHU] | 2025-2026 service still the latest listed | Yes (no successor published) |
+| [HAV], [CIB] page | Live, same text | Yes. The [CIB] brochure is dated 2023. |

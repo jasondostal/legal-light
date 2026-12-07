@@ -1,0 +1,331 @@
+# Texas: legal hunting/shooting hours, 2026-27 regulation year
+
+Researched 2026-12-06. Every point is tagged **VERIFIED** (I opened the cited official source in this session; URL, page or section and a short verbatim quote given) or **UNVERIFIED**. My own arithmetic (date formulas, geography) is marked "derived" and is never VERIFIED on its own.
+
+## Sources and how they were read
+
+All files are saved under `shooting-hours-sources/TX/` (filename -> URL). HTML pages were read as text; PDFs with `pdftotext`.
+
+- **[PWC62]** `PWC_ch62.htm` -> https://tcss.legis.texas.gov/resources/PW/htm/PW.62.htm . Parks and Wildlife Code ch. 62, served by the Legislature's statutes site (statutes.capitol.texas.gov loads its chapter files from this host). Same host for `PWC_ch1.htm`, `PWC_ch42.htm`, `PWC_ch61.htm`, `PWC_ch63.htm`, `PWC_ch64.htm`, `PWC_ch65.htm`, `PWC_ch71.htm`, `PWC_ch81.htm` (…/PW.<n>.htm).
+- **[GOV312]** `GovCode_ch312.htm` -> https://tcss.legis.texas.gov/resources/GV/htm/GV.312.htm (Government Code §312.016, standard time). **[HB1393]** `TXLeg_89R_HB1393_enrolled.htm` -> https://capitol.texas.gov/tlodocs/89R/billtext/html/HB01393F.htm .
+- **[TAC]** 31 TAC ch. 65, read from the Secretary of State's TAC viewer (https://texas-sos.appianportalsgov.com/rules-and-meetings?interface=VIEW_TAC_SUMMARY&recordId=…). The viewer is a JavaScript app; I fetched its JSON responses with plain curl (no login, no challenge) and extracted the rule text. Saved as `TAC_31-65.<n>_portal.json` (raw response) and `TAC_31-65.<n>.html` (the extracted rule text plus source note, **my extraction, not a file the SOS serves**). Sections read: 65.3, 65.9, 65.11, 65.38-65.66 (game animals, deer, turkey, upland), 65.190-65.204 (Public Hunting Proclamation), 65.276 (falconry), 65.309-65.320 (Migratory Game Bird Proclamation). Edition: source notes show the migratory sections (65.314-65.320) "amended to be effective August 17, 2026, 51 TexReg 5444"; 65.3 and 65.64 "effective July 1, 2026, 51 TexReg 4193"; 65.42 last "effective September 29, 2026, 51 TexReg 6751"; 65.313 last amended "September 1, 2019, 44 TexReg 4063". Viewer queried "as of" 12/06/2026.
+- **[OA-web]** TPWD *Outdoor Annual* web pages (the agency's own regulations publication), each headed "Valid Sep. 1, 2026 through Aug. 31, 2027." or "2026-2027 Seasons & Regulations": `OA_definitions.html` -> https://tpwd.texas.gov/regulations/outdoor-annual/hunting/general-regulations/definitions ; `OA_migratory_general-rules.html` -> …/hunting/migratory-game-bird-regulations/general-rules ; `OA_2026-2027-hunting-season-dates.html` -> …/hunting/2026-2027-hunting-season-dates ; `OA_nongame-and-other-species.html` -> …/hunting/nongame-and-other-species ; `OA_fur_general-regulations.html`, `OA_fur_definitions.html`, `OA_fur_seasons-bag-limits.html` -> …/hunting/fur-bearing-animal-regulations/{general-regulations,definitions,seasons-bag-limits} ; `OA_new-this-year-hunting.html` -> …/hunting/new-this-year-hunting ; `OA_means-and-methods.html`, `OA_restricted-areas-in-counties.html` -> …/hunting/general-regulations/… ; species pages `OA_animal_<species>.html` -> https://tpwd.texas.gov/regulations/outdoor-annual/regs/animals/<species> (20 pages) ; `OA_seasontype_falconry.html` -> …/regs/season-types/falconry .
+- **[OA-PDF]** `TPWD_hunting-regulations_pwd_bk_l2000_1170a.pdf` -> https://tpwd.texas.gov/documents/237/pwd_bk_l2000_1170a.pdf (linked as "Hunting Regulations PDF" from https://tpwd.texas.gov/regulations/outdoor-annual/printable via a redirect from /publications/pwdpubs/media/pwd_bk_l2000_1170a.pdf). 26 PDF pages (two printed pages per PDF page); PDF Title "TPWD Outdoor Annual Regulations 2026 - 2027", created 2026-11-20; cover "SEPTEMBER 1, 2026 – AUGUST 31, 2027", imprint "PWD BK L2000-1170a (8/26)". Cited by PDF page.
+- **[MB]** `TPWD_MapBooklet_PublicHuntingLands_2026-27_pwd_bk_w7000_0112a.pdf` -> https://tpwd.texas.gov/publications/pwdpubs/media/pwd_bk_w7000_0112a.pdf (67.6 MB, 179 pp; PDF Title "2026-27 Public Hunting Lands Map Booklet", created 2026-07-01, modified 2026-09-24). Linked as "2026-27 Map Booklet" from https://tpwd.texas.gov/huntwild/hunt/public/annual_public_hunting/ (`TPWD_annual_public_hunting.html`). Unit pages are images; I rendered and read them. Cited as PDF page [printed page].
+- **[ADOPT]** `TPWC_2026-03-26_item3_statewide_migratory_adoption.html` -> https://tpwd.texas.gov/business/feedback/meetings/2026/0326/agenda/item.phtml?item=3 ; `TPWC_2026-03-26_meeting_agenda.html` -> https://tpwd.texas.gov/business/feedback/meetings/2026/0326/agenda/ .
+- **[REL26]** `TPWD_release_20260401b.html` -> https://tpwd.texas.gov/newsmedia/releases/?req=20260401b (Apr. 1, 2026). **[REL24]** `TPWD_release_20240416b.html` -> https://tpwd.texas.gov/newsmedia/releases/?req=20240416b (Apr. 16, 2024).
+- **[CFR49]** `eCFR_49CFR71_2026-12-03.xml` -> https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-49.xml?part=71 . **[CFR50]** `eCFR_50CFR32.62_2026-12-03.xml` -> https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-50.xml?part=32&section=32.62 (last amended "91 FR 56359, Sept. 1, 2026").
+- **[GIS]** `GIS_TPWD_PublicHuntLocatorMap_layer9_{meta,query}.json` -> https://tpwd.texas.gov/server/rest/services/Wildlife/TPWD_PublicHuntLocatorMap/MapServer/9 ; `GIS_TPWD_WMA_Boundaries_{meta,query}.json` -> https://services1.arcgis.com/1mtXwieMId59thmg/arcgis/rest/services/WMA_Boundaries_4PublicDistribution/FeatureServer/0 ; `GIS_FWS_Interest_TX_refuges_query.json` -> https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0 .
+
+Not reachable: the old Texas Register HTML archive (sos.state.tx.us/texreg/archive/…) now 301-redirects to a generic page; the Feb. 20, 2026 proposal and Aug. 2026 adoption notices were not read in the Register itself (the adopted text was read in the TAC instead). The TPWD proposal page `…/public_comment/proposals/202603_statewide_hunting_and_migratory_game_bird.phtml` now serves an empty shell. Nothing refused an automated fetch.
+
+Legal hierarchy: the Parks and Wildlife Code and 31 TAC are the legal text; the Outdoor Annual is TPWD's own summary of them.
+
+---
+
+## 1. How Texas turns the sun into legal time
+
+**Short answer: bare "sunrise"/"sunset" in statute and rule; the agency guide says "official sunrise" and points hunters to location-based calculators (NOAA, sunrisesunset.com). No table, no reference city, no zones, no twilight. Model: local sun at the hunter's spot. Confidence: high.**
+
+- **VERIFIED: the statute fixes the outer limit for all game.** [PWC62] Sec. 62.004 "HUNTING AT NIGHT": "No person may hunt any wild bird, wild game bird, wild fowl, or wild game animal protected by this code at any season of the year between one-half hour after sunset and one-half hour before sunrise." No definition of sunrise/sunset in [PWC62] or PWC ch. 1 (searched both for "sunrise", "sunset").
+- **VERIFIED: the migratory rule.** [TAC] §65.313(c): "Shooting hours for migratory game birds are from one-half hour before sunrise to sunset, except during the special white-winged dove season." (The exception is moot for 2026-27, section 4.)
+- **VERIFIED (absence): the Statewide Hunting Proclamation sets no daily hours of its own.** Searched the text of §§65.3, 65.9, 65.11, 65.38-65.66 for "sunrise", "sunset", "hour", "noon": the only hits are alligator line-set rules (§65.11) and 24-hour reporting. So the 30/30 window for game animals and upland birds rests on PWC 62.004. **DISPUTED: see 11.1**
+- **VERIFIED: the guide's wording.** [OA-web] definitions page: "Legal shooting hours for all game animals and nonmigratory (upland) game birds — The period from one-half hour before official sunrise to one-half hour after official sunset. For information on sunrise/sunset hours: visit Sunrise Sunset Calendars" (link to http://sunrisesunset.com/USA/Texas). [OA-PDF] PDF p. 24 prints the same definition with "sunset hours: tpwd.texas.gov/oa/sun", which redirects to `http://www.sunrisesunset.com/USA/Texas/` (checked). [OA-web] migratory general rules: "Shooting Hours / One-half hour before sunrise to sunset. / See Sunrise/Sunset Computations." linking https://www.esrl.noaa.gov/gmd/grad/solcalc/sunrise.html .
+- **VERIFIED (absence): no table.** Searched [OA-PDF] (26 pp.), [MB] text layer and all [OA-web] pages for "table", "sunrise", "sunset": the only tables are "County Listings" tables (bag limits); no sunrise/sunset table, no reference city, no longitude correction.
+- **UNVERIFIED (inference): "official sunrise" means sunrise at the hunter's location** by the standard (USNO/NOAA) definition. Both linked tools compute for a chosen location; nothing defines "official".
+- **Guide vs law:** they agree on the instants (30/30 and 30/sunset). The only wording gap is "official"; recommend local sun either way.
+
+## 2. Time zones
+
+- **VERIFIED: the Central/Mountain line.** [CFR49] §71.7(e) "Oklahoma-Texas-New Mexico": "…thence westerly along the Texas-New Mexico boundary to the east line of Hudspeth County, Tex.; thence southerly along the east line of Hudspeth County, Tex., to the boundary between the United States and Mexico." §71.7(g): municipalities on the line are Mountain.
+- **Derived, UNVERIFIED (geography, not stated in the CFR): Mountain-time counties = El Paso and Hudspeth.** They are the only Texas counties west of Hudspeth's east line. No county is split. The other 252 counties are Central.
+- **VERIFIED: state law describes the Mountain region by history, not by county.** [GOV312] §312.016(b): "The standard time in a region of this state that used mountain standard time before June 12, 1947, is the time at the 105th meridian…".
+- **UNVERIFIED: places keeping the "other" clock.** Guadalupe Mountains National Park (Culberson County, legally Central) is commonly said to keep Mountain time; not checked, and there is no hunting there.
+- **VERIFIED: Texas observes DST now.** TPWD's agenda [ADOPT] lists "Thursday, March 26, 2026 at 9:00 a.m. CDT". [GOV312] §312.016(d) (year-round DST, "Texas Time") is printed as effective "only if the United States Congress enacts legislation" ([HB1393] Sec. 2(b): "If the United States Congress does not enact legislation … this Act has no effect"). So: seasonal DST in both zones for 2026-27; watch for federal action.
+- **VERIFIED: a statute names the clock for every rule.** [GOV312] §312.016(c): "Unless otherwise expressly provided, a reference in a statute, order, or rule to the time in which an act shall be performed means the appropriate standard time as provided by this section." Read literally, a "noon" close during DST would be 1 p.m. CDT. Ruling needed (open question 3). Sun-based hours are unaffected. **DISPUTED: see 11.2**
+- **VERIFIED (absence): no statewide rule with a fixed clock time** in the [TAC] sections read (subch. A §§65.3-65.66 listed above, subch. N §§65.309-65.320) for 2026-27 (searched "noon", "a.m.", "p.m."; the only hit is §65.313(c)'s dead white-winged clause, section 4). Subch. A §§65.5-65.8, 65.10, 65.19-65.33 were not fetched. The fixed clocks are all on specific land (section 6), all in Central-time counties.
+
+## 3. Per-game shooting hours (statewide)
+
+| Game | Open | Close | Status / source |
+|---|---|---|---|
+| Ducks, coots, mergansers, geese (regular, youth, veteran/active-duty days) | 30 min before sunrise | sunset | **VERIFIED** [TAC] §65.313(c); [OA-web] duck and goose pages "Legal Shooting Hours / From one-half hour before sunrise to sunset."; [OA-PDF] PDF pp. 12-13 "Shooting hours are from one-half hour before sunrise to sunset." |
+| September teal (Sept. 19-27, 2026) | **30 min before sunrise** (no sunrise-only rule) | sunset | **VERIFIED** [OA-web] teal page "From one-half hour before sunrise to sunset."; [TAC] §65.313(c) has no teal exception (searched). |
+| September Canada goose, Eastern Zone (Sept. 12-27, 2026) | 30 min before sunrise | sunset | **VERIFIED** [TAC] §65.313(c), §65.316(c). |
+| Light goose conservation order | **none in Texas** | | **VERIFIED absence**: [REL24] "Eliminate the Light Goose Conservation Order from both eastern and western zones"; no conservation order in [TAC] §65.316 or the [OA-web] season table (searched "conservation"). Light geese are hunted only in the regular season. |
+| Doves (all three zones, incl. South Zone from Sept. 1) | 30 min before sunrise | sunset | **VERIFIED** [TAC] §65.313(c) + §65.314 (no special white-winged season remains); [OA-web] dove page; [OA-PDF] PDF p. 12. No noon opener (section 4). |
+| Sandhill crane | 30 min before sunrise | sunset | **VERIFIED** [TAC] §65.313(c); [OA-PDF] PDF p. 13 (crane section). |
+| Rails, gallinules, moorhens, snipe, woodcock | 30 min before sunrise | sunset | **VERIFIED** [OA-web] rails, snipe and woodcock pages "One-half hour before sunrise to sunset."; [TAC] §65.313(c). |
+| Falconry, migratory birds | 30 min before sunrise | sunset | **VERIFIED** [OA-web] falconry page "from one half hour before sunrise to sunset during open seasons listed herein and during the following Falconry Seasons". |
+| Falconry, game animals and non-migratory game birds | statute 30/30 | | **VERIFIED** [TAC] §65.276(a)(1) "Open season: September 1 - August 31." (no hours); hours then come from PWC 62.004 (inference, UNVERIFIED as a reading). |
+| White-tailed and mule deer, pronghorn, javelina, desert bighorn sheep, squirrel (all "game animals") | 30 min before sunrise | 30 min after sunset | **VERIFIED** [PWC62] 62.004; game animals listed in PWC 63.001(a): "mule deer, white-tailed deer, pronghorn antelope, desert bighorn sheep, gray or cat squirrels, fox squirrels or red squirrels, and collared peccary or javelina"; [OA-web] definitions (quoted section 1). Same every season and weapon. |
+| Turkey, fall and spring (incl. youth) | 30 min before sunrise | 30 min after sunset | **VERIFIED** turkey is a game bird (PWC 64.001: "Wild turkey, …"); 62.004 + [OA-web] definition for "nonmigratory (upland) game birds". §65.64 sets no hours and no midday close (searched). §65.9(c): "The hunting of roosting turkey is unlawful." |
+| Quail, pheasant, chachalaca | 30 min before sunrise | 30 min after sunset | **VERIFIED** same basis (PWC 64.001 lists them as game birds). |
+| Lesser prairie chicken | no season | | **VERIFIED** [TAC] §65.56 "There is no open season for lesser prairie chicken." |
+| Alligator | 30 min before sunrise | sunset | **VERIFIED** [OA-PDF] PDF p. 9 "LAWFUL HUNTING HOURS: One-half hour before sunrise to sunset."; [TAC] §65.11 line-set limits "From sunset to one-half hour before sunrise". |
+| Rabbits and hares | **no hours on private land**; daylight (30/30) on TPWD public hunting lands | | **VERIFIED** [OA-web] nongame page lists "Rabbits and Hares" as nongame: "There are no closed seasons, bag limits or possession limits; and, they may be hunted at any time by any lawful means or methods on private property." [MB] PDF p. 13 (public land, quoted section 6). |
+| Coyote, bobcat, mountain lion and other nongame | no hours (day or night) on private land | | **VERIFIED** [OA-web] nongame page (same quote; list includes "Bobcats", "Coyotes", "Mountain lions"). [OA-web] fur definitions: "Coyotes and Bobcats are not classed as fur-bearing animals". |
+| Furbearers (badger, beaver, fox, mink, muskrat, nutria, opossum, otter, raccoon, ringtail, skunk) | no hours; **night with a light allowed on private land** | | **VERIFIED** [OA-web] fur general regulations: "Furbearers may be hunted at night on private property with the aid of an artificial light." and "There is no closed season for recreational harvest." |
+| Feral hogs, exotics (axis, aoudad, nilgai, elk, etc.) | no hours on private land | | **VERIFIED** [OA-web] nongame page: "On private property, there are no required means and methods of take, state bag or possession limits, or closed seasons (hunting hours) on exotic animals"; elk is named as an exotic. Feral hogs are daylight-only on public hunting land ([MB] PDF p. 13). |
+| Black bear | no season | | **VERIFIED** [OA-web] nongame page: "They are protected and cannot be hunted or killed." |
+| Crow | **no Texas season found** | | **VERIFIED absence** in the downloaded [OA-web] pages, [OA-PDF] and [TAC] (searched "crow"); the only hit is PWC 64.002(c), which lets crows be controlled without a permit when depredating. Whether a federal-framework crow season exists for Texas: **UNVERIFIED** (50 CFR 20.133 not opened). |
+
+**Night hunting**, VERIFIED: legal for nongame and exotics on private land ([OA-web] nongame "at any time"), and for furbearers with a light on private land. 62.005 bars lights only for "a game animal or bird" ([PWC62]: "no person may hunt a game animal or bird protected by this code with the aid of an artificial light"). Described in text only, per standing ruling.
+
+## 4. Date-dependent exceptions (statewide)
+
+- **VERIFIED: Special White-winged Dove Days (South Zone, noon to sunset) are gone for 2026-27.** [REL26]: the South Zone change will "eliminate the Special White-winged Dove Days, and institute standardized daily bag limits and shooting hours across all days in the South Zone." [OA-web] new-this-year: "Elimination of Special White-winged Dove Days." [TAC] §65.314 (eff. Aug. 17, 2026) has only the three zone seasons and no special area (zone (3) is now plain "South Zone").
+- **VERIFIED, stale text left behind (two places):** [TAC] §65.313(c) still says "In the special white-winged dove zone during the special white-winged dove season, shooting hours are from noon to sunset." (not amended since 2019). [OA-web] definitions still says "except during the Special Whitewinged Dove Days (noon to sunset)". With no such season in §65.314, both are dead letters for 2026-27 (open question 2). [OA-PDF] (Nov. 2026) does not repeat the migratory definition (searched).
+- **VERIFIED (absence): no teal sunrise start, no opening-day late start, no Sunday or weekday closure, no statewide noon close** for any species. Searched the [TAC] sections read (subch. A and N, see section 2), [OA-PDF] and the 20 [OA-web] species pages for "noon", "Sunday", "a.m.", "p.m.".
+- **VERIFIED: youth-only and veteran/active-duty waterfowl days use the ordinary waterfowl hours** ([TAC] §65.313(c) applies to all migratory seasons; §65.317 sets dates only).
+- **County-scoped differences are dates, not hours.** E.g. turkey zones (§65.64), "doe days" in 21 Post Oak Savannah counties ([REL26]), muzzleloader in 90 counties. Hours never change by county.
+
+## 5. 2026-27 season dates
+
+All **VERIFIED** from [OA-web] season-dates page and, for migratory birds, the adopted [TAC] text; "✓" = I also checked against the TAC formula (derived).
+
+**Zones (VERIFIED, [TAC]):** dove zones §65.314(a) (North / Central / South; South Zone line "International Toll Bridge in Del Rio … U.S. Highway 90 to State Loop 1604 … Interstate Highway 10 … to the Texas-Louisiana State Line"); duck zones §65.315(a) (HPMMU / North / South; teal statewide); goose zones §65.316(a) (Western = west of IH 35/35W–US 81/287 line; Eastern = rest); crane Zones A/B/C plus two closed areas §65.318(a). All follow highways and cut counties.
+
+| Season | Dates | Source |
+|---|---|---|
+| Dove, North | Sept. 1-Nov. 8, 2026; Dec. 18, 2026-Jan. 7, 2027 | §65.314(b)(1) |
+| Dove, Central | Sept. 1-Oct. 25, 2026; Dec. 11, 2026-Jan. 14, 2027 | §65.314(b)(2) |
+| Dove, South | Sept. 1-Oct. 25, 2026; Dec. 18, 2026-Jan. 21, 2027 | §65.314(b)(3); [REL26]. (The proposal in [ADOPT] had Nov. 25-Dec. 29; the adopted rule changed it.) |
+| Falconry dove / duck-gallinule-rail-woodcock | Nov. 13-29, 2026 / Feb. 1-21, 2027 (none in HPMMU) | §65.320 |
+| Teal (statewide) | Sept. 19-27, 2026 | §65.315(b)(4) |
+| Ducks, HPMMU | Oct. 24-25 and Oct. 30, 2026-Jan. 31, 2027 (dusky ducks from Oct. 31) | §65.315(b)(1) |
+| Ducks, North | Nov. 14-29 and Dec. 5, 2026-Jan. 31, 2027 (dusky from Nov. 19) | §65.315(b)(2) |
+| Ducks, South | Nov. 7-29 and Dec. 12, 2026-Jan. 31, 2027 (dusky from Nov. 12) | §65.315(b)(3) |
+| Youth and veteran/active-duty waterfowl | HPMMU Oct. 17-18; North Nov. 7-8; South Oct. 31-Nov. 1, 2026 | §65.317 |
+| Geese, Western | light and dark Nov. 7, 2026-Feb. 7, 2027 | §65.316(b)(1) |
+| Geese, Eastern | light Nov. 7, 2026-Feb. 19, 2027; dark Nov. 7, 2026-Jan. 31, 2027; Sept. Canada Sept. 12-27, 2026 | §65.316(b)(2), (c) |
+| Sandhill crane | A Oct. 31, 2026-Jan. 31, 2027; B Nov. 27, 2026-Jan. 31, 2027; C Dec. 12, 2026-Jan. 17, 2027 | §65.318(b) |
+| Rails, gallinules | Sept. 19-27 and Nov. 7, 2026-Jan. 6, 2027 | §65.319(a)-(b) |
+| Snipe / woodcock | Nov. 7, 2026-Feb. 21, 2027 / Dec. 18, 2026-Jan. 31, 2027 | §65.319(c)-(d) |
+| White-tailed deer | archery Oct. 3-Nov. 6, 2026; youth Oct. 30-Nov. 1, 2026 and Jan. 4-17, 2027; general North Nov. 7, 2026-Jan. 3, 2027, South Nov. 7, 2026-Jan. 17, 2027; special late North Jan. 4-17, South Jan. 18-31, 2027; muzzleloader (90 counties) Jan. 4-17, 2027 | [OA-web] season dates |
+| Mule deer | archery Oct. 3-Nov. 20 (Panhandle) / Nov. 26 (Trans-Pecos); general Panhandle Nov. 21-Dec. 6, Trans-Pecos Nov. 27-Dec. 13, 2026 | [OA-web] |
+| Pronghorn / javelina | Oct. 3-18, 2026 (41 counties) / North Oct. 1, 2026-Feb. 28, 2027, South Sept. 1, 2026-Aug. 31, 2027 | [OA-web] |
+| Squirrel | East Texas Oct. 1, 2026-Feb. 28, 2027 and May 1-31, 2027 (youth Sept. 25-27, 2026); other open counties Sept. 1, 2026-Aug. 31, 2027 | [OA-web] |
+| Turkey, fall | archery Oct. 3-Nov. 6; North Nov. 7, 2026-Jan. 3, 2027; South Nov. 7, 2026-Jan. 17, 2027; Brooks, Kenedy, Kleberg, Willacy to Feb. 28, 2027; youth Oct. 30-Nov. 1 plus Jan. 4-17 (N) / Jan. 18-31 (S) | [OA-web]; §65.64 |
+| Turkey, spring 2027 (**published**) | North Apr. 3-May 16 ✓; South Mar. 20-May 2 ✓; one-turkey counties Apr. 1-30; East Apr. 22-May 14; youth North Mar. 27-28 and May 22-23 ✓, South Mar. 13-14 and May 8-9 ✓ | [OA-web]; §65.64(b)(3) ("Saturday closest to April 1 for 44 consecutive days"; South "Saturday closest to March 18") |
+| Quail / pheasant / chachalaca | Nov. 1, 2026-Feb. 28, 2027 / Dec. 5, 2026-Jan. 3, 2027 (Panhandle) / Nov. 1, 2026-Feb. 28, 2027 (4 counties) | [OA-web] |
+| Alligator | 22 core counties and special properties Sept. 10-30, 2026; other counties Apr. 1-June 30, 2027 | [OA-web] |
+| Rabbits/hares, furbearers (recreational), nongame | no closed season | [OA-web]; fur seasons page "Recreational Harvest September 1- August 31" |
+
+## 6. Land with its own hours or closures
+
+Legal hook, **VERIFIED**: [TAC] §65.192(c) "The executive director may designate hunt areas, legal species, hunt dates, shooting hours, bag limits, means and methods, and permit requirements … on public hunting lands." The designations are published per unit in [MB] (the "Legal Game Legend", named in §65.199). [MB] PDF p. 13: "Unless otherwise specified for a specific unit, shooting hours for feral hogs, rabbits, and hares will be restricted to daylight hours only, and furbearers and predators may be taken anytime day or night (unless restricted in the Legal Game box)." PDF p. 14: "Daylight hours—The period from 30 minutes before official sunrise to 30 minutes after official sunset."
+
+**Scope of what I read:** only the coastal waterfowl units in Regions 7-8 and Huntsville SP. About 150 other unit pages of [MB] were not read (open question 8).
+
+### 6a. TPWD public hunting land with different daily hours (all Central time)
+
+| Unit (unit #) | County ([GIS]) | Hours rule (VERIFIED, [MB] PDF page [printed]) | Days |
+|---|---|---|---|
+| Justin Hurst WMA (721) | Brazoria | "Waterfowl: Shooting hours begin ½ hour before sunrise. Check out by noon." (p. 137 [108]) | duck Tue/Thu/Sat and last Sunday of each split; none on Thanksgiving, Dec. 24, 25, Jan. 1; teal Tue/Thu/Sat |
+| J.D. Murphree WMA, Big Hill Unit (783N) | Jefferson | "ALL Hunters must check in and out through the WMA check station and exit the WMA before noon." (p. 141 [112]) | South Zone duck "Only on Wednesday, Friday, Sunday, and January 30"; no hunts Dec. 25 or Jan. 1; teal every day |
+| J.D. Murphree WMA, Salt Bayou Unit (783S) | Jefferson | same "exit the WMA before noon" (p. 142 [113]) | duck "Only on Saturday, Tuesday, Thursday, Nov. 27 and Jan. 31"; no hunts Thanksgiving or Dec. 24 |
+| Sea Rim SP (1055) | Jefferson | "All Hunters must check out before noon." (p. 143 [114]) | duck Tue/Thu/Sat except Thanksgiving, Christmas, New Year's Day |
+| Mad Island WMA (729) | Matagorda | "Shooting hours are 30 minutes before official sunrise and hunters must be checked out and exit the area by noon." (p. 146 [117]) | teal Sat/Sun; duck Sat/Sun plus Tuesday of Thanksgiving week |
+| Lower Neches WMA, Old River Unit (728) | Orange | "Hunts begin at 4:30 AM and end at noon the same day." (p. 148 [119]) | east of Hwy 87/73 Wed/Fri/Sun; west Tue/Thu/Sat; youth/adult area teal days and Tue/Thu/Sat |
+| Lower Neches WMA, Nelda Stark Unit (738) | Orange | **runs to sunset**: "Hunts begin at 4:30 AM and end at sunset the same day." (p. 147 [118]) | duck Wed/Fri/Sun |
+| Tony Houseman/Blue Elbow Swamp WMA (712) | Orange | "Waterfowl: Shooting hours end at noon." (p. 149 [120]) | teal daily; duck/goose Tue/Thu/Sat |
+| Guadalupe Delta WMA, Mission Lake Unit (720) | Calhoun | "be off the area by NOON" (p. 159 [130]) | teal Sat/Sun; duck Saturdays and the last Sunday of each split; Buffalo Lake compartment also Tue/Thu of teal and duck |
+| Guadalupe Delta WMA, Guadalupe River and Hynes Bay Units (723/724) | Refugio | "All waterfowl hunters must exit by noon." (p. 160 [131]) | every day of teal, South Zone duck, Eastern Zone goose |
+| Matagorda Island WMA, Upland Unit (722) | Calhoun | "Shooting hours end at noon." (p. 158 [129]) | only Dec. 12-13, Jan. 9-10, 16-17, 23-24, 30-31 |
+| Matagorda Island WMA, Bayside Marsh Unit (722) | Calhoun | **to sunset**: "Shooting hours are one-half hour before sunrise to sunset." (p. 158 [129]) | entire South Zone duck season |
+| Huntsville SP (1044) squirrel hunt | Walker | "Shooting hours are from 30 minutes before sunrise to noon." (PDF p. 28) | Dec. 7 and 8 |
+
+Youth/veteran special-season boxes on the same pages repeat the noon exit (e.g. Justin Hurst "Hunters must be checked out and exit the area by noon."). **DISPUTED: see 11.3**
+
+### 6b. National Wildlife Refuges, [CFR50] 50 CFR 32.62 (all Central time; counties UNVERIFIED)
+
+- **VERIFIED noon closes (waterfowl):** Aransas NWR, Matagorda Island upland units, (a)(1)(ii) "ends at 12 p.m. (noon)"; Big Boggy (c), Brazoria (d), San Bernard (n): "Hunting starts at the designated legal shooting time and ends at 12 p.m. (noon)"; Jocelyn Nungaray NWR (formerly Anahuac) (h)(1)(iv), same, plus "We close refuge hunt units on Thanksgiving, Christmas, and New Year's Day" and East Unit "on Saturdays, Sundays, and Tuesdays"; McFaddin (k) and Texas Point (o), "ends at 12 p.m. (noon)", same holiday closure (Texas Point Sat/Mon/Wed); Neches River (m)(1)(i) "from the State-designated legal shooting time until 12 p.m. (noon)"; Trinity River (p)(1)(ii) Champion Lake Saturdays and Sundays, "out of the hunt area by 12 p.m. (noon)".
+- **VERIFIED other clocks:** Buffalo Lake (e) migratory birds "1/2 hour before legal sunrise until 12 p.m. (noon)"; upland "from 9 a.m. to 4:30 p.m.". Muleshoe (l) migratory birds "1/2 hour before legal sunrise until 12 p.m. (noon)"; quail "from 8:30 a.m. to 4:30 p.m.". Balcones Canyonlands (b)(1)(i) dove "from 12 p.m. (noon) to legal sunset" (a **noon opener**).
+- **VERIFIED night hunting:** Neches River (m)(2)(iii) raccoon and coyote "from legal sunset to legal sunrise", lights allowed.
+- Refuge brochures not opened (UNVERIFIED).
+
+### 6c. Closures and access, summary
+
+Waterfowl sanctuaries closed to waterfowl hunting sit inside most coastal units (drawn on the [MB] maps and in [GIS] `Class` = "Waterfowl Sanctuary"). [TAC] §65.199(18) bars leaving gear "more than one hour following the close of legal shooting hours". [OA-web] restricted areas: no firearms or archery in the Aransas River and Poesta Creek (Bee County), on La Salle and McMullen state-owned riverbeds, and on certain reservoirs; no pistol or rifle on Wallisville Reservoir and Lake Anahuac. These are place bans, not different hours. **DISPUTED: see 11.4**
+
+### 6d. GIS (VERIFIED, queried 2026-12-06)
+
+- **TPWD public hunt polygons:** https://tpwd.texas.gov/server/rest/services/Wildlife/TPWD_PublicHuntLocatorMap/MapServer/9 ("Public Hunt Area Polygon Features", 463 features). Name field `LocName`; unit field `PH_UnitNum`; `Class` ∈ {Property Boundary, Hunting Compartment, Waterfowl Sanctuary, No Hunt Zone, Marsh Hunting, Youth/Adult Only, Dove Field, …}. Every unit in 6a is present by name: Justin Hurst (721) and its North Stringfellow Unit; J. D. Murphree Big Hill and Salt Bayou (both `PH_UnitNum` 783, distinguished by `LocName`); Sea Rim SP (1055); Mad Island (729); Old River (728); Nelda Stark (738); Tony Houseman (712); Mission Lake (720); Guadalupe River/Hynes Bay (723/724); Matagorda Island (722, with a "Marsh Hunting" polygon for Bayside Marsh). Huntsville SP not checked. **No attribute carries hours or days.** MapServer (point layers 1 and 7, line layer 8 also exist).
+- **TPWD WMA boundaries:** https://services1.arcgis.com/1mtXwieMId59thmg/arcgis/rest/services/WMA_Boundaries_4PublicDistribution/FeatureServer/0 (80 polygons; `LoName`, `LoCode`, `County1`-`County4`). This is the county source for 6a.
+- **Zones (from the TPWD web map, not opened individually):** Dove, Duck, Goose and Sandhill Crane zone FeatureServers under https://services1.arcgis.com/1mtXwieMId59thmg/arcgis/rest/services/ (`Texas_Dove_Zones`, `Duck_Zones`, `Goose_Zones`, `Sandhill_Crane_Zones`). Vintage vs the 2026-27 text not checked (UNVERIFIED).
+- **USFWS refuges:** https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0 , `ORGNAME` returned all 12 refuges in 6b (Anahuac now appears as "JOCELYN NUNGARAY NATIONAL WILDLIFE REFUGE").
+
+## 7. Validity and publication timing
+
+- **VERIFIED: regulation year Sept. 1, 2026-Aug. 31, 2027.** [OA-web] pages "Valid Sep. 1, 2026 through Aug. 31, 2027."; [OA-PDF] cover "SEPTEMBER 1, 2026 – AUGUST 31, 2027"; [TAC] §65.3(5) annual bag limit runs "from September 1 of one year to August 31 of the following year". License-year statute not opened (UNVERIFIED cite).
+- **VERIFIED: 2026 cycle.** Proposals authorized at the Jan. 21, 2026 work session, published "in the February 20, 2026, issue of the Texas Register (51 TexReg 1020)", adopted Mar. 26, 2026 ([ADOPT]); statewide rules effective July 1, 2026 and migratory rules Aug. 17, 2026 (TAC source notes). [REL26]: "Hunters can check the Outdoor Annual for approved season dates for the 2026-27 season beginning in early April".
+- **UNVERIFIED (inferred from the 2026 cycle): 2027-28** proposals Jan. 2027, adoption late Mar. 2027, Outdoor Annual dates early Apr. 2027, new year Sept. 1, 2027.
+- **VERIFIED: spring 2027 turkey is already in force** (the proclamation covers the whole Sept.-Aug. year), unlike MO/KY.
+- **VERIFIED: the map booklet is ending.** APH page: "This will be the last season the Map Booklet for Public Hunting Lands will be printed." Later years' unit hours may exist only on the APH web pages.
+- **Fit to REGS_2026 (Aug. 1, 2026-July 31, 2027):** misses Aug. 2027 (squirrel, javelina South, nongame run to Aug. 31) and covers Aug. 2026 with last year's rules. Recommend a Texas-specific window {from Sept. 1, 2026, through Aug. 31, 2027}, as PA has its own.
+
+## 8. Official source list (pollable)
+
+1. Outdoor Annual hunting index: https://tpwd.texas.gov/regulations/outdoor-annual/hunting/ ; season dates (slug carries the year): https://tpwd.texas.gov/regulations/outdoor-annual/hunting/2026-2027-hunting-season-dates ; definitions: …/hunting/general-regulations/definitions ; migratory general rules: …/hunting/migratory-game-bird-regulations/general-rules ; new this year: …/hunting/new-this-year-hunting ; species pages: https://tpwd.texas.gov/regulations/outdoor-annual/regs/animals/<species>
+2. Printable regulations (stable filename, no year): https://tpwd.texas.gov/regulations/outdoor-annual/printable -> https://tpwd.texas.gov/publications/pwdpubs/media/pwd_bk_l2000_1170a.pdf
+3. Public hunting (APH) page and map booklet (stable filename): https://tpwd.texas.gov/huntwild/hunt/public/annual_public_hunting/ ; https://tpwd.texas.gov/publications/pwdpubs/media/pwd_bk_w7000_0112a.pdf
+4. Commission meetings (proposals each January, adoptions each March): https://tpwd.texas.gov/business/feedback/meetings/ ; public comment: https://tpwd.texas.gov/business/feedback/public_comment/
+5. TPWD news releases: https://tpwd.texas.gov/newsmedia/releases/
+6. 31 TAC ch. 65 browse: https://texas-sos.appianportalsgov.com/rules-and-meetings?interface=VIEW_TAC&title=31&part=2&chapter=65&subchapter=N (and subchapter=A, H, K). Rule recordIds change when a rule is amended (e.g. §65.314 = 229278 now), so poll the subchapter view.
+7. Statutes: https://statutes.capitol.texas.gov/Docs/PW/htm/PW.62.htm (fetchable copy https://tcss.legis.texas.gov/resources/PW/htm/PW.62.htm); Gov. Code 312: …/GV/htm/GV.312.htm
+8. 49 CFR 71.7: https://www.ecfr.gov/current/title-49/subtitle-A/part-71/section-71.7 ; 50 CFR 32.62: https://www.ecfr.gov/current/title-50/chapter-I/subchapter-C/part-32/subpart-B/section-32.62
+9. GIS: section 6d.
+
+## 9. Open questions / not verified
+
+1. **Whose sunrise?** "Official sunrise" is undefined; TPWD links NOAA's calculator and sunrisesunset.com. Recommend: local sun (standard −0.833° definition) at the hunter's spot.
+2. **Stale white-winged dove noon-to-sunset text** remains in §65.313(c) and the web definitions, but §65.314 has no special season for 2026-27. Recommend: no noon dove opener anywhere; say so in a note.
+3. **Gov. Code §312.016(c) "standard time".** Read literally, every clock time in a rule (WMA noon closes, NWR noon closes are federal and outside it) means standard time, i.e. 1 p.m. CDT during DST. TPWD's own documents use local clock time (agenda "9:00 a.m. CDT"). Recommend: read state WMA clock times on the local clock (stricter: noon CDT is earlier than 1 p.m. CDT). Only matters Sept.-Nov. 1, 2026 (teal Sept. 19-27, youth Oct. 31-Nov. 1). **DISPUTED: see 11.5**
+4. **"Check out / exit by noon" vs "shooting hours end at noon".** Several units word the noon rule as an exit deadline. Recommend: show noon as the close (stricter readings would need an unknown walk-out time).
+5. **Rabbits, hares and feral hogs: no hours on private land, daylight-only on public hunting land.** Recommend a land choice (public assumed first, stricter) or a note.
+6. **Crow:** no Texas season found. Recommend no crow rule until 50 CFR 20.133 and TPWD are checked.
+7. **Mountain time area:** CFR line makes El Paso and Hudspeth Mountain (county list derived); Gov. Code (b) defines the region by 1947 usage. Recommend tzCounties MT = El Paso, Hudspeth.
+8. **Section 6 coverage:** only Regions 7-8 coastal units (13 rows) and Huntsville SP read; ~150 other [MB] unit pages (Panhandle playas, East Texas WMAs, state parks, dove/small-game leases) and the APH web pages not read. Refuge brochures not opened. Military bases not researched.
+9. **GIS zone layers** (dove/duck/goose/crane) not checked against the 2026-27 zone text.
+10. **License-year statute** and 50 CFR 20 adoption by reference (§65.313(g)) not opened.
+11. **Needs hand download:** none (no source refused a fetch).
+
+## 10. Engine fit
+
+Read-only: `ducktyping/public/shooting-hours-states.js` lines 1-90 (header, helpers) and 664-814 (KY, PA).
+
+**Fits existing shapes**
+- `method: 'local'`, `fidelity: 'local'`, `tz: 'CT'` with `tzCounties: { MT: ['El Paso', 'Hudspeth'] }`; no `tzSplit`.
+- `regs: { label: '2026-27', from: D(2026, 9, 1), through: D(2027, 8, 31) }` (own window, like PA).
+- Rules: waterfowl/dove/crane/rails/snipe/woodcock/teal/Sept. goose `SR(-30)`→`SS(0)` (one rule, no teal or LGCO rule); deer/pronghorn/javelina/bighorn/squirrel `SR(-30)`→`SS(30)`; turkey `SR(-30)`→`SS(30)` spring and fall, seasons published through May 23, 2027; quail/pheasant/chachalaca `SR(-30)`→`SS(30)`; alligator `SR(-30)`→`SS(0)` if wanted; `none: true` for coyote, bobcat, furbearers, hogs, exotics, rabbits.
+- Season windows from section 5 (all years carried, nothing recurs).
+- Rabbits/hogs public-vs-private: `choice` (land) with an `adjust` `when`, public first.
+- WMA and NWR noon closes: `siteRules` with `own: true` and `close: CLOCK(12)` (all sites Central), keyed to the TPWD layer 9 `LocName` and the FWS `ORGNAME` polygons. Nelda Stark and Bayside Marsh keep sunset (no site rule).
+- Sources/watch map to section 8.
+
+**Needs something new**
+1. **weekday-site-closure**: most 6a units and several NWRs hunt waterfowl only on set weekdays (Tue/Thu/Sat, Wed/Fri/Sun, Sat/Sun) plus named dates, and close on Thanksgiving, Dec. 24/25 and Jan. 1. `days` and `closed` exist for statewide `adjust`; site rules would need them.
+2. **zone-scoped-override** (sub-unit polygons): Old River east vs west of Hwy 87/73 hunt on different days; Matagorda Island Upland (noon) vs Bayside Marsh (sunset). Layer 9 has compartment and "Marsh Hunting" polygons but no rule attributes; hand-built site data.
+3. **site-clock-open** (fixed clock open on a site): Balcones Canyonlands dove noon to sunset; Buffalo Lake upland 9:00-4:30; Muleshoe quail 8:30-4:30. Same need as MO/KY.
+4. **site-date-list** (site open only on listed dates): Matagorda Island Upland hunts on ten listed dates; Huntsville SP squirrel Dec. 7-8 (to noon).
+5. **night-only-window**: not needed statewide (Texas has no night-only rule); Neches River NWR raccoon/coyote at night is text.
+6. **standard-time-clock** (new label, only if ruling 9.3 goes literal): a clock bound read in standard time during DST, i.e. `CLOCK_IN('CST', 12)` semantics. With the recommended reading nothing new is needed.
+7. **no-dst**: not needed now; HB 1393 would make Texas year-round DST if Congress acts (watch item, not a shape).
+
+## 11. Verification pass (independent, 2026-12-06)
+
+Second agent, same day. I re-read every VERIFIED claim in sections 1-4 and every claim in sections 5-6 (all hours/clock claims and all date, zone, refuge and GIS claims), plus the derived arithmetic. 100 claims checked: 95 confirmed, 5 disputed (below). Nothing in the body was changed except the five " **DISPUTED: see 11.n**" markers.
+
+### What I opened and how
+
+- **Edition first.** Re-fetched every main source live with curl and compared it to the saved copy:
+  - [OA-web]: all 9 hunting pages, the falconry season-type page and all 20 species pages. Byte-identical to the saved files, except the hunting index and APH page, which differ only in a `surveys.js?1206-23` cache-buster.
+  - [OA-PDF]: followed the printable page's "Hunting Regulations PDF" link (301 to /documents/237/pwd_bk_l2000_1170a.pdf) and downloaded it. SHA-1 `14f9e0a5…` is identical to the saved file (Last-Modified 23 Nov 2026).
+  - [MB]: the APH page still links "2026-27 Map Booklet" at the same URL. The server reports the same Content-Length (67,573,681) and Last-Modified 26 Sep 2026. I hash-compared three byte ranges (start, middle, end), and all matched. I did not re-download the full 67 MB.
+  - Statutes PW ch. 1/42/61-65/71/81, Gov. Code 312 and HB 1393: byte-identical.
+  - eCFR 49 CFR 71 and 50 CFR 32.62 (2026-12-03 point-in-time; the API now requires `--compressed`): byte-identical. The versions API shows 71.7 last amended 2016-10-17 and 32.62 last versioned 2026-09-01. Titles 49/50 are current to 2026-12-03.
+  - [ADOPT], [REL26], [REL24]: identical apart from the cache-buster.
+- **TAC.** The SOS viewer serves its rule JSON at `/rules-and-meetings/_/ui?interface=VIEW_TAC_SUMMARY&queryAsDate=12/06/2026&recordId=…`. It is public, with no login, and needs only the portal's own Accept/feature headers (no refusal). I re-fetched all 34 saved records; the extracted text is identical. I also listed the subchapter views (A div. 1-2, H, K, N): every saved recordId is the current one. For the omission search I also pulled the unread subch. A sections (65.1, 65.5, 65.10, 65.19, 65.24, 65.25, 65.29-65.33 and two unnumbered) and every rule in subch. B, C, D, F, G, I, J, P (alligator), Q (furbearer), V, W, X (102 records).
+- **Page checks.** I read the saved copies as text (my own HTML-to-text pass and `pdftotext -layout` with page tags). The [MB] unit pages are images, so I rendered PDF pp. 28, 137, 141-143, 146-149, 158-160 at 150 dpi and read them visually: all 13 rows of 6a match. For the omission hunt I OCR'd every [MB] page 15-179 with macOS Vision (upright and rotated) and grepped it. OCR-only hits are flagged below; I visually confirmed Richland Creek (p. 121).
+- **Also opened:** GIS layer 9 (count 463; Sea Rim, Huntsville SP, Old River, Nelda Stark present), the WMA boundaries layer (80; counties for all 6a WMAs match), and the FWS layer (all 12 refuge ORGNAMEs returned). `tpwd.texas.gov/oa/sun` resolves through redirect.php to a meta-refresh to sunrisesunset.com/USA/Texas/ (confirmed). I also opened 15 U.S.C. 260a and 262 (govinfo, USCODE-2024).
+- **Clock zones.** I read 49 CFR 71.7(e) and (g) myself. The line runs "southerly along the east line of Hudspeth County, Tex., to the boundary between the United States and Mexico", so Mountain = El Paso + Hudspeth (the derived list holds, and no county is split).
+- **Derived arithmetic recomputed:**
+  - Spring turkey: Saturday closest to Apr. 1, 2027 = Apr. 3, 44 days → May 16; Saturday closest to Mar. 18 = Mar. 20 → May 2. Youth weekends Mar. 27-28 / May 22-23 and Mar. 13-14 / May 8-9. Fall archery: Saturday closest to Sept. 30 = Oct. 3, 35 days → Nov. 6. All match.
+  - DST: ends 2 a.m. Sun. Nov. 1, 2026; starts Mar. 14, 2027. Thanksgiving: Nov. 26, 2026.
+
+### Disputed claims
+
+1. **11.1 (section 1, "Statewide Hunting Proclamation sets no daily hours")**
+   - Sheet: "the only hits are alligator line-set rules (§65.11) and 24-hour reporting."
+   - Source: the same search also hits §65.11's laser-sight rules ("may use a laser sighting device to hunt game animals and game birds during lawful hunting hours in open seasons") and §65.3(15) ("Day--A 24-hour period of time that begins at midnight and ends at midnight").
+   - Effect: the conclusion stands (no daily hours of its own), but the reported hit list is incomplete.
+2. **11.2 (section 2, Gov. Code §312.016(c) "Read literally, a 'noon' close during DST would be 1 p.m. CDT")**
+   - Sheet: reads "standard time" in (c) as unadvanced CST during DST.
+   - Source: the sheet leaves out federal law. 15 U.S.C. 260a(a): during DST "the standard time of each zone … shall be advanced one hour and such time as so advanced shall for the purposes of such sections 261 to 264 … be the standard time of such zone during such period". 260a(b): Congress intends "to supersede any and all laws of the States … insofar as they may now or hereafter provide for advances in time or changeover dates different from those specified in this section". 15 U.S.C. 262: in rules on the time "within which any act shall or shall not be performed by any person", time means "the United States standard time of the zone".
+   - Effect: the 1 p.m. CDT reading is very likely preempted. Noon in a state rule means noon on the local (DST) clock. The recommendation in 9.3 is right, but because of federal law, not because it is the stricter reading. Only a legal ruling settles this; the "literal" alternative should not ship.
+3. **11.3 (section 6a, "Youth/veteran special-season boxes on the same pages repeat the noon exit")**
+   - Not true of every page. [MB] PDF p. 147 [118], Nelda Stark Unit special season: "Each day of the special season. Hunts begin at 4:30 AM and end at sunset the same day." PDF p. 158 [129], Matagorda Island: no special-season box at all. PDF p. 159 [130], Mission Lake: the youth/veteran hunt is "(Buffalo Lake Compartment Only)".
+   - Effect: a blanket noon close for youth/veteran days would be wrong (too strict) at Nelda Stark.
+4. **11.4 (section 6c, restricted areas "and on certain reservoirs")**
+   - Source ([OA-web] restricted-areas page): the firearm/archery ban covers the Aransas River and Poesta Creek (Bee), the state-owned riverbeds of La Salle and McMullen, "and on all land and public water in the state-owned riverbeds of the Nueces, Frio and Atascosa rivers in Live Oak County; except for waterfowl hunting on any reservoir (existing or to be constructed) owned, operated, or maintained by a government entity."
+   - Effect: government reservoirs are an exception to the ban, not a banned place. The Live Oak riverbeds are missing from the sheet. The only reservoir hunting restriction is Stillhouse Hollow (Bell): "except for game birds hunted with a shotgun". Place rules, not hours.
+5. **11.5 (section 9.3, "Only matters Sept.-Nov. 1, 2026 (teal Sept. 19-27, youth Oct. 31-Nov. 1)")**
+   - Recomputed: DST ends at 2 a.m. on Nov. 1, 2026 (15 U.S.C. 260a(a), "first Sunday of November"), so noon on Nov. 1 is already CST. The DST window for state clock times is Sept. 1-Oct. 31, 2026 and again from Mar. 14, 2027.
+   - The sheet's list also misses other noon-close days that fall in DST:
+     - the Sept. Canada goose season, Sept. 12-27: Guadalupe River/Hynes Bay hunts "each day of the … Eastern Zone Goose seasons", PDF p. 160 [131];
+     - concurrent rail/gallinule days Sept. 19-27;
+     - the many inland noon-close units in Omission 1 below.
+   - Effect: moot if 11.2 holds, but the window as written is wrong.
+
+### Claims I could not re-open
+
+- None of the VERIFIED claims. Two limits:
+  - [MB] was edition-checked by headers plus three byte-range hashes, not a full re-download.
+  - The Omission 1-7 findings come from OCR of the saved [MB] (all except Richland Creek were not visually confirmed). Read them by eye before building on them.
+- No source refused a fetch, so no Internet Archive copies were used.
+
+### Omissions (hours rules in the official sources that the sheet does not carry)
+
+1. **Inland [MB] units with noon waterfowl closes** (OCR). The sheet read only the coastal units; this is the open-question-8 gap made concrete. Many units say "Shooting hours - one half hour before sunrise to noon", often "except all day hunting is allowed for Early Teal". PDF page [printed]:
+   - Twin Buttes PHL 502, p. 72 [43]
+   - Lake Ray Roberts, p. 80 [51]
+   - Cooper WMA 731, p. 83 [54]
+   - Caddo National Grasslands 901N/901S, pp. 85-86 [56-57]
+   - Bois d'Arc Lake PHL 602, p. 87 [58]
+   - Tawakoni WMA 708, p. 92 [63]
+   - Pat Mayse WMA 705, p. 93 [64] (teal all day)
+   - Big Lake Bottom WMA 733, p. 98 [69]
+   - White Oak Creek WMA 727, p. 101 [72]
+   - Caddo Lake WMA 730, p. 103 [74]
+   - Angelina-Neches/Dam B WMA 707, p. 106 [77]
+   - Alazan Bayou WMA 747E/747W, pp. 107-108 [78-79] (Mon/Wed/Sat; Tue/Thu/Sat)
+   - Deadwood SRA 630, p. 109 [80]
+   - Moore Plantation WMA 902, p. 110 [81]
+   - Bannister WMA 903, p. 111 [82]
+   - North Toledo Bend WMA 615, p. 112 [83] (Wed/Sat/Sun)
+   - Old Sabine Bottom WMA 732, p. 113 [84] (Tue/Thu/Sat)
+   - Alabama Creek WMA 904, p. 114 [85]
+   - Somerville Flag Pond, p. 123 [94]
+   - Luminant 607, p. 130 [101]
+   - the Sam Houston NF unit on p. 152 [123]
+   - Most of their youth/veteran boxes also say "Shooting hours end at noon".
+2. **State noon opener:** White Oak Creek WMA 727 (Titus, Red River), p. 101 [72]: "Dove: Each day of the Central Zone Dove Season … Shooting hours are from noon to sunset." This is a state site-clock-open, not only the federal Balcones one.
+3. **11 a.m. close and noon reopenings:** Richland Creek WMA, Carl Frentress Unit 703N (Navarro/Freestone), p. 121 [92], visually confirmed:
+   - Special season: "Waterfowl: Shooting hours - one half hour before sunrise until 11 a.m."
+   - "Waterfowl (Youth Only): Nov. 25, Nov. 28, Dec. 23, and Dec. 26".
+   - "ENTIRE AREA CLOSED: Sept. 18-Nov. 5, Nov. 9-22, Nov. 30-Dec. 20, and Jan. 4-31. Noon Opening Dates: Nov. 6, Nov. 23, Dec. 21, and Feb. 1."
+4. **Night-only and daylight-only windows on units** (OCR). These contradict section 10's "Texas has no night-only rule", which is true statewide only.
+   - Raccoon "Night Hunting Only: ½ hour after sunset until ½ hour before sunrise": Caddo NG 901N/901S (pp. 85-86), Pat Mayse 705 (p. 93), White Oak Creek 727 (p. 101, Oct. 1-Feb. 28), Caddo Lake WMA 730 (p. 103, Jan. 4-Mar. 31), Old Sabine Bottom 732 (p. 113, Dec. 10-May 31).
+   - Somerville PHL (p. 123): beaver, raccoon, opossum, muskrat, nutria, skunk "Jan. 4-Aug. 31, Night only".
+   - Coyotes "Daylight Hunting Only" at 901N/901S and Pat Mayse/Old Sabine Bottom (Jan. 4-Mar. 31).
+   - Furbearers daylight-only at Twin Buttes 502 (p. 72, "Feral Hogs, Exotic Mammals and Furbearers: Daylight hours only"). Tony Houseman 712 (p. 149, read by eye): "Furbearers and Predators: … Concurrent shooting hours for feral hog". Both are exceptions to the p. 13 "anytime day or night" default.
+5. **Small-game and upland unit clocks** (OCR):
+   - Nannie Stringfellow WMA 716, p. 136 [107]: squirrel/rabbit hunts Oct. 21, Nov. 18, Jan. 9, "Shooting hours end at noon".
+   - Chaparral WMA 700, p. 172 [143]: "Quail: Nov. 7-8, Jan. 2-3, Jan. 19-20, and Jan. 26-27. Shooting hours are ½ hour before sunrise to sunset". That closes 30 minutes earlier than the statewide upland 30-after-sunset.
+   - Rail/gallinule/snipe noon closes at Bois d'Arc Lake 602, Alazan Bayou 747E/W and North Toledo Bend 615.
+6. **Extra hunt days on the 6a pages** (read by eye):
+   - Justin Hurst special season "Youth/Adult Waterfowl: First Sunday of each split of the South Zone season … exit the area by noon".
+   - Big Hill "Youth/Adult Waterfowl: The First Saturday of each split of the South Zone Duck season and Dec. 26 and Jan. 2. All Hunts begin at 4:30 AM and end at noon."
+   - Salt Bayou "Youth/Adult Waterfowl: Dec. 23 … begin at 4:30 AM and end at noon".
+   - Big Hill and Salt Bayou feral hog Feb. 1-Apr. 30, "one half hour before sunrise to one half hour after sunset".
+   - Nelda Stark and Old River rabbits/hares only Feb. 1-28, 30/30.
+7. **Statute:** PWC §61.021(b): "A documented member of the Kickapoo Traditional Tribe of Texas … may hunt antlerless white-tailed deer for religious ceremonial purposes on any day of the year between one-half hour before sunrise and one-half hour after sunset." The hours are the same 30/30, but it applies on any day of the year.
+8. **Federal refuge, looser text:** 50 CFR 32.62(e)(3)(ii), Buffalo Lake big game: "Hunters may enter the hunting area and begin hunting 1 hour before legal sunrise and must exit the hunting area by 1 hour after legal sunset." State 62.004 still bars hunting before 30 min before sunrise; the sheet should say the state limit governs. Also not carried:
+   - refuge entry and exit clocks: e.g., Big Boggy/Brazoria/San Bernard "Hunters must leave refuge hunt units by 1 p.m."; Aransas/Jocelyn Nungaray/McFaddin/Texas Point by 12:30 p.m.;
+   - weekday patterns: Brazoria Alligator Marsh "Saturdays, Sundays, and Wednesdays"; McFaddin units Sat/Sun/Tue and Mud Bayou Sun/Wed/Fri; Jocelyn Nungaray Middleton Tract Sat/Sun/Wed.
+9. **Alligator line sets:** [OA-web] alligator page: "Between sunset and one-half hour before sunrise, no person shall set any baited line capable of taking an alligator, or remove an alligator from a line set". §65.11 allows line sets (only) through the night. The table's "close: sunset" is right for other devices, but the night line-set allowance should be a note.
+10. **Searched with no hours rule found:** subch. B, C, D, G, J, V, W, X and the unread subch. A sections. Subch. F aerial-management gunners (not hunters), subch. I depredation and §65.358(h) alligator egg collection have night limits that are not hunter hours. §65.199(5) "10 p.m. and 6 a.m." is a camping-noise rule.
+
+### Edition check per main source
+
+| Source | Live check | In force? |
+|---|---|---|
+| [OA-web] (all pages cited) | live = saved, "Valid Sep. 1, 2026 through Aug. 31, 2027." | yes |
+| [OA-PDF] pwd_bk_l2000_1170a.pdf | live linked file SHA-1-identical; created 2026-11-20, Last-Modified 2026-11-23; cover Sept. 1, 2026-Aug. 31, 2027 | yes (current mid-year print of the 2026-27 edition) |
+| [MB] pwd_bk_w7000_0112a.pdf | APH page links "2026-27 Map Booklet"; same size and Last-Modified; 3 byte ranges match | yes |
+| [TAC] 31 TAC ch. 65 | 34 records re-fetched "as of" 12/06/2026, text identical; recordIds current in subchapter listings; source notes as stated | yes |
+| [PWC]/[GOV312]/[HB1393] | byte-identical | yes (HB 1393 contingent, no effect) |
+| [CFR49] 49 CFR 71 | identical; last amended 2016-10-17 | yes |
+| [CFR50] 50 CFR 32.62 | identical; latest version 2026-09-01 | yes |
+| [ADOPT], [REL26], [REL24] | identical apart from a script cache-buster | historical records, as cited |

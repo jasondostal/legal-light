@@ -1,0 +1,338 @@
+# Arkansas: legal hunting/shooting hours, 2026-27 regulation year
+
+Researched 2026-12-06. Every point is tagged **VERIFIED** (I opened the official source in this session; URL, page/section and a short quote given) or **UNVERIFIED**. My own arithmetic is marked "derived" and is never VERIFIED on its own.
+
+## Sources and how they were read
+
+Source keys used below. Every cited document is saved under `~/working/shooting-hours-sources/AR/` (filename -> URL):
+
+- **[HG]** `hunting-guidebook-2026-27.pdf` -> https://drive.google.com/file/d/15MDHWlEq61pzNfzglCO9AvbdB9Gce5-B/view (linked from https://www.agfc.com/regulations/guidebooks/). AGFC, *2026-27 Arkansas Hunting Guidebook*, cover "Includes 2027 turkey hunting regulations". 128 pp; PDF created/modified 2026-07-21. **Printed page = PDF page − 2**; cited as "p. 46 (PDF 48)".
+- **[WG]** `waterfowl-guidebook-2026-27.pdf` -> https://drive.google.com/file/d/1BW6kXzCO-WuIWELhvSeGRmFPSLGhueRK/view . AGFC, *2026-27 Arkansas Waterfowl Guidebook*. 64 pp, 79.7 MB; PDF created 2026-10-09. Printed page = PDF page − 2.
+- **[SDS]** `season-dates-summary-2026-27.pdf` -> https://drive.google.com/file/d/190Pc5hKVIVQttdh-P7z7Y0dja33xnk3r/view (2 pp; created 2026-07-07).
+- **[MSD]** `migratory-season-dates-2026-27.pdf` -> https://drive.google.com/file/d/1GpGSZ-PYYoidoDyYENMjwT6YCqbFY7HX/view (1 p; created 2026-08-04).
+- **[NEW]** `new-this-year-hunting-regs-2026-27.pdf` -> https://drive.google.com/file/d/1VlorjzrGIaLByxCUmheXGMIH3RjcFHqb/view (2 pp; created 2026-07-10; same text as [HG] pp. 6-7).
+- **[PKT]** `march-2026-commission-reg-proposals-packet.pdf` -> https://drive.google.com/file/d/1oWNCz0ckekiRYQ_mK19S7Ew1sZ14Tsgf/view (774 pp; linked from https://www.agfc.com/regulations/ as "March 2026 Commission Meeting Regulation Proposals Packet"). It reprints the **then-current Code text** of each section a proposal touches, with the edits marked. Text extraction drops strike-through, so struck and inserted words run together (e.g. "secondthird"). **It is not the Code in force**; I use it only for text no proposal changed.
+- **[WDS]** `wildlife-division-reg-proposals-summary-2026.pdf` -> https://drive.google.com/file/d/102wcQJK1EFGNlQ-cic2QasDbUuO2gcr0/view (proposal summary; searched, nothing on hours).
+- **[WEB]** AGFC web pages, fetched 2026-12-06 (all HTTP 200):
+  - `agfc-waterfowl-dates-rules-regulations.html` -> https://www.agfc.com/hunting/waterfowl/waterfowl-dates-rules-regulations/
+  - `agfc-turkey-dates-rules-regulations.html` -> https://www.agfc.com/hunting/turkey/turkey-dates-rules-regulations/
+  - `agfc-dove.html` -> https://www.agfc.com/hunting/more-game/dove/
+  - `agfc-crow.html` -> https://www.agfc.com/hunting/more-game/crow/
+  - `agfc-light-goose-conservation-order.html` -> https://www.agfc.com/hunting/more-game/light-goose-conservation-order/
+  - `agfc-early-migratory-birds.html` -> https://www.agfc.com/hunting/more-game/early-migratory-birds/
+  - `agfc-furbearers.html` -> https://www.agfc.com/hunting/more-game/furbearers/
+  - `agfc-alligator.html` -> https://www.agfc.com/hunting/more-game/alligator/
+  - `agfc-flood-prone-zones.html` -> https://www.agfc.com/hunting/deer/flood-prone-zones/
+  - `agfc-general-hunting-regulations.html` -> https://www.agfc.com/regulations/general-hunting-regulations/
+  - `agfc-guidebooks.html` -> https://www.agfc.com/regulations/guidebooks/
+  - `agfc-regulations.html` -> https://www.agfc.com/regulations/
+  - `agfc-code-of-regulations-landing.html` -> https://www.agfc.com/resources/code-of-regulations/ (the landing page only; the Code itself did not load, section 9)
+- **[CFR49]** `ecfr-49-71-2026-12-03.xml` -> https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-49.xml?part=71
+- **[CFR50-32]** `ecfr-50-32.23-2026-12-03.xml` -> https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-50.xml?part=32&section=32.23 (Arkansas refuges; last amended 91 FR 56312, Sept. 1, 2026)
+- **[CFR50-20]** `ecfr-50-20-2026-12-03.xml` -> https://www.ecfr.gov/api/versioner/v1/full/2026-12-03/title-50.xml?part=20
+- **[GIS]** AGFC ArcGIS server, saved as `agfc-gis-wma-boundary-layer.json` -> https://gisec2.agfc.com/arcgis/rest/services/GIS/wma_boundaries_app/MapServer/0?f=pjson ; `agfc-gis-wma-boundary-attributes.json` -> the same layer's `/query?where=1=1&outFields=fname,flabel,wma,wma_zone,county,owner,official,last_edited_date&returnGeometry=false&f=json` ; `agfc-gis-app-agfc-mapserver.json` -> https://gisec2.agfc.com/arcgis/rest/services/APP_AGFC/MapServer?f=pjson
+
+How I know these editions are in force: the guidebooks page lists only the 2026-27 hunting and waterfowl guidebooks, and both covers say 2026-27. [HG] disclaimer, p. 111 (PDF 113): "The regulations in this publication are those passed by the Commission as of June 2026." [WG] back page (PDF 61): "passed by the Commission as of August 2026." The eCFR files are point-in-time 2026-12-03 (the API's latest date for both titles).
+
+Legal hierarchy. **VERIFIED:** both guidebooks say they are summaries. [HG] p. 111 (PDF 113): "This publication is an interpretive summary of the Arkansas Game and Fish Commission's hunting regulations ... It is not a legal document." The General Hunting Regulations page [WEB]: "the official regulations of the Commission take precedence over this summary. The official Arkansas Game and Fish Commission Code of Regulations is available at www.agfc.com/code". **The AGFC Code of Regulations is the legal text, and I could not open it** (an AWS WAF block, section 9). Every hours claim below therefore rests on the guidebooks, the web pages and [PKT]. That is the main weakness of this sheet.
+
+---
+
+## 1. How Arkansas turns the sun into legal time
+
+- **VERIFIED: the rules are plain offsets from "sunrise" and "sunset".** [HG] p. 46 (PDF 48), general regulations, "It is illegal to: ... hunt 30 minutes after sunset to 30 minutes before sunrise, unless legally hunting furbearers. Trappers may use a .22 caliber or smaller rimfire firearm while checking sets at night. Refer to the 2026-27 Arkansas Waterfowl Guidebook for shooting hours for migratory game birds and waterfowl."
+- **VERIFIED: the Code defines "night" the same way.** [PKT] Code 01.00-C definitions (a section only the proposals listed at its head touched): "NIGHT – The time period 30 minutes after sunset to 30 minutes before sunrise." No "local" qualifier appears in that definition. Code status in force: UNVERIFIED (see the [PKT] caveat).
+- **VERIFIED: the waterfowl guidebook prints a Little Rock sunrise/sunset table with a distance correction.** [WG] p. 5 (PDF 7), "Sunrise/Sunset Table for Little Rock": "Shooting hours for ducks and geese are 30 minutes before sunrise until sunset. See Page 41 for shooting hours on wildlife management areas. Add 1 minute for each 9 miles west or subtract 1 minute for each 9 miles east of Little Rock (straight-line distance)." One row per day, October through April. The table is in daylight time through Oct. 31 (rise 7:28), standard time from Nov. 1 (rise 6:29), and daylight time again from Mar. 14, 2027 (Mar. 13 rise 6:22, Mar. 14 rise 7:21).
+- **VERIFIED (absence):** [HG] has no sunrise/sunset table. I searched its text for "sunrise", "Little Rock" and "table". [WG]'s table is the only one in the 2026-27 documents.
+- **Derived: the table is accurate for Little Rock.** I computed sunrise and sunset for Little Rock (34.7465 N, 92.2896 W) with the NOAA solar-position algorithm (scratchpad script, not in the sources folder). On nine dates from Oct. 1 to Apr. 30 the printed times match within 1 minute (e.g. Dec. 1, printed 6:58/4:58, computed 6:58/4:58; Jan. 1, printed 7:16/5:09, computed 7:17/5:09).
+- **Derived: the printed correction drifts from true local sun across the state.** The guide corrects only east-west and says "straight-line distance". That ignores latitude, and taking the full straight-line distance counts north-south distance as if it were east-west. Table plus correction minus local sun, Sept. 1 to Apr. 30:
+  - **Read literally (straight-line distance):** about +6 to +14 min at the NW corner (Bentonville, Siloam Springs) and +8 to +15 min near Mountain Home. Mountain Home is due north of Little Rock, but the literal reading still applies a "west" correction. The figure is about −7 to −15 min in the NE corner (Blytheville, Corning) and +8 to +15 min at the SW corner (Texarkana). **DISPUTED: see 11.3**
+  - **East-west distance only:** errors drop to about ±10 min at worst (NE and NW corners, December and June-side months). Errors at Stuttgart, West Memphis, Fort Smith and Mena stay within ±7 min.
+  - **Direction of the error:** a positive error means the table time is *later* than local sun. A later opening is stricter, but a later sunset close is more lenient by up to about 15 min.
+- **UNVERIFIED (inference): legal sunrise/sunset is at the hunter's location**, and the Little Rock table is a convenience aid. No 2026-27 document says the table is binding: [WG] calls it a chart to "see", and [HG] has none. The Code wording is unopened, and a search snippet (not citable) mentioned "local time" wording in Code 13.06. **Recommendation: `method: 'local'`.** If the owner rules the table binding, that needs a new method (section 10).
+
+## 2. Time zones
+
+- **VERIFIED: all of Arkansas is Central time.** [CFR49] §71.6(a): "The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7." The word "Arkansas" appears nowhere in part 71 (I searched the whole saved part), so neither boundary line touches the state.
+- **VERIFIED: daylight time dates.** [CFR49] §71.2(a): "beginning at 2 a.m. on the second Sunday in March of each year and ending at 2 a.m. on the first Sunday in November". For this regulation year that is Nov. 1, 2026 (end) and Mar. 14, 2027 (start). [WG] p. 5's table switches on exactly those dates.
+- **UNVERIFIED:** I did not open the state statute adopting DST. The table being on daylight time is the only Arkansas evidence that DST is observed.
+- **VERIFIED: the fixed clock times are local clock times in one zone.** Examples are the WMA "until noon" close and the 1 p.m. / 6:30 p.m. off-water times (section 6). The state has one zone, so they carry no zone ambiguity.
+
+## 3. Per-game shooting hours (statewide)
+
+| Game | Open | Close | Source |
+|---|---|---|---|
+| Ducks, geese, coots, mergansers (regular seasons, youth and veteran days) | SR −30 | SS | [WG] p. 5; [MSD] |
+| Early teal (Sept. 19-27) | SR | SS | [MSD]; [WEB] early-migratory |
+| Light geese, conservation order | SR −30 | SS +30 | [WEB] LGCO |
+| Dove | SR −30 | SS | [WEB] dove |
+| Crow (Thu–Mon only) | SR −30 | SS | [WEB] crow |
+| Rail, sora, gallinule, snipe, woodcock | SR −30 | SS | UNVERIFIED (see below) |
+| Turkey (spring 2027) | SR −30 | SS +30 | [WEB] turkey |
+| Deer, bear, elk, quail, rabbit, squirrel, hogs | SR −30 | SS +30 | [HG] p. 46 general rule |
+| Alligator | SS +30 | SR −30 (night only) | [HG] p. 26; [PKT] 12.03 F |
+| Furbearers | varies, see below | | [HG] pp. 34-35; [SDS] |
+
+- **VERIFIED — waterfowl.** [MSD]: "Shooting hours are one-half hour before sunrise until sunset, except during early teal season, which begins at sunrise." [WG] p. 5 (quoted in section 1).
+- **VERIFIED — teal.** [WEB] early-migratory-birds: "Sept. 19-27: Shooting hours begin at sunrise." [WEB] waterfowl dates page: "*Shooting hours begin at sunrise".
+- **VERIFIED — youth and veteran days.** [WEB] waterfowl page: "Shooting hours and bag limits are the same as the regular duck and goose seasons."
+- **VERIFIED — light goose conservation order.** [WEB] LGCO page: "Shooting hours are from 30 minutes before sunrise until 30 minutes after sunset."
+- **VERIFIED — dove.** [WEB] dove page: "Legal shooting hours are from 30 minutes before sunrise to sunset."
+- **VERIFIED — crow.** [WEB] crow page: "Legal shooting hours for crows are from 30 minutes before sunrise to sunset." Also: "The 2026-27 Arkansas Crow Season statewide is Sept. 3, 2026-Feb. 21, 2027, Thursdays through Mondays only."
+- **UNVERIFIED — rail, sora, gallinule, snipe, woodcock.** I found no species line. [MSD]'s general sentence covers "shooting hours" on a migratory sheet that lists these birds. The federal frameworks use 30 min before sunrise to sunset; I did not open 50 CFR part 20 subpart K for this. Assume SR −30 → SS.
+- **VERIFIED — turkey.** [WEB] turkey page: "Turkeys may not be taken from 30 minutes after sunset until 30 minutes before sunrise." That is a 30/30 window, not a sunset close.
+- **VERIFIED (absence) — deer, bear, elk, small game.** I searched [HG] and the [WEB] deer, bear, elk, quail, rabbit, squirrel and feral-hog pages for "sunrise", "sunset", "hours" and "night". None has a species-specific hours line, so the general [HG] p. 46 rule (30/30) governs.
+- **VERIFIED — alligator (night only).** [HG] p. 26 (PDF 28): "Hunting begins 30 minutes after sunset and ends 30 minutes before sunrise". [PKT] Code 12.03 F: "Hunting hours during the alligator season will be from 30 minutes after sunset until 30 minutes before sunrise." (12.03 was amended for bowfishing; clause F was not marked changed.)
+- **VERIFIED — furbearers.** [HG] pp. 34-35 (PDF 36-37) and [SDS] p. 1:
+  - Beaver and nutria: "Sunrise Sept. 1-sunset March 31 (day hunting only)".
+  - Gray fox, red fox, mink, muskrat: "Sunrise Sept. 1-sunset Feb. 28", day only.
+  - River otter: "Sunrise Nov. 14-sunset Feb. 28 (day hunting only)".
+  - Bobcat: [SDS] "Sunrise Sept. 1-sunset Feb. 28 and during turkey season (day hunting only)".
+  - Coyote, opossum, raccoon, striped skunk: "Year-round (sunrise to sunset for coyote only)". [HG] p. 35 (PDF 37): "Coyotes may be hunted at night only by holders of a free predator control permit."
+  - Badger, spotted skunk, weasel: closed.
+- **VERIFIED — the bobcat conflict is resolved by the Code text.** [HG] and [SDS] say "day hunting only" for bobcat. [PKT] Code A1.05 C (reprinted for the trapping-date proposal): "Sunrise on the first day of September to sunset on the last day of February (dogs allowed to hunt bobcat during the day; dogs required to hunt bobcat at night) and during turkey season (day hunting only; no dogs allowed)". So "day hunting only" belongs to the turkey-season leg only. A1.05 B: raccoon, opossum, striped skunk "(day or night hunting; dogs are required to hunt at night)". A1.05 D: "Coyote may not be hunted at night."
+- **UNVERIFIED — what "day hunting only" and "sunrise to sunset" mean for furbearers.** Literally they mean sunrise to sunset. But [HG] p. 46's general rule and the Code's "NIGHT" definition leave 30 min before sunrise to 30 min after sunset as "not night". Ruling needed (section 9). The stricter reading is literal sunrise to sunset.
+- **VERIFIED — hawking (federal floor).** [CFR50-20] §20.109(b)(4): "Hawking hours: One-half hour before sunrise until sunset except as otherwise restricted by State or Tribal regulations." §20.109(a): "General hunting regulations, including seasons and shooting hours, apply to falconry." **VERIFIED (absence):** neither guidebook gives Arkansas falconry hours; I searched both for "falcon".
+
+## 4. Date-dependent exceptions (statewide)
+
+- **VERIFIED — teal days open at sunrise**, Sept. 19-27 (section 3). Canada goose season is also open then (Sept. 1–Oct. 15). **UNVERIFIED:** whether a goose hunter on those days may start at SR −30. [MSD]'s exception is worded for "early teal season" only. Recommend SR −30 for geese and SR for teal.
+- **VERIFIED — crow closed Tuesdays and Wednesdays**, Sept. 3, 2026 – Feb. 21, 2027 ([WEB] crow, quoted in section 3).
+- **VERIFIED — the light goose conservation order runs to SS +30** on its own dates, Feb. 1-5 and Feb. 8 – Apr. 25, 2027 ([WEB] LGCO; dates [MSD]).
+- **VERIFIED — bobcat and coyote lose dogs during turkey season.** Bobcat is day only in turkey season ([PKT] A1.05 C, above).
+- **VERIFIED — dog-chase windows (not taking, text only).** [HG] p. 50 (PDF 52): dogs may not chase wildlife Apr. 1 – May 15 except from 60 min after sunset to 60 min before sunrise. Deer chase is allowed Oct. 1 – Dec. 31, 30 min before sunrise to 30 min after sunset. These are training rules, not hours of take; note text only.
+- **VERIFIED — flood-prone deer zones close day to day.** [WEB] flood-prone-zones: "The closure is effective at midnight and begin at the beginning of legal shooting hours for the next day's hunt. However, it will reopen immediately upon the designated gauge reading reaching the target opening level." These closures are live and gauge-driven, not calendar rules. [GIS] APP_AGFC MapServer has a layer 10 "WMA Boundaries" and a layer 15 "Flood Prone Zone" (layer list in `agfc-gis-app-agfc-mapserver.json`).
+- **VERIFIED — DST.** The clock shifts on Nov. 1, 2026 and Mar. 14, 2027 (section 2). Hours are sun-relative, so only the displayed clock changes.
+
+## 5. 2026-27 season dates
+
+All **VERIFIED** from [MSD] (migratory) and [SDS] (everything else), opened this session, unless marked.
+
+- **Waterfowl.**
+  - Duck, coot, merganser: Nov. 21-29, Dec. 10-23, Dec. 26 – Jan. 31.
+  - Canada goose: Sept. 1 – Oct. 15, then the duck dates.
+  - White-fronted and light geese: Oct. 31 – Nov. 8, then the duck dates.
+  - Special youth hunt and active-duty military/veteran hunts: Feb. 6-7, 2027.
+  - Light goose conservation order: Feb. 1-5 and Feb. 8 – Apr. 25, 2027.
+  - Early teal: Sept. 19-27.
+- **Other migratory birds.**
+  - Dove: Sept. 5 – Oct. 25 and Dec. 8 – Jan. 15.
+  - Rail and sora: Sept. 12 – Nov. 20. Gallinule: Sept. 1 – Nov. 9.
+  - Snipe: Nov. 1 – Feb. 15. Woodcock: Nov. 7 – Dec. 21.
+  - Crow: Sept. 3 – Feb. 21, Thursday through Monday only.
+- **Deer.**
+  - Early buck archery Aug. 29-31; archery Sept. 26 – Feb. 28.
+  - Alternative firearms Oct. 17-25 in all zones, plus Dec. 12-14 (zones 1, 2, 3, 6, 7, 8, 10, 11) and Dec. 19-21 (zones 4A, 5A, 14, 15). **DISPUTED: see 11.4**
+  - Modern gun opens Nov. 14 and ends by zone group on Nov. 22, Dec. 6, Dec. 13, Dec. 20 or Dec. 25. Hours are identical across zones, so the zone-to-end-date mapping is not repeated here.
+  - Youth Nov. 7-8 and Jan. 2-3; Christmas holiday hunt Dec. 26-28 ("statewide except WMAs closed during modern gun deer season").
+- **Bear.**
+  - Archery, zones 1-2: Sept. 9 – Nov. 30.
+  - Alternative firearms: Oct. 17-25.
+  - Modern gun: zones 1-2 Nov. 14-30; zones 3, 4, 5, 5A Dec. 19-25.
+  - Youth: Nov. 7-8.
+- **Elk.** Oct. 5-9 and Oct. 26-30; youth Oct. 3-4 and Oct. 24-25.
+- **Turkey 2027.** Already published in [HG] (cover "Includes 2027 turkey hunting regulations"; zone map p. 29).
+  - Zone 1 Apr. 19 – May 9; 1A Apr. 19-27; 2 Apr. 12 – May 2; 2A Apr. 12-20; 3 Apr. 5-25.
+  - Youth Apr. 10-11 in zones 1, 1A, 2, 2A. No youth hunt in zone 3.
+- **Small game.** Squirrel May 15, 2026 – Feb. 28, 2027; quail Nov. 1 – Feb. 7; rabbit Sept. 1 – Feb. 28.
+- **Alligator.** Sept. 18-21 and Sept. 25-28 (ends "30 minutes before sunrise Sept. 28", [HG] p. 26).
+- **Furbearers.**
+  - Hunting dates are in section 3.
+  - Trapping: coyote Aug. 1 – Mar. 31; beaver and nutria Nov. 21 – Mar. 31; others Nov. 21 – Feb. 28.
+  - **VERIFIED cross-check:** the Nov. 21 trapping start is the "third Saturday in November" that [PKT] A1.05 H proposed. That shows the April 2026 package was adopted, at least for A1.05.
+- **UNVERIFIED — the 2027-28 squirrel opener (May 15, 2027)** falls inside `REGS_2026` (through July 31, 2027) but is not in the 2026-27 documents. The date is inferred from this year's pattern. **DISPUTED: see 11.5**
+
+## 6. Land with its own hours or closures
+
+### 6a. WMA waterfowl noon close (the main "drawn land" set)
+
+- **VERIFIED — the rule.** [WG] p. 41 (PDF 43), "HUNTING ENDS AT NOON": "Except where noted on pages 44-55, waterfowl hunters on WMAs may only shoot from 30 minutes before sunrise until noon from Nov. 21-Jan. 30 (see Page 5 for sunrise-sunset chart). Waterfowl hunting is allowed 30 minutes before sunrise until sunset Jan. 31 as well as Feb. 6-7 (Youth Hunt and Veterans/Active-Duty Military Hunts) on WMAs." [WEB] waterfowl page repeats it: "Shooting is allowed from 30 minutes before sunrise and ends at noon during regular duck season except where noted in WMA-specific details." [MSD]: "During regular duck season, WMAs close to waterfowl hunting at noon."
+- **VERIFIED — off-water times (access, not shooting).** [MSD]: "Waterfowl hunters must leave waterfowl hunting areas by 1 p.m. except on George H. Dunklin Jr. Bayou Meto and Dave Donaldson Black River WMAs where hunters must leave by noon." [WEB]: off the water by 6:30 p.m. on the last day of regular duck season and on youth and veteran days.
+- **Window (derived from the quoted text):** noon close Nov. 21 – Jan. 30 = the regular duck season minus its last day. That covers the goose dates inside the duck splits. It does **not** clearly cover goose-only dates: Sept. 1 – Oct. 15 Canada geese, Oct. 31 – Nov. 8 white-fronted and light geese, and Dec. 24-25 is a duck-season gap. It also does not clearly cover the LGCO (section 9).
+- **VERIFIED — WMAs where waterfowl hunting runs to sunset** ([WG] WMA-specific pages 44-55, standard line "Waterfowl hunting is allowed 30 minutes before sunrise until sunset during the waterfowl season"):
+  - Blue Mountain (p. 45)
+  - Dardanelle (p. 46), except the McKennon Bottoms and Potter's Pothole units, where hunting ends at noon
+  - DeGray Lake (p. 47)
+  - Fort Chaffee (p. 48)
+  - J. Perry Mikles Lick Creek
+  - Kirk Dupps Beaver Lake (p. 50)
+  - Ozark Lake (p. 51), except "At Dyer Lake and associated moist-soil units", where hunting ends at noon
+  - Nimrod Lloyd Millwood (p. 51), except the green-tree reservoir special regulation area (noon)
+  - Pat Fitts Oakwood, which says only "Hunting ends at sunset on Jan. 31 and Feb. 6-7"; that reads as a noon WMA otherwise **DISPUTED: see 11.2**
+- **VERIFIED — WMAs with explicit noon lines:** Harris Brake ("30 minutes before sunrise until noon"), Prairie Bayou (p. 52, "Hunting ends at noon"), Lake Conway (p. 51) and the permit-draw hunts. Harris Brake also says "During duck season, other hunters may hunt only during the same hours and days as duck hunters". The exceptions are deer archery, squirrel, rabbit, trapping and night furbearer hunting.
+- **VERIFIED — WMAs open to waterfowl only on Tuesdays, Thursdays, Saturdays and Sundays** ([WG] pp. 44-55, standard line "Waterfowl hunting allowed only on Tuesdays, Thursdays, Saturdays and Sundays"): **DISPUTED: see 11.1**
+  - Bell Slough
+  - Camp Robinson
+  - Ed Gordon Point Remove
+  - Galla Creek
+  - Harris Brake
+  - Frog Bayou ("and the last day of the regular waterfowl season")
+  - Pat Fitts Oakwood (by online permit draw)
+  - Petit Jean River east of Hwy 7
+  - Steve N. Wilson Raft Creek Bottoms
+  - Cypress Bayou Red Cut Slough
+  - Dardanelle's McKennon Bottoms/Potter's Pothole units and Ozark Lake's Dyer Lake units (Tue/Thu/Sat/Sun)
+- **VERIFIED — WMAs closed to waterfowl hunting:** Cedar Creek (p. 46), Electric Island (p. 48), Maumelle River (p. 51), Rick Evans Grandview Prairie, and Brewer Lake (p. 45).
+- **VERIFIED — Common Restriction A (Code C1.12, as cited in [WG] pp. 44 and 52):** no boats Nov. 14-20, Nov. 30 – Dec. 9, Dec. 24-25 and Feb. 1-5, and no access 2-4 a.m. on listed WMAs. These are access rules, not shooting hours; note text only.
+- **VERIFIED — waterfowl rest areas** are "closed to all access Nov. 1-Feb. 15" ([MSD]).
+- **VERIFIED — permit-draw hunts end at noon.** [PKT] Code 24.10 (proposed text): "Hunting ends at noon." The proposal also moved Choctaw Island West and Dagmar (Conway George Tract) to a 4-day schedule ending at noon on weekends. **UNVERIFIED:** whether that part was adopted. Extraction lost the strike-through on exception C ("may hunt from one-half hour before sunrise until sunset" on weekend permit hunts there).
+- **VERIFIED — inholdings follow the WMA.** [PKT] Code 01.00-C/WMA definition (also [HG] p. 58): private land "completely surrounded by WMA lands (except National Wildlife Refuges) shall be considered as inholdings. Such inholdings shall be subject to the same regulations pertaining to hunting season dates, hunting hours, and bag limits". NWR inholdings follow the surrounding state zone. **DISPUTED: see 11.7**
+
+### 6b. National Wildlife Refuges (50 CFR 32.23, eCFR 2026-12-03)
+
+- **VERIFIED — noon waterfowl closes** ([CFR50-32]):
+  - Bald Knob: "We allow waterfowl hunting until 12 p.m. (noon), with the exception that applicable goose species may be hunted until legal sunset during the State Conservation Order". Its Core Waterfowl Area closes at 1 p.m. daily Nov. 15 – Feb. 28.
+  - Cache River: noon, with the same LGCO exception.
+  - Dale Bumpers White River: "We allow waterfowl hunting from legal shooting hours until 12 p.m. (noon)".
+  - Felsenthal: noon.
+  - Overflow: "Hunting of duck, goose, and coot ends at 12 p.m. (noon) each day."
+  - Pond Creek: "Hunting ends at 12 p.m. (noon) each day."
+- **VERIFIED — no migratory bird hunting:** Big Lake, Holla Bend and Wapanocca. Their migratory paragraphs are "[Reserved]".
+- **VERIFIED — night raccoon/opossum on refuges:** "30 minutes after legal sunset until 30 minutes before legal sunrise" on Bald Knob, Big Lake, Cache River and Wapanocca. **DISPUTED: see 11.6** Holla Bend allows raccoon/opossum at night only. Overflow allows night raccoon/opossum.
+- **VERIFIED — the USFWS layer has these refuges.** https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0 (`ORGNAME`) returns Bald Knob, Cache River, Dale Bumpers White River, Felsenthal, Overflow and Pond Creek by exact name (queried 2026-12-06).
+
+### 6c. GIS layers
+
+- **VERIFIED — AGFC WMA boundary layer.** https://gisec2.agfc.com/arcgis/rest/services/GIS/wma_boundaries_app/MapServer/0 "AGFC_WMA_Boundary", polygon. Description: "WMA boundary lines were compiled from land deeds heads up digitizing and employee provided." Fields include `fname` (WMA name), `wma_zone` (the zone number the guidebooks print, e.g. Dardanelle "160"), `county`, `owner`, `official`, `last_edited_date`.
+  - 196 polygons, several per WMA (one per owner tract). All the WMAs named in 6a are present by `fname`.
+  - Edits run to 2026-11-30, so the layer is live.
+  - Contacts appear in `official`/`steward`; don't surface them.
+- **VERIFIED — alternates.**
+  - APP_AGFC MapServer layer 10 "WMA Boundaries" (fields `fname`, `flabel`, `wma`).
+  - State GIS https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/37 "ST_WILDLIFE_MNGMNT_AGFC" (fields `fname`, `flabel`, `wma`).
+- **VERIFIED — sub-unit polygons were not found.** APP_AGFC layer 9 "WMA Management Features" exists, but `/query` returns "Requested operation is not supported by this service." (HTTP 400) for name searches. So I could not find polygons for:
+  - McKennon Bottoms and Potter's Pothole (Dardanelle)
+  - Dyer Lake (Ozark Lake)
+  - the Lloyd Millwood green-tree reservoir
+  - rest areas
+  - Petit Jean River east of Hwy 7
+- **VERIFIED — no AGFC layer for NWRs is needed**; use the USFWS layer (6b).
+
+## 7. Validity and publication timing
+
+- **VERIFIED — license year ends June 30.** [HG] license pages: "Valid through June 30." The WMA/Lake Conservation Permit is "effective July 1, 2026".
+- **VERIFIED — editions and dates:**
+  - [HG] passed "as of June 2026", PDF 2026-07-21.
+  - [WG] passed "as of August 2026", PDF 2026-10-09.
+  - [SDS] 2026-07-07; [MSD] 2026-08-04.
+  - [HG] already carries the 2027 spring turkey seasons, so one guidebook covers Aug. 2026 – May 2027.
+  - [CFR50-32] last amended Sept. 1, 2026.
+- **VERIFIED — rules adopted in spring.** [WEB] regulations page lists "March 2026 Commission Meeting Regulation Proposals Packet" and "April 16-17, 2026 Commission Meeting Legal Notice". Changes are proposed in March, adopted in April and printed in the summer guidebooks.
+- **VERIFIED — mid-season changes are possible.** [HG] disclaimer: "The Commission reserves the right to close seasons ... If any variation occurs at a Commission meeting after this guidebook is published, it will be widely publicized."
+- **UNVERIFIED — cadence.** Inferred from the 2026 files: the 2027-28 hunting guidebook should appear around July 2027 and the waterfowl guidebook in September–October 2027, after federal frameworks. `REGS_2026` (Aug. 1, 2026 – July 31, 2027) fits. The one gap is the squirrel season that opens May 15, 2027 (section 5). **DISPUTED: see 11.5**
+
+## 8. Official source list (pollable)
+
+1. AGFC guidebooks index (Google Drive links change each edition): https://www.agfc.com/regulations/guidebooks/
+2. Hunting guidebook 2026-27: https://drive.google.com/file/d/15MDHWlEq61pzNfzglCO9AvbdB9Gce5-B/view (direct: `https://drive.google.com/uc?export=download&id=15MDHWlEq61pzNfzglCO9AvbdB9Gce5-B`)
+3. Waterfowl guidebook 2026-27 (79.7 MB): https://drive.google.com/file/d/1BW6kXzCO-WuIWELhvSeGRmFPSLGhueRK/view
+4. Season dates summary: https://drive.google.com/file/d/190Pc5hKVIVQttdh-P7z7Y0dja33xnk3r/view ; migratory season dates: https://drive.google.com/file/d/1GpGSZ-PYYoidoDyYENMjwT6YCqbFY7HX/view
+5. Web hours pages: https://www.agfc.com/hunting/waterfowl/waterfowl-dates-rules-regulations/ , https://www.agfc.com/hunting/turkey/turkey-dates-rules-regulations/ , https://www.agfc.com/hunting/more-game/{dove,crow,early-migratory-birds,light-goose-conservation-order,furbearers,alligator}/
+6. Flood-prone zone status (live, daily by 3 p.m.): https://www.agfc.com/hunting/deer/flood-prone-zones/
+7. Regulations hub (proposal packets, legal notices): https://www.agfc.com/regulations/ ; general hunting regulations: https://www.agfc.com/regulations/general-hunting-regulations/
+8. AGFC Code of Regulations (blocked to scripts, section 9): https://www.agfc.com/resources/code-of-regulations/browse/collections/e097609a-4ef1-459f-98e2-5532730099f6
+9. Secretary of State rule filings (blocked to scripts): https://sos-rules-reg.ark.org/rules/search/new
+10. 49 CFR 71: https://www.ecfr.gov/current/title-49/subtitle-A/part-71 ; 50 CFR 32.23: https://www.ecfr.gov/current/title-50/chapter-I/subchapter-C/part-32/subpart-B/section-32.23 ; 50 CFR 20: https://www.ecfr.gov/current/title-50/chapter-I/subchapter-B/part-20
+11. GIS: https://gisec2.agfc.com/arcgis/rest/services/GIS/wma_boundaries_app/MapServer/0 ; https://gisec2.agfc.com/arcgis/rest/services/APP_AGFC/MapServer (layers 10, 12 inholdings, 15 flood-prone zones) ; USFWS https://services.arcgis.com/QVENGdaPbd4LUkLV/ArcGIS/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0
+
+## 9. Open questions / not verified
+
+**Needs hand download** (official sites that refused automated fetch; I did not try to get around them):
+- https://www.agfc.com/resources/code-of-regulations/browse/collections/e097609a-4ef1-459f-98e2-5532730099f6 . The AGFC Code of Regulations sits in an Esper widget whose API is behind AWS WAF; scripts get no content. Wanted: the sections on hunting hours and night (the general prohibition; the "13.06" a search snippet named), migratory hours, Code 24.xx WMA waterfowl rules, Addendum C1.12 and Addendum A1.05/C1.09 as adopted.
+- https://sos-rules-reg.ark.org/rules/search/new and rule PDFs such as https://sos-rules-reg.ark.org/rules/pdf/002.01.26-010F-26130.pdf . The site returns HTTP 202 with an AWS WAF challenge. The Internet Archive has no copies of the PDFs I wanted.
+
+Rulings and gaps, most important first:
+1. **Table or local sun?** [WG] prints a Little Rock table with a "9 miles per minute, straight-line" correction. Read literally, it drifts up to about ±15 min from local sun at the state's corners, and in the NW and SW it closes *later* than local sunset (section 1, derived). Recommend local sun (`method: 'local'`) and a note pointing to the table. The stricter alternative is to take the earlier close and later open of the two readings.
+2. **Code unopened.** All hours rest on the guidebooks, web pages and the [PKT] reprints. A hand-downloaded Code would turn many claims into law-backed ones and might settle 1.
+3. **Furbearer "day hunting only" / "sunrise to sunset for coyote".** Is the window sunrise–sunset literally, or "not night" (SR −30 → SS +30, per the Code's NIGHT definition)? Recommend the literal, stricter sunrise–sunset.
+4. **WMA noon rule scope.** [WG] says "Nov. 21-Jan. 30". Does it reach Canada goose days (Sept. 1 – Oct. 15), the white-fronted/light goose days Oct. 31 – Nov. 8, and the LGCO (Feb. 1-5, Feb. 8 – Apr. 25)? NWRs explicitly allow LGCO to sunset; WMAs say nothing. Recommend applying noon only Nov. 21 – Jan. 30 as printed, and showing a "check WMA rules" note for the others.
+5. **WMAs not listed in [WG] pp. 44-55.** The noon rule says "Except where noted"; WMAs with no waterfowl entry presumably take the noon default. Recommend applying it to every polygon in the AGFC layer except the sunset list in 6a.
+6. **Sub-unit polygons missing** (Dardanelle units, Dyer Lake, Lloyd Millwood GTR, Petit Jean east of Hwy 7, rest areas). Recommend whole-WMA polygons with sub-unit text until a layer is found.
+7. **Teal days for goose hunters**: SR −30 (goose) or SR (teal)? Recommend per-species.
+8. **Rail/gallinule/snipe/woodcock hours** have no explicit Arkansas line; SR −30 → SS assumed.
+9. **Permit-draw changes in [PKT] 24.10** (Choctaw Island West, Dagmar Conway George to noon) are not confirmed as adopted for 2026-27.
+10. **DST statute** not opened; DST assumed from the table and federal law.
+11. **Not done:** turkey and deer WMA-specific hours (e.g. WMA deer hunts with permit hours) beyond waterfowl; military installations (Fort Chaffee and Camp Robinson as such, Pine Bluff Arsenal); state parks; Corps of Engineers non-WMA land; per-WMA verbatim checks of every 6a line against the two-column PDF layout (lists were read from layout text and should be spot-checked).
+12. **Tribal land:** none in Arkansas found; not researched further.
+
+## 10. Engine fit
+
+Read-only review of `ducktyping/public/shooting-hours-states.js`: header comment and helpers (`D`, `REGS_2026`, `SR`, `SS`, `CLOCK`, `CLOCK_IN`, `TZ_SHIFT`, `zoneOf`, `looseZones`), the KY entry (`choices`, `siteRules` with `windows`/`own: true`, `adjust` with `when`/`closed`/`on`) and the PA entry (`method: 'meridian'`, `adjust.days`).
+
+**Fits existing shapes**
+- `method: 'local'`, `tz: 'CT'`, no `tzCounties`, no `tzSplit`, `regs: REGS_2026`.
+- `waterfowl` `SR(-30)`→`SS(0)` (ducks, geese, coots, youth/veteran days; rail/gallinule/snipe/woodcock pending 9.8).
+- `teal` `SR(0)`→`SS(0)`, `season: [D(2026,9,19), D(2026,9,27)]`.
+- `lightgoose` `SR(-30)`→`SS(30)`, `season: [[D(2027,2,1), D(2027,2,5)], [D(2027,2,8), D(2027,4,25)]]`.
+- `dove` `SR(-30)`→`SS(0)`.
+- `crow` `SR(-30)`→`SS(0)` with `adjust: [{ days: [2,3], closed: true, why: 'Crow season is Thursday through Monday only' }]`.
+- `turkey` `SR(-30)`→`SS(30)` with the 2027 zone seasons. The note should stress the 30-min-after-sunset close.
+- `deer`/big game/small game: one `SR(-30)`→`SS(30)` rule.
+- Furbearers: `SR(0)`→`SS(0)` (pending 9.3). Raccoon/opossum/striped skunk get `none: true` with night text. Alligator gets `none: true` with text (night only).
+- WMA noon close: `siteRules` `{ rules: ['waterfowl'], windows: [[D(2026,11,21), D(2027,1,30)]], own: true }`, `close: CLOCK(12)`, keyed to the AGFC WMA layer `fname`. The sunset WMAs in 6a are excluded.
+- NWR noon closes: `siteRules` `own: true` on the USFWS layer, the LGCO exception as text.
+- Sources/watch map onto section 8.
+
+**Needs something new**
+1. **weekday-site-closure** — ten WMAs open to waterfowl only Tue/Thu/Sat/Sun (6a). `adjust.days` exists statewide (PA, crow above), but not inside a site rule.
+2. **sub-site-polygon** — noon or weekday rules for units inside a sunset WMA (Dardanelle units, Dyer Lake, Lloyd Millwood GTR, Petit Jean east of Hwy 7) with no polygon found.
+3. **night-only-window** — alligator (SS +30 → SR −30), coyote with a predator control permit, raccoon/opossum at night (state and NWR). Per standing ruling, text only.
+4. **littlerock-table** (new label; only if 9.1 rules the table binding) — a reference-city daily table plus a continuous "1 min per 9 miles" east-west distance correction. That is close to `mitable` but the correction is computed from distance, not looked up by zone.
+5. **gauge-closure** — flood-prone deer zones close day to day on river gauges ([GIS] layer 15). Not a calendar rule; it can only be a note with a link.
+
+## 11. Verification pass (independent, 2026-12-06)
+
+### What I opened and how
+
+- **Saved copies, page level.** I ran pdftotext (layout and raw) on [HG], [WG], [SDS], [MSD], [NEW] and [PKT] in the sources folder, split the output by page, and read each cited page. The scripts are in my scratchpad, and Python ran with `-I`. Printed page = PDF page − 2 holds for both guidebooks.
+- **Live editions.** I fetched https://www.agfc.com/regulations/guidebooks/ and https://www.agfc.com/regulations/ and followed their Drive links with `uc?export=download` (curl `--limit-rate 1M`). Results per source are under "Edition check" below. No live file differed, so no `-live` copies were saved.
+- **Web pages.** I re-fetched all 12 saved [WEB] pages plus https://www.agfc.com/hunting/more-game/feral-hogs/ (all HTTP 200), converted them to text and diffed against the saved copies: the text is identical. The quotes were checked against the live text.
+- **eCFR.** I read the saved point-in-time XML for 49 CFR 71, 50 CFR 20 and 50 CFR 32.23. I checked the eCFR versioner API (`/titles.json`, `/versions/...`): both titles are "up to date as of 2026-12-03". The last changes are: part 71 sections 2016-10-17; §32.23 2026-09-01; §20.109 2026-08-25. So the saved 2026-12-03 files are the current text.
+- **GIS.** I re-queried the AGFC WMA layer (count = 196; max `last_edited_date` = 2026-11-30; name, type and fields as stated), APP_AGFC layers 9/10/12/15 (layer 9 `/query` still returns HTTP 400 "Requested operation is not supported"), the state layer 37 (`fname`, `flabel`, `wma`), and the USFWS layer (all six refuge names return).
+- **Sun arithmetic.** I wrote my own NOAA solar-position script (zenith 90.833°, US Central with DST from Nov. 1, 2026 and Mar. 14, 2027). It checks 12 printed rows of the [WG] p. 5 table from Oct. 1 to Apr. 30, including both DST edges. The largest difference is 1.0 min, which confirms 1 "Derived: the table is accurate". It also computes the table-plus-correction drift for 12 towns, daily from Sept. 1, 2026 to Apr. 30, 2027 (results in 11.3).
+- **Day/date arithmetic.** Sept. 3, 2026 = Thu; Nov. 1, 2026 = Sun (first Sunday, DST ends); Mar. 14, 2027 = Sun (second Sunday, DST starts); Nov. 14, 2026 = second Saturday (otter opener, A1.05 E); Nov. 21, 2026 = third Saturday (trapping, A1.05 H/I). Crow, Thu-Mon only: 86 days in calendar 2026 + 38 in 2027, within the federal 124-days-per-calendar-year cap (50 CFR 20.133(b)(2)).
+
+**Scope.** I checked every VERIFIED claim in sections 1-4. In sections 5-6 I checked every hours and clock claim and every date bullet, plus all of 6a/6b/6c except the "no AGFC NWR layer is needed" judgement. That is 65 claims: 58 confirmed, 7 disputed.
+
+Confirmations worth recording: [HG] p. 46 general 30/30 rule; the [PKT] p. 17 NIGHT definition; the [WG] p. 5 table header, correction text and DST switch dates; 49 CFR 71.2(a) and 71.6(a) (no "Arkansas" in part 71); every [WEB] hours quote (LGCO, dove, crow, teal, youth/veteran, turkey, flood-prone, General Hunting Regulations); [HG] p. 26 and [PKT] 12.03 F (alligator); [PKT] A1.05 A-J (packet PDF 423-424); 50 CFR 20.109(a) and (b)(4); [WG] p. 41 noon rule and access times; [MSD] text; every 6a sunset-WMA line, closed-WMA line and noon line; the Harris Brake hours-sharing line; the six NWR noon closes and Bald Knob's 1 p.m. core-area close.
+
+### Disputed claims
+
+1. **6a weekday list is incomplete (Prairie Bayou missing).** The sheet lists the WMAs "open to waterfowl only on Tuesdays, Thursdays, Saturdays and Sundays" and section 10 counts "ten". [WG] p. 52 (PDF 54), Prairie Bayou WMA (Zone 535): "Waterfowl hunting allowed only on Tuesdays, Thursdays, Saturdays and Sundays. Hunting ends at noon." Prairie Bayou is in the sheet's noon list but not in the weekday list. The Freddie Black Choctaw Island **West Unit** ([WG] p. 48: "Closed to waterfowl hunting except for permit holders", with draws "On Saturdays, Sundays, Tuesdays, Thursdays and the last day of the regular waterfowl season") also works as a four-day area and is not listed.
+2. **6a: Pat Fitts Oakwood is filed under "WMAs where waterfowl hunting runs to sunset".** The source supports sunset only on three days. [WG] p. 52 (PDF 54): "Hunting ends at sunset on Jan. 31 and Feb. 6-7". [WG] p. 51 (PDF 53): "Waterfowl hunting is allowed only on Tuesdays, Thursdays, Saturdays and Sundays by online permit draw." Under the p. 41 default it is a **noon** WMA Nov. 21-Jan. 30. Section 10 says "The sunset WMAs in 6a are excluded" from the noon rule. If the engine is built from that list, Oakwood gets a sunset close on days that close at noon.
+3. **1, derived drift, Texarkana.** The sheet says the literal (straight-line) reading gives "+8 to +15 min at the SW corner (Texarkana)". Recomputed (Texarkana 33.4418 N, 94.0377 W; 135 mi from Little Rock, so +15.0 min correction; daily Sept. 1-Apr. 30): sunrise error +5.9 to +11.3 min and sunset error +4.6 to +10.1 min. The largest is about 11 min, not 15. The other corners roughly match the sheet: Bentonville +5.3 to +14.0; Siloam Springs +5.0 to +12.8; Mountain Home +7.6 to +16.1; Blytheville −11.1 to −4.8; Corning −14.2 to −5.3. The east-west-only figures match: worst +9.0 (Siloam Springs) and −8.6 (Blytheville); Stuttgart, West Memphis, Fort Smith and Mena all within ±6.6. The statewide "up to about ±15 min" still holds because of Mountain Home and Corning.
+4. **5, deer: "Alternative firearms Oct. 17-25 in all zones".** [HG] p. 13 (PDF 15), Deer Zone 4: "Alternative Firearms Closed". [HG] p. 14 (PDF 16), Deer Zone 5: "Alternative Firearms Closed". [SDS] lists the Oct. 17-25 alternative firearms season only for zones 1, 2, 3, 6, 7, 8, 10, 11 / 4A, 5A, 14, 15 / 9, 12, 13, 16, 16A, 17, and leaves out zones 4 and 5. Hours are the same either way, but the season window is wrong for zones 4 and 5.
+5. **5 (and 7): "the 2027-28 squirrel opener (May 15, 2027) ... is not in the 2026-27 documents. The date is inferred".** It is printed. [HG] p. 34 (PDF 36), Squirrel: "Statewide May 15, 2026-Feb. 28, 2027, and May 15, 2027-Feb. 28, 2028. Dogs allowed." So the "gap" in section 7's cadence note is covered by [HG].
+6. **6b: Wapanocca grouped under "'30 minutes after legal sunset until 30 minutes before legal sunrise'".** That wording is in the Bald Knob, Big Lake and Cache River paragraphs only. 50 CFR 32.23(i)(2)(ii), Wapanocca: "Hunters may enter the refuge at 4 a.m. and must leave the refuge no later than 1 hour after legal sunset, except that we allow hunting of raccoon and opossum at night on the refuge." It gives no 30-minute window, so the window would come from the state NIGHT definition, not the refuge rule.
+7. **6a inholdings: cited as "[PKT] Code 01.00-C/WMA definition".** The quoted text is in Code **02.02 B** ("Wildlife Management Areas Established As Zones", [PKT] PDF 41; proposal "Eliminate Inholder Permits", Code(s) affected: 02.02), not in 01.00-C. The substance and the NWR exception (02.02 Exception A) are right. 02.02 Exception C, which the sheet omits, sends private land surrounded by Arkansas Natural Heritage Commission land to "the surrounding or nearest adjacent state management zone" ([HG] p. 58 says the same).
+
+### Could not re-open
+
+- **AGFC Code of Regulations** (https://www.agfc.com/resources/code-of-regulations/browse/collections/e097609a-4ef1-459f-98e2-5532730099f6). A single fetch returns the 200 KB page shell with no rule text: the content loads from the blocked widget, and I did not try to get around it. The Wayback availability API lists a 2026-12-04 snapshot of the same URL, but the Archive's CDX and replay were "Temporarily Offline" when I checked, and a snapshot of the shell would not include the widget content anyway. So the Code-in-force status of every [PKT] reprint (01.00-C NIGHT, 12.03 F, A1.05, 24.10, C1.09, C1.12, 02.02) is still unconfirmed, as is the "local time" Code 13.06 snippet.
+- **Secretary of State rule filings** (sos-rules-reg.ark.org). I did not retry: the sheet reports a WAF block, and the Wayback CDX was offline.
+- The UNVERIFIED claims in 2 (DST statute) and 3/9.8 (rail, snipe and woodcock hours) were not re-opened. Note: 50 CFR part 20 was restructured on Aug. 31, 2026 (91 FR 55810). §20.23 now points to the "subpart K" authorization conditions; the only codified hours there are for ducks, §20.117(f): "Shooting and hawking hours are from one-half hour before sunrise to sunset daily." Rail, snipe and woodcock hours are not codified in part 20. [MSD]'s general sentence is still the only Arkansas source.
+
+### Omissions (hours rules in the sources that the sheet does not carry)
+
+1. **WMA furbearer hours** ([HG] p. 62, PDF 64; [PKT] Addendum C1.09, PDF 557-558). Raccoon on WMAs: "July 1- Aug. 31 Night hunting only", "Sept. 1- Feb. 28 Day or night hunting", "March 1-31 Night hunting only". Coyote on WMAs: "Sunrise July 1-sunset Feb. 28. Coyote may not be hunted at night." Muskrat, nutria and beaver on WMAs: "Sunrise Sept. 1-sunset Feb. 28" (statewide beaver/nutria runs to Mar. 31). Bobcat on WMAs: "Dogs required for night hunting. During turkey season: Day hunting only". Section 9.11 lists turkey and deer WMA hours as not done, but not furbearers.
+2. **Hope Upland and Rick Evans Grandview Prairie WMAs** ([HG] pp. 83 and 98, PDF 85 and 100; C1.09 C.3 and D.3). Bobcat and coyote: "Open Tuesdays, Thursdays and Saturdays during daylight hours only." Dove there: "Tue., Thu. and Sat. hunting only".
+3. **Predator Control Permit (private land).** [HG] p. 35: "A valid hunting license and a Predator Control Permit allow for the year-round take of bobcat, coyote, gray fox, opossum, raccoon, red fox and striped skunk on private land." [WEB] furbearers: the PCP "allows the permit holder to conduct year-round shooting during the day and night". The sheet mentions the permit only for coyote.
+4. **Nuisance wildlife.** [HG] p. 51 (PDF 53): nuisance animals "may be taken during daylight hours or trapped the entire year". [PKT] Code 05.10 D: "using firearms during daylight hours".
+5. **Feral hogs, private land.** [HG] p. 38: "feral hogs may be killed or trapped year-round with any method". [WEB] feral-hogs: "killed or trapped year-round". The sheet puts hogs under the 30/30 general rule without noting this wording; whether night shooting of hogs on private land is legal needs a ruling.
+6. **Cane Creek Lake noon close.** [PKT] Addendum C1.12 item 7 (PDF 566): "Cane Creek Lake (Lincoln County): Waterfowl hunting ends at noon." [WG] p. 46 lists Cane Creek Lake (AGFC / Parks and Tourism) with no text: the rule is carried only by the page's icons, which text extraction cannot read. Cane Creek Lake is **not a WMA polygon** in the AGFC layer (no `fname` match), so the noon `siteRules` plan in section 10 would miss it. Any other icon-only noon marks on pp. 44-55 are invisible to text extraction; the icons should be checked by eye.
+7. **Dale Bumpers White River NWR night furbearers.** 50 CFR 32.23(d)(2)(vi): "We allow the use of dogs for hunting furbearers from legal sunset to legal sunrise." Not in 6b. Also §32.23(g)(1)(vii), Overflow: beaver, nutria and coyote only "during any daytime refuge hunt".
+8. **WRICE fields** ([WG] p. 41): "may hunt the field they are drawn for from 30 minutes before sunrise until sunset each day of the weekend drawn". This matches the statewide rule; text only.
+9. **Not an omission, a resolution of 9.9.** [WG] p. 4 ("New This Year") and p. 48 show that the [PKT] 24.10 schedule change is in force. Choctaw Island West Unit draws are on Sat/Sun/Tue/Thu and the last day, and "Hunting ends at noon" for all-ages and youth units. [WG] p. 53, Sheffield Nelson Dagmar Conway George Tract youth units: "Hunting ends at noon."
+10. Searched and found nothing: "Sunday" has no hunting-day restriction in [HG] (0 hits), [SDS] or [MSD]; [WG] hits are only WMA day lists. "legal hours" has 0 hits in [HG], [WG] and [PKT]. [NEW] has no hours text.
+
+Side note on [WEB] waterfowl page: its second "Access times" block still says "from Nov. 22-Jan. 30" and "6:30 p.m. Jan. 31 and Feb. 7-8". [WG] p. 41 and the same page's first block say Nov. 21-Jan. 30 and Feb. 6-7. [WG] governs; don't scrape that block.
+
+### Edition check per main source
+
+- **[HG]**: in force. The guidebooks page links Drive id 15MDHWlEq61pzNfzglCO9AvbdB9Gce5-B as "2026-27 Hunting Guidebook". The live download is SHA-256 identical to the saved file (PDF modified 2026-07-21).
+- **[WG]**: in force. The guidebooks page links Drive id 1BW6kXzCO-WuIWELhvSeGRmFPSLGhueRK as "2026-27 Waterfowl Guidebook". The live file is 79,703,341 bytes, the same size as the saved file, with identical first 2 KB and XMP ModifyDate 2026-10-09T10:19:47-05:00. I did not re-download all 80 MB. The page also links a separate "New This Year" sheet (1ZWg0Gw9-mN2xv9sx66Mp2BJ3zVwL0lKn, 2026-10-09) that the researcher did not save. It is the same content as [WG] p. 4.
+- **[SDS], [MSD], [NEW]**: in force. The live downloads are SHA-256 identical to the saved files.
+- **[WEB]** (12 pages): the live text is identical to the saved copies on 2026-12-06.
+- **[CFR49], [CFR50-20], [CFR50-32]**: current. The eCFR is up to date as of 2026-12-03, and no change to these sections came after the saved point in time.
+- **[PKT]**: still linked on the regulations page. It is a proposal packet and is never "in force", as the sheet says. Its reprints stand in for the unopened Code.
+- **AGFC Code of Regulations**: could not be opened, so its edition is unverified.
