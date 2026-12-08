@@ -27,7 +27,7 @@ struct HomeView: View {
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
                 if model.spot.status(at: Clock.now) != nil || HuntLive.isRunning { HuntButton(spot: model.spot) }
                 if let s = model.spot.stateRules, let r = model.spot.rule {
-                    RulePicker(state: s, selection: r, open: menu == .rule, today: model.spot.today(Clock.now), inSeason: model.spot.inSeason(on: model.spot.today(Clock.now)), question: model.spot.question(),
+                    RulePicker(state: s, selection: r, open: menu == .rule, today: model.spot.today(Clock.now), season: model.spot.seasonClaim(on: model.spot.today(Clock.now)), question: model.spot.question(),
                                answer: { id, v in withAnimation(.snappy(duration: 0.2)) { model.setAnswer(id, v) } }) { withAnimation(.snappy(duration: 0.22)) { menu = .rule } }
                         .id("rule")
                 }
@@ -323,9 +323,10 @@ struct RulePicker: View {
     let state: StateRules
     let selection: HuntRule
     let open: Bool
-    /// The calendar day at the spot, and whether the rule's season is open there (nil: no season claimed).
+    /// The calendar day at the spot, and whether the rule's season is open there (`inSeason`
+    /// nil: no season claimed), from the state or from the land the spot is on.
     let today: YMD
-    let inSeason: Bool?
+    let season: Locator.SeasonClaim?
     /// What this rule asks the hunter (public or private land), and the answer in force.
     var question: (id: String, choice: StateRules.Choice, answer: StateRules.Answer)? = nil
     var answer: (String, String) -> Void = { _, _ in }
@@ -353,7 +354,12 @@ struct RulePicker: View {
             if let q = question { AnswerRow(id: q.id, choice: q.choice, answer: q.answer, pick: answer) }
             Group {
                 if let n = selection.note { Text(Describe.rich(n)) }
-                if inSeason == false {
+                if let land = season?.site {
+                    // land that sets its own dates decides it here, named as its own line is
+                    Text(Describe.rich("<b>\(land.name):</b> " + (season?.inSeason == nil
+                        ? land.text + (land.text.hasSuffix(".") || land.text.hasSuffix(".</b>") ? "" : ".")
+                        : "in season here today.")))
+                } else if season?.inSeason == false {
                     Text("Today is outside that season.").foregroundStyle(Theme.lantern)
                 }
                 if state.regs.standing(today) != .current {

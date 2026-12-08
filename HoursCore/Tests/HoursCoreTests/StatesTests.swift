@@ -19,6 +19,8 @@ final class StatesTests: XCTestCase {
             let inSeason: Bool?
             let reg: String?
             let sites: [String]?
+            /// The season claim where land decides it, as on a land case (pinned cases only).
+            let claim: String?
             /// A shut day, a reason worth showing, the answers given, and the answer in force.
             let closed: Bool?, say: Bool?, choices: [String: String]?, answer: String?, assumed: Bool?
             /// A stretch shut in the middle of the day; a day with no sun to measure from.
@@ -38,8 +40,10 @@ final class StatesTests: XCTestCase {
                 }
             }
         }
-        struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String; let tell: [String]? }
-        struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let county: String?; let choices: [String: String]?; let hits: [SHit] }
+        struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String; let tell: [String]?; let ownDates: Bool? }
+        /// `claim`: the season claim where land decides it ("T@id" in season by that land, "N@id" none
+        /// claimed by it); absent, the claim is the state's.
+        struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let county: String?; let choices: [String: String]?; let hits: [SHit]; let claim: String? }
         struct M: Decodable { let from: String; let id: String; let kind: String; let carry: String?; let to: String; let got: String
             enum CodingKeys: String, CodingKey { case from, id, kind, carry = "as", to, got } }
         struct K: Decodable { let z: String; let lat, lon: Double; let ymd: YMD; let shift: Int; let rise, set: Int?; let nine: Double }
@@ -230,8 +234,13 @@ final class StatesTests: XCTestCase {
         for st in Rulebook.order { XCTAssertTrue(Self.C.hours.contains { $0.st == st && $0.nil != true && $0.none != true }, "no cases for \(st)") }
     }
 
+    /// A season claim in a word, as the web fixture writes it: nil when it is the state's.
+    static func claimTag(_ c: Locator.SeasonClaim) -> String? {
+        c.site.map { (c.inSeason == true ? "T" : "N") + "@" + $0.id }
+    }
+
     func testSitesWithTheirOwnHours() {
-        var bad = 0, hits = 0, ilHits = 0
+        var bad = 0, hits = 0, ilHits = 0, claims = 0
         let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
         var draftHits = 0
         for c in Self.C.sites {
@@ -243,12 +252,21 @@ final class StatesTests: XCTestCase {
             if draft { draftHits += got.count }
             hits += got.count
             if c.st == "IL" { ilHits += got.count }
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed ?? false)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell ?? [])" }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)/\($0.ownDates)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed ?? false)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell ?? [])/\($0.ownDates ?? false)" }
             if a != b { bad += 1; if bad < 10 { XCTFail("site \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): \(b) vs \(a)") } }
+            // the season claim at the same point, with the same county, zones and answers
+            let claim = draft
+                ? Locator.seasonClaim(all[c.st]!, Rulebook.sites[c.st] ?? [], rule: c.rule, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: Locator.zones(c.st, lat: c.lat, lon: c.lon), choices: c.choices)
+                : Locator.seasonClaim(c.st, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)!
+            if c.claim != nil { claims += 1 }
+            if Self.claimTag(claim) != c.claim || (claim.site != nil && claim.text != claim.site?.text) { bad += 1; if bad < 10 { XCTFail("claim \(c.st) \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): web \(c.claim ?? "state") vs \(Self.claimTag(claim) ?? "state")") } }
         }
         XCTAssertEqual(bad, 0)
         XCTAssertGreaterThan(hits, 50)
+        // No landed state marks land `ownDates` or `claims` yet, so the count may be zero here; the shapes
+        // state proves the mechanism (ShapesTests). Every claim the web found is still replayed above.
+        _ = claims
         for st in Rulebook.nextOrder where !(Rulebook.sites[st] ?? []).isEmpty { XCTAssertTrue(Self.C.sites.contains { $0.st == st && !$0.hits.isEmpty }, "no land cases for the draft \(st)") }
         _ = draftHits
         XCTAssertEqual(Rulebook.sites["WI"]?.count, 23)
@@ -294,6 +312,11 @@ final class StatesTests: XCTestCase {
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
                     && r.inSeason(c.ymd, county: c.county, zones: zones) == c.inSeason && h.reg.rawValue == c.reg && h.tzAbbrev == c.tz
             } else { ok = false }
+            // the season claim at the town (land rarely reaches one): as the web found it
+            if c.nil != true {
+                let claim = Locator.seasonClaim(st, Rulebook.sites[c.st] ?? [], rule: c.rule, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: zones, choices: c.choices)
+                ok = ok && Self.claimTag(claim) == c.claim
+            }
             if !ok {
                 bad += 1
                 if bad < 12 { XCTFail("\(c.st) \(c.rule) \(c.ymd) \(c.county ?? "?"): js \(c.openMin ?? -1)-\(c.closeMin ?? -1) \(c.tz ?? "") why=\(c.why ?? "-") vs swift \(h?.openMin ?? -1)-\(h?.closeMin ?? -1) \(h?.tzAbbrev ?? "") why=\(h?.why ?? "-")") }

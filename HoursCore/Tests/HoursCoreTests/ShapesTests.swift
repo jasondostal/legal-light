@@ -22,10 +22,12 @@ final class ShapesTests: XCTestCase {
             let inSeason: Bool?
             let answer: String?, assumed: Bool?
         }
-        struct Hit: Decodable { let id: String; let today: Bool?; let closed: Bool; let openMin: Int?; let closeMin: Int?; let text: String?; let tell: [String]? }
+        struct Hit: Decodable { let id: String; let today: Bool?; let closed: Bool; let openMin: Int?; let closeMin: Int?; let text: String?; let tell: [String]?; let ownDates: Bool? }
+        /// The season claim at a spot: the value, and the land that decided it (nil: the state's).
+        struct Claim: Decodable { let lat, lon: Double; let county: String?; let zones: [Z]; let rule: String; let ymd: YMD; let inSeason: Bool?; let site: String?; let text: String? }
         struct S: Decodable { let lat, lon: Double; let county: String?; let zones: [Z]; let rule: String; let ymd: YMD; let choices: [String: String]?; let hits: [Hit] }
         let state: StateRules; let land: [Site]; let layers: [ZoneLayer]
-        let hours: [H]; let sites: [S]
+        let hours: [H]; let sites: [S]; let claims: [Claim]
     }
     static let C = HoursCoreTests.fixture("shapes-cases", Cases.self)
     static let ZZ: StateRules = { var s = C.state; s.code = "ZZ"; return s }()
@@ -77,14 +79,43 @@ final class ShapesTests: XCTestCase {
             shut += got.filter(\.closed).count; opens += got.filter { $0.openMin != nil }.count; lifted += got.filter { $0.today == false }.count
             told += got.filter { !$0.tell.isEmpty }.count
             // a day told on the land: every sentence, in order
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text ?? "")/\($0.tell ?? [])" }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)/\($0.ownDates)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text ?? "")/\($0.tell ?? [])/\($0.ownDates ?? false)" }
             if a != b { bad += 1; if bad < 12 { XCTFail("land \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): web \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0, "of \(Self.C.sites.count)")
         XCTAssertGreaterThan(n, 2000)
         XCTAssertGreaterThan(shut, 50); XCTAssertGreaterThan(opens, 50); XCTAssertGreaterThan(lifted, 50)
         XCTAssertGreaterThan(told, 5, "land told days replayed")
+    }
+
+    /// The season claim at a spot (web: seasonClaim): own-dates land claims none, a unit open
+    /// in its own dates claims in season, anything else is the state's answer.
+    func testSeasonClaimMatchesTheWebEngine() {
+        let st = Self.ZZ
+        var bad = 0, none = 0, unit = 0, stale = 0
+        for c in Self.C.claims {
+            let got = Locator.seasonClaim(st, Self.C.land, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: Self.hits(c.zones))
+            if got.site != nil { if got.inSeason == nil { none += 1 } else { unit += 1 } }
+            if got.text == Locator.staleText { stale += 1 }
+            if got.inSeason != c.inSeason || got.site?.id != c.site || got.text != c.text {
+                bad += 1; if bad < 12 { XCTFail("claim \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): web \(String(describing: c.inSeason)) by \(c.site ?? "state") vs \(String(describing: got.inSeason)) by \(got.site?.id ?? "state")") }
+            }
+        }
+        XCTAssertEqual(bad, 0, "of \(Self.C.claims.count)")
+        XCTAssertGreaterThan(Self.C.claims.count, 5000)
+        XCTAssertGreaterThan(none, 50); XCTAssertGreaterThan(unit, 20); XCTAssertGreaterThan(stale, 50)
+        // in plain words: St. Paul's youth weekend before the Oct. 1 opener, the own-dates land over it, just off it
+        let yd = Locator.seasonClaim(st, Self.C.land, rule: "birds", YMD(2026, 9, 26), lat: 57.12, lon: -170.28, county: "Delta", zones: [])
+        XCTAssertEqual(yd.inSeason, true); XCTAssertEqual(yd.site?.id, "early")
+        XCTAssertEqual(st.rule("birds").inSeason(YMD(2026, 9, 26), county: "Delta", zones: []), false)
+        let over = Locator.seasonClaim(st, Self.C.land, rule: "birds", YMD(2026, 9, 26), lat: 57.12, lon: -170.24, county: "Delta", zones: [])
+        XCTAssertNil(over.inSeason); XCTAssertEqual(over.site?.id, "own"); XCTAssertTrue(over.site!.ownDates)
+        let off = Locator.seasonClaim(st, Self.C.land, rule: "birds", YMD(2026, 9, 26), lat: 57.12, lon: -170.4, county: "Delta", zones: [])
+        XCTAssertEqual(off.inSeason, false); XCTAssertNil(off.site)
+        // last year's windows: the land is not shut, and says its dates are not read
+        let sh = Locator.sites(st, Self.C.land, rule: "birds", YMD(2026, 10, 17), lat: 57.4, lon: -170.28, county: "Delta", zones: []).first { $0.id == "stale" }!
+        XCTAssertFalse(sh.closed); XCTAssertTrue(sh.ownDates); XCTAssertNil(sh.today); XCTAssertEqual(sh.text, Locator.staleText)
     }
 
     /// In plain words, against the system's own time-zone database.

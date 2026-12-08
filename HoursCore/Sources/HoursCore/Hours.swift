@@ -280,6 +280,15 @@ public struct Spot: Codable, Equatable, Sendable {
         return rr.inSeason(ymd, county: whereabouts.county, zones: zones(s, rr))
     }
 
+    /// The season claim at the spot that day: the statewide answer, unless land here decides it
+    /// (land that sets its own dates claims none; a unit open that day in its own dates claims
+    /// in season). nil outside the states the app knows.
+    public func seasonClaim(on ymd: YMD, rule r: HuntRule? = nil) -> Locator.SeasonClaim? {
+        guard let s = stateRules, let rr = r ?? rule else { return nil }
+        return Locator.seasonClaim(s.code, rule: rr.id, ymd, lat: lat, lon: lon, county: whereabouts.county,
+                                   zones: Locator.zones(s.code, lat: lat, lon: lon), choices: choices[s.code])
+    }
+
     /// The official zones at the spot, looked up only where a rule of the state turns on one.
     private func zones(_ s: StateRules, _ r: HuntRule) -> [Locator.ZoneHit]? {
         r.usesZones ? Locator.zones(s.code, lat: lat, lon: lon) : nil

@@ -179,6 +179,9 @@ const noneCase = (h, choices) => ({ none: true, noSun: h.noSun || undefined, why
 const zonesFor = (st, lat, lon) => (st === 'WI' ? [] : S.zonesAt(st, lat, lon, Z).map((z) => ({ layer: z.layer, name: z.name })));
 // one land rule's answer for a day, in a word: id, - not today / ? not known, ! shut, its opening and closing minutes
 const siteTag = (s) => s.id + (s.today === null ? '?' : s.today ? '' : '-') + (s.closed ? '!' : '') + '@' + s.openMin + '/' + s.closeMin;
+// the season claim at a spot (seasonClaim), in a word, only where land decides it: T@id in season by that
+// land, N@id no season claimed by it; absent, the claim is the state's (inSeason)
+const claimTag = (c) => (c && c.by === 'site' ? (c.inSeason === true ? 'T' : 'N') + '@' + c.site.id : undefined);
 // every way a rule's question can be answered: not at all, then each option
 const answersFor = (st, r) => { const q = S.choiceOf(st, r.id); return q ? [null].concat(q.options.map((o) => ({ [q.id]: o.id }))) : [null]; };
 const hcases = [];
@@ -226,7 +229,8 @@ for (const s of Object.keys(SITES).filter((k) => S.STATES[k]).flatMap((k) => SIT
   const kyDts = st === 'KY' ? [[2026, 11, 20], [2026, 11, 21], [2026, 12, 10], [2027, 3, 31], [2027, 4, 1], [2027, 12, 10]].map(([y, m, d]) => ({ y, m, d })) : [];
   for (const r of S.STATES[st].rules) for (const ymd of (st === 'WI' ? dts : dts.filter((_, i) => i % 4 === 0).concat(inDts, kyDts))) {
     const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES);
-    scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined })) });
+    scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, claim: claimTag(S.seasonClaim(st, r.id, ymd, pt[0], pt[1], SITES)),
+      hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined, ownDates: h.ownDates || undefined })) });
   }
 }
 // 4. matchRule: carrying a pick from one state to the next (with the kind the picked rule carries `as`)
@@ -345,11 +349,12 @@ const ncases = [], nmatch = [];
     const zones = zonesFor(st, lat, lon);
     const h = S.hours(st, r.id, ymd, lat, lon, { county, zones, choices });
     if (!h) { ncases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
-    if (h.none) { ncases.push({ lat, lon, st, rule: r.id, ymd, county, ...noneCase(h, choices) }); continue; }
+    if (h.none) { ncases.push({ lat, lon, st, rule: r.id, ymd, county, ...noneCase(h, choices), claim: claimTag(S.seasonClaim(st, r.id, ymd, lat, lon, SITES, { county, zones, choices })) }); continue; }
     ncases.push({ lat, lon, st, rule: r.id, ymd, county, area: null,
       openMin: h.openMin, closeMin: h.closeMin, open: h.open, close: h.close, source: h.source, method: h.method,
       fixedOpen: !!h.fixedOpen, fixedClose: !!h.fixedClose, why: h.why || null, site: h.site || null,
-      tz: h.tz || null, zone: null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd, { county, zones }), reg: h.reg, ...extra(h, choices) });
+      tz: h.tz || null, zone: null, corr: h.corr || 0, inSeason: S.inSeason(r, ymd, { county, zones }), reg: h.reg, ...extra(h, choices),
+      claim: claimTag(S.seasonClaim(st, r.id, ymd, lat, lon, SITES, { county, zones, choices })) });
   }
   // a drafted state's land: a point inside every site, every rule and answer, on the state's own edge dates
   // (Sites that share a site rule share its logic: the first under each rule gets every rule and
@@ -382,7 +387,8 @@ const ncases = [], nmatch = [];
     for (const r of rs) for (const ymd of (speaks.includes(r.id) ? ds : sample)) for (const choices of answersFor(st, r)) {
       const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES, { county: w.county, zones, choices });
       scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, county: w.county || null, choices: choices || undefined,
-        hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined })) });
+        claim: claimTag(S.seasonClaim(st, r.id, ymd, pt[0], pt[1], SITES, { county: w.county, zones, choices })),
+        hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined, ownDates: h.ownDates || undefined })) });
     }
   }
   if (drafts.length) for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
@@ -438,8 +444,8 @@ outZ('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours
 {
   const shapes = await import(pathToFileURL(resolve(dt, 'scripts/shooting-hours-shapes.mjs')).href);
   const c = shapes.cases(S, E);
-  outZ('HoursCore/Tests/HoursCoreTests/Fixtures/shapes-cases.json', { state: JSON.parse(JSON.stringify(shapes.ZZ, noCache)), land: shapes.SITES.ZZ, layers: shapes.ZONES.ZZ, spots: shapes.SPOTS, hours: c.hours, sites: c.sites });
-  console.log(c.hours.length, 'shape hours cases,', c.sites.length, 'shape site cases');
+  outZ('HoursCore/Tests/HoursCoreTests/Fixtures/shapes-cases.json', { state: JSON.parse(JSON.stringify(shapes.ZZ, noCache)), land: shapes.SITES.ZZ, layers: shapes.ZONES.ZZ, spots: shapes.SPOTS, hours: c.hours, sites: c.sites, claims: c.claims });
+  console.log(c.hours.length, 'shape hours cases,', c.sites.length, 'shape site cases,', c.claims.length, 'shape claims');
   delete S.STATES.ZZ;
 }
 console.log(ncases.length, 'pinned-county hours cases,', nmatch.length, 'match cases for drafted states');

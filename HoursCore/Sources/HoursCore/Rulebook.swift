@@ -356,6 +356,13 @@ public struct StateRules: Decodable, Sendable {
         /// Outside its `windows` the land is shut to this game (a unit that hunts only in its own
         /// dates), where a rule without it simply stops applying and the statewide hours stand.
         let shutOutside: Bool?
+        /// The land sets its own season dates for this game and they have not been read for this
+        /// season: `text` says so, and the season claim there is none (`Locator.seasonClaim`).
+        let ownDates: Bool?
+        /// The rule's `windows` are this game's own season on the land, so a day inside them is in
+        /// season there whatever the statewide season says. Without it the windows may be the land's
+        /// open span for several games, and the season claim stays the state's.
+        let claims: Bool?
         /// Days open as usual on the land but not to everyone (a youth-only day on one area):
         /// dated like `adjust`, carrying only `why`. They never change the land's times.
         let tell: [Adjust]?
@@ -1255,6 +1262,55 @@ public enum Locator {
         /// entry that holds, in order; empty on other days and on a closed one.
         /// The times and `closed` are as on any other day. May hold <b>.
         public let tell: [String]
+        /// The land sets its own season dates for this game and they have not been read
+        /// (an `ownDates` rule, or a dated one whose windows all miss the regulation year).
+        public let ownDates: Bool
+    }
+
+    /// The fixed sentence on land whose dated windows all miss the regulation year (web: STALE_TEXT).
+    public static let staleText = "it hunts on its own season dates, and this season\u{2019}s have not been read; check its page before you go"
+
+    /// The season claim at a spot (web: seasonClaim): the statewide `inSeason`, unless land
+    /// the hunter stands on decides it.
+    public struct SeasonClaim: Equatable, Sendable {
+        /// true in season, false out, nil no season claimed.
+        public let inSeason: Bool?
+        /// The land that decided it; nil when the claim is the state's.
+        public let site: SiteHit?
+        /// The land's sentence when the land decided it. May hold <b>.
+        public var text: String? { site?.text }
+    }
+
+    /// The season claim at a spot for a rule on a date. In this order: a hit from land that
+    /// sets its own dates (`ownDates`, or windows all in another year) claims no season, by
+    /// that land; a hit from a `windows` + `shutOutside` rule, open today inside one of its
+    /// windows, claims in season, by that land, whatever the statewide season says; anything
+    /// else is the statewide answer (a site shut today shows its closure line, the claim stays
+    /// the state's). The first hit in the land list decides within each kind. Outside the
+    /// regulation year it is the statewide answer. Arguments as `sites`.
+    public static func seasonClaim(_ st: String, rule: String, _ ymd: YMD, lat: Double, lon: Double,
+                                   county: String? = nil, zones: [ZoneHit]? = nil, choices: [String: String]? = nil) -> SeasonClaim? {
+        guard let S = Rulebook.states[st] else { return nil }
+        return seasonClaim(S, Rulebook.sites[st] ?? [], rule: rule, ymd, lat: lat, lon: lon, county: county, zones: zones, choices: choices)
+    }
+
+    static func seasonClaim(_ S: StateRules, _ list: [Site], rule: String, _ ymd: YMD, lat: Double, lon: Double,
+                            county: String? = nil, zones: [ZoneHit]? = nil, choices: [String: String]? = nil) -> SeasonClaim {
+        let state = SeasonClaim(inSeason: S.rule(rule).inSeason(ymd, county: county, zones: zones), site: nil)
+        let k = dayKey(ymd)
+        guard S.regs.holds(k) else { return state }
+        let found = siteHits(S, list, rule: rule, ymd, lat: lat, lon: lon, county: county, zones: zones, choices: choices)
+        if let h = found.first(where: { $0.hit.ownDates }) { return SeasonClaim(inSeason: nil, site: h.hit) }
+        for (hit, sr) in found where !hit.closed && (sr.shutOutside ?? false) && (sr.claims ?? false) {
+            if let w = sr.windows, w.contains(where: { k >= $0[0] && k <= $0[1] }) { return SeasonClaim(inSeason: true, site: hit) }
+        }
+        return state
+    }
+
+    /// A dated rule none of whose windows touches the regulation year: its dates were not read for this season.
+    static func staleWindows(_ sr: StateRules.SiteRule, _ g: Regs) -> Bool {
+        guard let w = sr.windows, !w.isEmpty else { return false }
+        return !w.contains { $0[0] <= g.through && $0[1] >= g.from }
     }
 
     /// Every property at a point with its own hours, whatever the rule or date
@@ -1280,6 +1336,12 @@ public enum Locator {
 
     static func sites(_ S: StateRules, _ list: [Site], rule: String, _ ymd: YMD, lat: Double, lon: Double,
                       county: String? = nil, zones: [ZoneHit]? = nil, choices: [String: String]? = nil) -> [SiteHit] {
+        siteHits(S, list, rule: rule, ymd, lat: lat, lon: lon, county: county, zones: zones, choices: choices).map(\.hit)
+    }
+
+    /// `sites`, with the site rule behind each hit.
+    static func siteHits(_ S: StateRules, _ list: [Site], rule: String, _ ymd: YMD, lat: Double, lon: Double,
+                         county: String? = nil, zones: [ZoneHit]? = nil, choices: [String: String]? = nil) -> [(hit: SiteHit, sr: StateRules.SiteRule)] {
         let k = dayKey(ymd), dow = ymd.weekday, known = S.regs.holds(k)
         let zone = S.clockZone(county: county, lat: lat, lon: lon)
         var sunAt: (Int, Int)??
@@ -1298,11 +1360,14 @@ public enum Locator {
             guard let (rise, set) = sunAt ?? nil else { return nil }
             return (b.sun == "rise" ? rise : set) + (b.off ?? 0)
         }
-        var res: [SiteHit] = []
+        var res: [(hit: SiteHit, sr: StateRules.SiteRule)] = []
         for s in list {
             guard let sr = S.siteRules[s.rule], sr.rules.contains(rule) else { continue }
+            // last year's dates on land shut outside them: not shut, its dates not known (web: staleWindows)
+            let stale = known && (sr.shutOutside ?? false) && staleWindows(sr, S.regs)
+            let ownDates = (sr.ownDates ?? false) || stale
             // a dated rule outside its regulation year still shows: the land keeps its own hours
-            let outside = known && (sr.windows.map { !$0.contains(where: { k >= $0[0] && k <= $0[1] }) } ?? false)
+            let outside = !stale && known && (sr.windows.map { !$0.contains(where: { k >= $0[0] && k <= $0[1] }) } ?? false)
             if outside && !(sr.shutOutside ?? false) { continue }
             var pick: StateRules.Answer?
             if let when = sr.when {
@@ -1311,15 +1376,15 @@ public enum Locator {
             }
             let b = s.bb
             guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
-            let text = s.text ?? sr.text ?? ""
+            let text = stale ? Locator.staleText : s.text ?? sr.text ?? ""
             if sr.own ?? false {
-                res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: nil, closed: false, openMin: nil, closeMin: s.close, answer: pick,
-                                   tell: known && !outside ? sr.told(k, weekday: dow) : []))
+                res.append((SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: nil, closed: false, openMin: nil, closeMin: s.close, answer: pick,
+                                    tell: known && !outside && !stale ? sr.told(k, weekday: dow) : [], ownDates: ownDates), sr))
                 continue
             }
             var a: Adjust?, off = false, closed = false, today: Bool?, told: [String] = []
             if outside { closed = true; today = true }
-            else if known {
+            else if known && !stale {
                 a = sr.adjust?.first { $0.onDay(k, weekday: dow) }
                 off = (a?.off ?? false) || ((sr.weekdays ?? false) && (dow == 0 || dow == 6)) || (sr.days.map { !$0.contains(dow) } ?? false) || (sr.except ?? []).contains(k)
                 closed = !off && (a != nil ? (a?.closed ?? false) : (sr.huntDays.map { !$0.contains(dow) } ?? false))
@@ -1332,7 +1397,7 @@ public enum Locator {
                 if let c = a?.close ?? sr.close { cm = at(c) }
                 else if let c = s.close { cm = c - zone.shift(on: ymd) } // an older site's own clock time
             }
-            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: today, closed: closed, openMin: om, closeMin: cm, answer: pick, tell: told))
+            res.append((SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: today, closed: closed, openMin: om, closeMin: cm, answer: pick, tell: told, ownDates: ownDates), sr))
         }
         return res
     }
