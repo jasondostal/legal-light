@@ -40,7 +40,10 @@ struct WatchCountdown: View {
                 Text(([spot.whereabouts.state ?? "—"] + (spot.rule.map { [$0.short] } ?? [])).joined(separator: " · ").uppercased())
                     .font(.pixel(9)).kerning(0.5).foregroundStyle(Theme.bone).lineLimit(1).minimumScaleFactor(0.7)
                 if let st = spot.status(at: now) { counting(st, now) }
-                else if spot.rule?.none == true { nothing("NO SHOOTING HOURS", "Any time", Theme.mallard, "day or night") }
+                else if let s = spot.standstill(on: spot.today(now)) {
+                    let w = Describe.standstill(s)
+                    nothing(w.head, w.big, w.shut ? Theme.rust : Theme.mallard, w.sub)
+                }
                 else { nothing("OFF THE MAP", "—", Theme.lantern, "set a spot on your iPhone") }
                 Text(hasSpot ? (spot.name ?? "Your spot") : "\(spot.name ?? "Stevens Point"), the default")
                     .font(.mono(10)).foregroundStyle(hasSpot ? Theme.reed : Theme.lantern).lineLimit(1).minimumScaleFactor(0.7)
@@ -91,7 +94,7 @@ struct WatchCountdown: View {
     @ViewBuilder private func nothing(_ head: String, _ big: String, _ color: Color, _ sub: String) -> some View {
         Text(head).font(.pixel(9)).kerning(1).foregroundStyle(color)
         Text(big).font(.mono(30, .bold)).foregroundStyle(Theme.bone).minimumScaleFactor(0.5).lineLimit(1)
-        Text(sub).font(.mono(10)).foregroundStyle(Theme.reed)
+        Text(sub).font(.mono(10)).foregroundStyle(Theme.reed).multilineTextAlignment(.center).lineLimit(4).minimumScaleFactor(0.8)
     }
 }
 
@@ -166,7 +169,7 @@ struct WatchWeek: View {
     let spot: Spot
 
     var body: some View {
-        let today = Central.today(Clock.now)
+        let today = spot.today(Clock.now)
         let hours = (0..<7).compactMap { spot.hours(on: today.adding(days: $0)) }
         if hours.count == 7 {
             VStack(alignment: .leading, spacing: 0) {

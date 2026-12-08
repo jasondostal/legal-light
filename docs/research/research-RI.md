@@ -484,3 +484,9 @@ The owner saved DEM's Ring-Necked Pheasant page and its Rules & Regulations inde
 
 - **Pheasant page: no stocking-day closure is announced for 2026.** The page gives the "2026 Pheasant Stocking Season: October 17, 2026 – December 24, 2026" and a stocking schedule by Saturday, Wednesday and Thursday dates. It says "Birds are stocked the night before to give them time to acclimate" and that the schedule "shows the dates the birds are first available for harvest". The words "closed", "closure", "noon", "Tuesday" and "Friday" do not appear (searched). So the discretionary Tuesday and Friday noon closure in § 9.16(D)(1) (section 6a, open question 3) is not being announced this season, and the stocking days are not Tuesdays and Fridays. Some digits in the saved print did not extract as text, so individual schedule dates were not read.
 - **Rules & Regulations index:** lists the Hunting & Trapping Regulations Abstract, the Waterfowl Hunting Regulations Abstract and "Hunting Regulations for the Season" (250-RICR-60-00-9). The link targets are not visible in the print, so it does not show whether the abstract link goes to eRegulations (open question 7).
+
+## 13. Pheasant program report read (2026-12-07)
+
+**Result:** agrees with the sheet and adds nothing on the noon closure.
+
+File: `RI/live/RI04-2025-26_20Pheasant_20Program_20Report.pdf` (10 pp., created 2026-05-14). "Legal hunting hours are sunrise to sunset." Matches § 9.12(A). The report gives the 2025-26 season (Oct. 18, 2025 – Feb. 28, 2026; stocking Oct. 18 – Dec. 27) and the 2026-27 stocking locations. It says nothing about closing management areas at noon on stocking days (searched "noon", "clos", weekday names: no hits). That is consistent with ruling RI3: the closure is in the regulation as a discretion, and no agency page or report says it is being used.

@@ -366,3 +366,183 @@ The owner exported two more sections from the agency's Code of Regulations on 20
 - **Code 05.02, "Night Hunting Prohibited"**: "It is unlawful to hunt any wildlife at night. EXCEPTIONS: A. The taking of bobcat, raccoon and opossum when treed by dogs at night during an open season for that species (Addenda A1.05, C1.09). ... D. The taking of alligators by legal methods during an open season in compliance with Addendum A1.10 and Code 12.03. E. The checking of legally set traps or snares ... F. In compliance with Codes 05.10 and 05.28." With the definition in 01.00-C ("NIGHT – The time period 30 minutes after sunset to 30 minutes before sunrise"), this is the legal source of the general window, 30 minutes before sunrise to 30 minutes after sunset. Codes 05.10 and 05.28 were not read.
 - A second print of the Code landing page (48 MB) holds no rule text.
 - Still unread and not needed for hours: C1.12 (boat and access rules) and 02.02 (WMA zones and inholdings), both already quoted from the rule packet.
+
+## 14. Secretary of State filing read (2026-12-07)
+
+**Result:** the April 2026 regulation package was filed as final, effective July 1, 2026. That settles the "was it adopted" doubt behind section 6a and open question 9.9 from the state's own record. One closure the sheet did not list.
+
+File: `AR/live/AR03-002.01.26-010F-26130.pdf` (24 pp., created 2026-04-22): the Arkansas Register transmittal sheet for a FINAL filing, intended effective date "07-01-2026", with the agency's summary of the package. It is a summary, not the rule text.
+
+- **Code 24.10:** permit hunts created at Bayou Meto (Buckingham Flats), Prairie Bayou and Rex Hancock Black Swamp (Wyville Tract), with Ed Gordon Point Remove "Effective November 1, 2027"; Choctaw Island West Unit and Dagmar (Conway George Tract) moved to "a 4-day per week hunt schedule … and end hunting at noon on weekends." Matches section 6a, the verifier's item 9 and the Code 24.10 print in section 12.
+- **Addendum C1.12:** "Switch to a Tues, Thurs, Sat, Sun waterfowl hunt schedule on Potter's and McKennon moist soil units at Dardanelle WMA, Prairie Bayou WMA and the Wyville Tract". Matches the weekday list (with Prairie Bayou, as the verifier added).
+- **Season dates 2026-27:** early Arctic goose Oct. 31 – Nov. 8; waterfowl Nov. 21–29, Dec. 10–23, Dec. 26 – Jan. 31; youth, military and veteran Feb. 6–7. Matches section 5. The filing also sets 2027-28: Oct. 30 – Nov. 7; Nov. 20–28, Dec. 10–23, Dec. 26 – Jan. 31; Feb. 5–6.
+- **New to the sheet:** Code 24.01 now closes Hot Springs State Forest WMA to waterfowl hunting. That is a closure, not an hours rule.
+- A1.05 and C1.09: trapping on WMAs starts one week later. Matches the Nov. 21 start in section 5.
+
+## Top-up 2026-12-08
+
+Facts read on disk for the 2026-12-08 top-up. Each one is now in the rulebook, drawn or in words.
+
+- Code C1.09 (hand/C1_09): on WMAs coyote "Sunrise on the first day of July through sunset on the last day of February ... and during turkey season (day hunting only; no dogs allowed)"; bobcat Sept. 1-Feb. 28 "and during turkey season (day hunting only; no dogs allowed)"; gray fox, mink, red fox Sept. 1-Feb. 28 (day only); opossum and striped skunk Sept. 1-Feb. 28; river otter from the second Saturday in November to Feb. 28; raccoon "Sunset first day of July through the last day of August (night hunting only ...); first day of September through the last day of February (day or night ...); first day of March through the last day of March (night hunting only ...)"; muskrat, nutria, beaver Sept. 1-Feb. 28.
+- Code C1.09 exception A: "Big Creek, Cattail Marsh, Cedar Creek, Electric Island, Smoke Hole Natural Area and Wittsburg Natural Area WMAs are closed to all furbearer hunting and trapping." Exception D: Hot Springs State Forest WMA "Furbearer hunting only in compliance with Code 20.02(M)" (20.02 not on disk).
+- [HG] WMA pages 66-108: every turkey season printed for a WMA falls in Apr. 5-May 9 (most common: "Turkey: April 19-May 9", "Turkey: April 12-May 2", zone 3 "April 5-25"); the zone seasons are Apr. 5 (zone 3) to May 9 (zone 1).
+- [HG] p. 71 (PDF 73, page image read): Cedar Creek WMA "CLOSED: deer firearms, bear firearms, alligator, furbearer hunting and furbearer trapping." (The text layer puts the block under the wrong heading; read from the image.)
+- [HG] p. 72 (PDF 74, image): Crossett Experimental Forest WMA "CLOSED: deer modern gun, bear firearms, alligator, fox hunting, coyote hunting and bobcat hunting."
+- [HG] p. 77 (PDF 79): Electric Island WMA "CLOSED: all hunting, trapping, camping, dogs and fires of any kind."
+- [HG] p. 89 (PDF 91, image): Little Bayou WMA "CLOSED: bear firearms, alligator, fox hunting, bobcat hunting and coyote hunting."
+- [WG] p. 45: Big Lake WMA "Mallard Lake is closed to hunting except the early teal season."; Brewer Lake/Cypress Creek WMA "The lake is closed to hunting."
+- [WG] p. 47: Dave Donaldson Black River WMA "Nonresident waterfowl hunters are prohibited on the WMA during the first segment (Nov. 21-29) of regular duck season."; "Lake Ashbaugh is closed to all hunting except early teal season."; "Hubble Lake is closed to all hunting except early teal season."
+- [WG] p. 47: Earl Buss Bayou DeView WMA "Lake Hogue is closed to all hunting except early teal season."
+- [WG] p. 50: Harris Brake WMA "Harris Brake Lake is closed to hunting, except for Canada goose hunting Sept. 1-Oct. 15."
+- No lake or sanctuary outline exists in AGFC's WMA layer (fields: `fname` only requested); these are warnings on the whole area (B6).
+- [CFR50-32] 32.23(b)(1), (f)(1), (i)(1): Big Lake, Holla Bend and Wapanocca migratory bird hunting "[Reserved]". (b)(2): Big Lake opens squirrel, rabbit, quail, raccoon, nutria, coyote, beaver, muskrat, river otter, mink, bobcat, fox, striped skunk, opossum; (b)(3) deer, turkey, feral hog incidental. (f)(2)-(3): Holla Bend opens the same upland list, raccoon and opossum "nighttime hunting only", deer, black bear (incidental to deer hunts), turkey. (i)(2)-(3): Wapanocca the same upland list, deer, turkey, feral hog incidental.
+- USFWS FWSInterest_Simplified_Authoritative FeatureServer 0 returns all three by `ORGNAME` (queried 2026-12-08).
+- [CFR50-32] sanctuaries: Big Lake (b)(2)(ix) "From November 1 to February 28, we close all waterfowl sanctuaries to all hunting and public entry."; Cache River (c)(1)(xii) "From November 15 to February 28 ..."; Felsenthal (e) "We close waterfowl sanctuaries to all public entry and public use from November 15 to February 15."; Wapanocca (i)(2)(ix) "From December 1 to February 28, we close all waterfowl sanctuaries (including Wapanocca Lake) to all hunting and public entry."
+- [CFR50-32] quota hunts: Bald Knob (a) and Cache River (c)(1)(ix) "During the quota gun deer hunt, we close the refuge to all other hunts and public entry, unless the refuge is closed to deer hunting at that time due to implementation of State flood closure zone regulations."; Big Lake (b)(2)(ii) and Wapanocca (i)(2)(iii) close the refuge to all other hunts during quota gun hunts; Dale Bumpers White River (d) "During refuge-wide quota muzzleloader and quota gun deer hunts, we close the refuge to all non-quota hunting."; Felsenthal (e) waterfowl "except during scheduled refuge quota gun deer hunts", woodcock "except during scheduled refuge quota hunts", "We close upland game hunting during refuge quota gun deer hunts", archery deer "except during refuge deer quota hunts"; Holla Bend (f)(2)(vi) "During modern gun and alternative firearms deer and turkey hunts, we close the refuge to all other hunting and public entry."; Pond Creek (h) "We close migratory game bird hunting during scheduled quota refuge gun deer hunts", "We close upland game hunting during refuge quota deer hunts", "We close archery deer hunting during the quota gun deer hunts", "(xv) We prohibit all public use, except fishing and access for fishing, during quota hunts." The hunt dates are only in each refuge's annual public use brochure (not on disk; [WG] p. 56 gives QR codes only).
+- [CFR50-32] (g)(3)(ii), Overflow: "We allow muzzleloader deer hunting during the first State muzzleloader season for this zone." No other Overflow deer dates are printed; Arkansas's 2026-27 guides name no "muzzleloader" season (alternative firearms instead), so the dates stay words.
+
+Second pass, 2026-12-08: each WMA's "CLOSED:" line in [HG] pp. 66-107, read from the page images (the text layer files some blocks under the wrong WMA). WMA (name as in AGFC's layer), printed page, the line as printed:
+
+- Alum Fork Natural Area WMA, p. 66: "CLOSED: deer alternative firearms, deer modern gun, bear modern gun, bear alternative firearms and alligator."
+- Bearcat Hollow WMA, p. 66: "CLOSED: alligator."
+- Bayou Des Arc WMA, p. 66: "CLOSED: bear and alligator."
+- Bell Slough WMA, p. 67: "CLOSED: deer modern gun (youth hunt available), bear modern gun (youth hunt available) and alligator."
+- Benson Creek Natural Area WMA, p. 67: "CLOSED: bear and alligator."
+- Beryl Anthony Lower Ouachita WMA, p. 67: "CLOSED: bear firearms and alligator."
+- Big Lake WMA, p. 68: "CLOSED: deer alternative firearms, bear, alligator, turkey (youth hunt available)."
+- Blevins WMA, p. 68: "CLOSED: bear and alligator."
+- Big Timber WMA, p. 69: "CLOSED: alligator."
+- Blue Mountain WMA, p. 69: "CLOSED: alligator."
+- Brewer Lake/Cypress Creek WMA, p. 69: "CLOSED: deer, bear, turkey and alligator."
+- Brushy Creek WMA, p. 69: "CLOSED: deer alternative firearms, bear, turkey and alligator."
+- Buck Island WMA, p. 69: "CLOSED: bear, furbearer trapping and alligator."
+- Buffalo National River WMA, p. 69: "CLOSED: furbearer trapping and alligator."
+- Camp Robinson WMA, p. 70: "CLOSED: alligator and all trapping."
+- Caney Creek WMA, p. 70: "CLOSED: alligator."
+- Casey Jones WMA, p. 71: "CLOSED: bear firearms and alligator."
+- Cedar Creek WMA, p. 71: "CLOSED: deer firearms, bear firearms, alligator, furbearer hunting and furbearer trapping."
+- Cedar Mountain WMA, p. 71: "CLOSED: alligator."
+- Cherokee WMA, p. 72: "CLOSED: alligator."
+- Cherokee Prairie Natural Area WMA, p. 72: "CLOSED: deer firearms, bear firearms, alligator, turkey."
+- Cove Creek Natural Area WMA, p. 72: "CLOSED: deer firearms, bear firearms and alligator."
+- Crossett Experimental Forest WMA, p. 72: "CLOSED: deer modern gun, bear firearms, alligator, fox hunting, coyote hunting and bobcat hunting."
+- Cut-Off Creek WMA, p. 73: "CLOSED: bear firearms and alligator."
+- Cypress Bayou WMA, p. 73: "CLOSED: bear and alligator."
+- Dardanelle WMA, p. 73: "CLOSED: alligator."
+- Dave Donaldson Black River WMA, p. 74: "CLOSED: deer alternative firearms, bear and alligator."
+- DeGray Lake WMA, p. 74: "CLOSED: alligator."
+- Departee Creek WMA, p. 74: "CLOSED: bear and alligator."
+- DeQueen Lake WMA, p. 75: "CLOSED: alligator."
+- Devils Eyebrow Natural Area WMA, p. 75: "CLOSED: alligator."
+- Devil's Knob Natural Area WMA, p. 75: "CLOSED: alligator."
+- Dr Lester Sitzes, III Bois D'Arc WMA, p. 76: "CLOSED: bear."
+- Earl Buss Bayou DeView WMA, p. 76: "CLOSED: deer firearms (youth hunt available), bear, alligator and turkey."
+- Ed Gordon Point Remove WMA, p. 76: "CLOSED: alligator."
+- Electric Island WMA, p. 77: "CLOSED: all hunting, trapping, camping, dogs and fires of any kind."
+- Ethel WMA, p. 77: "CLOSED: deer firearms, bear and alligator."
+- Falcon Bottoms Natural Area WMA, p. 77: "CLOSED: bear firearms and alligator."
+- Fort Chaffee WMA, p. 77: "CLOSED: alligator."
+- Foushee Cave Natural Area WMA, p. 78: "CLOSED: alligator."
+- Freddie Black Choctaw Island WMA/Deer Research Area East Unit, p. 78: "CLOSED: alligator (both units); bear firearms (East Unit)."
+- Freddie Black Choctaw Island WMA/Deer Research Area West Unit, p. 78: "CLOSED: alligator (both units); deer archery and firearms, bear and turkey (West Unit)."
+- Frierson WMA, p. 79: "CLOSED: deer alternative firearms, bear and alligator."
+- Frog Bayou WMA, p. 79: "CLOSED: deer firearms, bear, turkey and alligator."
+- Galla Creek WMA, p. 79: "CLOSED: alligator."
+- Garrett Hollow Natural Area WMA, p. 79: "CLOSED: deer firearms, bear firearms, turkey firearms and alligator."
+- Gene Rush WMA, p. 80: "CLOSED: quail and alligator."
+- Goats Beard Bluff Natural Area WMA, p. 80: "CLOSED: deer firearms, bear firearms and alligator."
+- George H. Dunklin Jr. Bayou Meto WMA, p. 80: "CLOSED: bear and alligator."
+- Greers Ferry Lake WMA, p. 80: "CLOSED: deer firearms (youth hunt available), bear firearms and alligator."
+- Gum Flats WMA, p. 81: "CLOSED: bear and alligator."
+- H. E. Flanagan Prairie Natural Area WMA, p. 81: "CLOSED: deer firearms, bear firearms, turkey and alligator."
+- Hall Creek Barrens Natural Area WMA, p. 81: "CLOSED: deer firearms, bear firearms and alligator."
+- Harold E. Alexander Spring River WMA, p. 81: "CLOSED: alligator."
+- Harris Brake WMA, p. 82: "CLOSED: deer firearms (youth hunt available), bear firearms and alligator."
+- Hell Creek Natural Area WMA, p. 82: "CLOSED: deer firearms, bear firearms, turkey firearms and alligator."
+- Henry Gray Hurricane Lake WMA, p. 82: "CLOSED: bear, turkey firearms (turkey youth hunt available) and alligator."
+- Hobbs State Park Conservation Area WMA, p. 83: "CLOSED: turkey and alligator."
+- Holland Bottoms WMA, p. 83: "CLOSED: bear and alligator."
+- Hope Upland WMA, p. 83: "CLOSED: deer firearms (youth hunt available), bear firearms, turkey firearms (youth hunt available), quail and alligator."
+- Hot Springs State Forest WMA, p. 84: "CLOSED: deer firearms (permit youth hunt available), bear firearms (permit youth hunt available) and alligator."
+- Howard County WMA, p. 84: "CLOSED: alligator."
+- Howard Hensley - Searcy Co. WMA, p. 84: "CLOSED: alligator."
+- Iron Mountain Natural Area WMA, p. 85: "CLOSED: deer firearms, bear firearms and alligator."
+- J. Perry Mikles Lick Creek WMA, p. 85: "CLOSED: bear alternative firearms, quail and alligator."
+- Jack Mountain WMA, p. 85: "CLOSED: alligator."
+- Jamestown Independence County WMA, p. 86: "CLOSED: alligator."
+- Jim Kress WMA, p. 86: "CLOSED: alligator."
+- Jones Point WMA, p. 86: "CLOSED: deer firearms, bear firearms and alligator."
+- Kingsland Prairie Natural Area WMA, p. 86: "CLOSED: deer firearms, bear firearms and alligator."
+- Kirk Dupps Beaver Lake WMA, p. 87: "CLOSED: alligator and turkey."
+- Lafayette County WMA, p. 87: "CLOSED: alligator."
+- Lake Conway WMA, p. 87: "CLOSED: quail and alligator."
+- Lake Greeson WMA, p. 88: "CLOSED: alligator."
+- Lake Overcup WMA, p. 88: "CLOSED: deer firearms, bear firearms and alligator."
+- Lee County WMA, p. 88: "CLOSED: bear and alligator."
+- Lee Creek WMA, p. 89: "CLOSED: alligator."
+- Little Bayou WMA, p. 89: "CLOSED: bear firearms, alligator, fox hunting, bobcat hunting and coyote hunting."
+- Little River WMA, p. 89: "CLOSED: bear and alligator."
+- Loafer's Glory WMA, p. 90: "CLOSED: alligator."
+- Maumelle River WMA, p. 90: "CLOSED: deer firearms, bear firearms, furbearer trapping and alligator."
+- Longview Saline Natural Area WMA, p. 90: "CLOSED: bear firearms and alligator."
+- McIlroy Madison County WMA, p. 90: "CLOSED: quail and alligator."
+- Mike Freeze Wattensaw WMA, p. 91: "CLOSED: bear, quail and alligator."
+- Moro Big Pine Natural Area WMA, p. 91: "CLOSED: bear firearms and alligator."
+- Mount Magazine WMA, p. 92: "CLOSED: alligator."
+- Muddy Creek WMA, p. 92: "CLOSED: alligator."
+- Nacatoch Ravines Natural Area WMA, p. 92: "CLOSED: deer firearms, bear firearms and alligator."
+- Nimrod Lloyd Millwood WMA, p. 92: "CLOSED: alligator."
+- Norfork Lake WMA, p. 93: "CLOSED: alligator."
+- Pat Fitts Oakwood WMA, p. 93: "CLOSED: bear firearms, turkey and alligator."
+- Ozan WMA, p. 94: "CLOSED: bear firearms and alligator."
+- Ozark Lake WMA, p. 94: "CLOSED: alligator."
+- Palmetto Flats Natural Area WMA, p. 94: "CLOSED: bear firearms, turkey and alligator."
+- Petit Jean River WMA, p. 94: "CLOSED: alligator."
+- Pine City Natural Area WMA, p. 95: "CLOSED: deer firearms, bear and alligator."
+- Piney Creeks WMA, p. 95: "CLOSED: alligator."
+- Poison Springs WMA, p. 95: "CLOSED: bear firearms and alligator."
+- Prairie Bayou WMA, p. 96: "CLOSED: deer firearms (youth modern gun allowed), bear, quail and alligator."
+- Provo WMA, p. 96: "CLOSED: bear firearms and alligator."
+- Queen Wilhelmina State Park WMA, p. 96: "CLOSED: alligator."
+- Railroad Prairie Natural Area WMA, p. 96: "CLOSED: deer firearms, bear, alligator and turkey."
+- Rainey WMA, p. 97: "CLOSED: alligator."
+- Rex Hancock Black Swamp WMA, p. 97: "CLOSED: bear and alligator."
+- Rick Evans Grandview Prairie WMA, p. 97: "CLOSED: deer firearms, bear, quail, alligator and turkey (deer youth hunts and turkey youth hunts available)."
+- Ring Slough WMA, p. 98: "CLOSED: deer firearms (youth hunt available), bear and alligator."
+- River Bend WMA, p. 98: "CLOSED: alligator."
+- Robert L. Hankins Mud Creek WMA, p. 98: "CLOSED: deer firearms (youth hunt available), bear, quail and alligator."
+- Roth Prairie Natural Area WMA, p. 98: "CLOSED: deer firearms, bear, turkey and alligator."
+- St. Francis National Forest WMA, p. 99: "CLOSED: bear and alligator."
+- St. Francis Sunken Lands WMA, p. 99: "CLOSED: deer alternative firearms, bear and alligator."
+- Sandhills Natural Area WMA, p. 99: "CLOSED: deer firearms, bear firearms and alligator."
+- Scott Henderson Gulf Mountain WMA, p. 99: "CLOSED: alligator."
+- Seven Devils WMA, p. 100: "CLOSED: bear firearms and alligator."
+- Sheffield Nelson Dagmar WMA, p. 100: "CLOSED: bear, alligator and turkey."
+- Shirey Bay Rainey Brake WMA, p. 100: "CLOSED: bear, quail and alligator."
+- Slippery Hollow Natural Area WMA, p. 101: "CLOSED: alligator."
+- Spring Bank WMA, p. 101: "CLOSED: bear firearms and alligator."
+- Stateline Sand Ponds Natural Area WMA, p. 101: "CLOSED: deer firearms, bear, and alligator."
+- Steve N. Wilson Raft Creek Bottoms WMA, p. 102: "CLOSED: bear, alligator and turkey."
+- Stone Prairie WMA, p. 102: "CLOSED: deer modern gun (youth hunt available), bear modern gun (youth hunt available) and alligator."
+- Sugarloaf Mountains Midland Peak Natural Area WMA, p. 102: "CLOSED: alligator."
+- Sulphur River WMA, p. 102: "CLOSED: bear firearms."
+- Sweden Creek Natural Area WMA, p. 103: "CLOSED: deer firearms, bear firearms, turkey and alligator."
+- Sylamore WMA, p. 103: "CLOSED: alligator."
+- Terre Noire Natural Area WMA, p. 103: "CLOSED: deer firearms, bear firearms, turkey and alligator."
+- Trusten Holder WMA, p. 104: "CLOSED: bear firearms."
+- Trusten Holder WMA - Wargo Landing, p. 104: "CLOSED: bear firearms."
+- Two Bayou Creek WMA, p. 104: "CLOSED: deer firearms (youth hunt available), bear firearms and alligator."
+- U of A Pine Tree Experimental Station WDA, p. 104: "CLOSED: bear and alligator."
+- Village Creek WMA, p. 105: "CLOSED: deer alternative firearms, bear and alligator."
+- W. E. Brewer Scatter Creek WMA, p. 105: "CLOSED: deer alternative firearms, bear and alligator."
+- Warren Prairie Natural Area WMA, p. 105: "CLOSED: bear firearms and alligator."
+- Wedington WMA, p. 105: "CLOSED: deer alternative firearms, alligator, quail and turkey."
+- White Cliffs Natural Area WMA, p. 106: "CLOSED: deer firearms, bear firearms and alligator."
+- White Rock WMA, p. 106: "CLOSED: alligator."
+- Whitehall WMA, p. 106: "CLOSED: deer firearms (youth hunt available), bear and alligator."
+- Winona WMA, p. 107: "CLOSED: alligator."
+- Big Creek, Cattail Marsh, Smoke Hole Natural Area and Wittsburg Natural Area WMAs have no entry on pp. 66-107.
+- Big Lake WMA, p. 68: "Turkey Youth Hunt (permit required): April 10-11."
+- Choctaw Island West Unit, p. 78: "Deer Archery: Closed. Deer Alternative Firearms: Closed. Deer Modern Gun (Disabled Veteran permit required): Oct. 24-25. Deer Modern Gun Youth Hunts (permit required): Nov. 21-22, Dec. 5-6 and Dec. 12-13." P. 79: turkey hunting only in the East Unit.
+- Rick Evans Grandview Prairie, p. 98 (the entry runs over from p. 97): "Turkey Youth Hunt (permit required): April 10-11."
+- [HG] p. 38: "It is illegal to trap or hunt feral hogs, including pursuit with dogs, on WMAs"; elk seasons appear only on pp. 67, 70 and 80 of the WMA pages.

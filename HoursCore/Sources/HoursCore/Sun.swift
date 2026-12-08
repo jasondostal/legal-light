@@ -14,6 +14,9 @@ public enum Sun {
         public var civilDawn: Date?
         public var civilDusk: Date?
         public var noon: Date
+        /// nil on an ordinary day. Where the sun does not cross the horizon that day
+        /// (the far north of Alaska) sunrise or sunset is nil and this says which way.
+        public var polar: Polar? = nil
         public init(sunrise: Date?, sunset: Date?, civilDawn: Date?, civilDusk: Date?, noon: Date) {
             self.sunrise = sunrise; self.sunset = sunset; self.civilDawn = civilDawn; self.civilDusk = civilDusk; self.noon = noon
         }
@@ -72,12 +75,22 @@ public enum Sun {
         return Date(ms: t)
     }
 
+    /// The sun stays down all day (`night`) or up all day (`day`).
+    public enum Polar: String, Sendable { case night, day }
+
     public static func times(_ ymd: YMD, lat: Double, lon: Double) -> Times {
-        Times(sunrise: crossing(ymd, lat: lat, lon: lon, alt: riseAltitude, dir: -1),
-              sunset: crossing(ymd, lat: lat, lon: lon, alt: riseAltitude, dir: 1),
-              civilDawn: crossing(ymd, lat: lat, lon: lon, alt: -6, dir: -1),
-              civilDusk: crossing(ymd, lat: lat, lon: lon, alt: -6, dir: 1),
-              noon: solarNoon(ymd, lon: lon))
+        var t = Times(sunrise: crossing(ymd, lat: lat, lon: lon, alt: riseAltitude, dir: -1),
+                      sunset: crossing(ymd, lat: lat, lon: lon, alt: riseAltitude, dir: 1),
+                      civilDawn: crossing(ymd, lat: lat, lon: lon, alt: -6, dir: -1),
+                      civilDusk: crossing(ymd, lat: lat, lon: lon, alt: -6, dir: 1),
+                      noon: solarNoon(ymd, lon: lon))
+        if t.sunrise == nil || t.sunset == nil {
+            // read from the sun's height at solar noon, as the web engine does
+            let s = solar(t.noon.ms)
+            let num: Double = sin(riseAltitude * rad) - sin(lat * rad) * sin(s.decl * rad)
+            t.polar = num > 0 ? .night : .day
+        }
+        return t
     }
 
     /// Apparent altitude (deg, with refraction) at an instant.

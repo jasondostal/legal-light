@@ -71,6 +71,45 @@ enum Describe {
             : "<b>Before the \(g.label) regulations</b> this app carries (from \(Fmt.date(g.firstDay))). These times are \(generalOnly)."
     }
 
+    /// A day with nothing to count down to: the headline, the big word, the line under it,
+    /// and whether the day is shut (the colour of bad news) or free.
+    static func standstill(_ s: Standstill) -> (head: String, big: String, sub: String, shut: Bool) {
+        switch s.kind {
+        case .anyTime: return ("NO SHOOTING HOURS", "Any time", "day or night", false)
+        case .closed: return ("CLOSED TODAY", "Closed", s.why.map(plain) ?? "not open today", true)
+        case .noSunrise: return ("NO SUNRISE TODAY", "No light", "The sun stays down here today: no legal shooting time.", true)
+        case .sunUp: return ("SUN UP ALL DAY", "Any time", "The sun does not set here today, so this rule sets no times.", false)
+        }
+    }
+
+    /// Tribal land at the spot: a warning beside the hours, never a change to them (many
+    /// reservations hold land that is not tribal). May hold <b>.
+    static func tribalLine(lat: Double, lon: Double, state: String?) -> String? {
+        guard let name = Locator.tribal(lat: lat, lon: lon) else { return nil }
+        let whose = state.flatMap { Rulebook.states[$0]?.name }.map { "\($0)'s" } ?? "the state's"
+        return "<b>Tribal land: \(name).</b> This spot is inside its outer boundary. On tribal and trust land the tribe sets the hunting rules and hours, and a state license may not be valid there. These times are \(whose), which still apply to other land inside the boundary."
+    }
+
+    /// What a land rule comes to today, after its standing text (web: siteToday). Times are
+    /// read on the clock the hours are shown in.
+    static func siteToday(_ s: Locator.SiteHit, _ h: LegalHours) -> String {
+        guard let today = s.today else { return "" }
+        if s.closed { return " <b>Not a hunt day here today.</b>" }
+        if !today { return " Not today." }
+        func t(_ m: Int?) -> String? {
+            m.map { min in
+                let s = Fmt.time(Central.toDate(h.date, minutes: min), h)
+                return s == "12:00 p.m." ? "noon" : String(s.dropLast())   // "2:00 p.m": the sentence brings its own full stop
+            }
+        }
+        switch (t(s.openMin), t(s.closeMin)) {
+        case let (o?, c?): return " <b>Today it runs \(o) to \(c).</b>"
+        case let (o?, nil): return " <b>Today it opens at \(o).</b>"
+        case let (nil, c?): return " <b>Today it closes at \(c).</b>"
+        default: return ""
+        }
+    }
+
     /// The lines that belong next to the big number when today isn't the usual
     /// rule or the land can change it (web: renderAlert).
     /// `shut`: today, when the rule is shut today and `h` is the next day it opens.
@@ -101,11 +140,11 @@ enum Describe {
             #endif
             out.append(why + " These times are <b>\(h.clockZone.name)</b>. " + whereToSet)
         }
-        let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon)
+        if let line = tribalLine(lat: spot.lat, lon: spot.lon, state: h.state) { out.append(line) }
+        let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon, county: h.county,
+                                 zones: Locator.zones(h.state, lat: spot.lat, lon: spot.lon), choices: spot.choices[h.state])
         for s in hits {
-            let t = s.closeMin == 720 ? "noon." : s.closeMin.map { Fmt.minutes($0) } ?? ""
-            let tail = s.today == nil || s.closeMin == nil ? "." : s.today! ? ". <b>Today it closes at \(t)</b>" : ". Not today."
-            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + tail)
+            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + (s.text.hasSuffix(".") || s.text.hasSuffix(".</b>") ? "" : ".") + siteToday(s, h))
         }
         if let why = h.why, h.fixedOpen || h.fixedClose || h.say { out.append(why) }
         // a known site's own line replaces the general Illinois site note

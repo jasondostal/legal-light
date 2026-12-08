@@ -329,3 +329,11 @@ Second agent, same day. I re-read every VERIFIED claim in sections 1-4 and every
 | [CFR49] 49 CFR 71 | identical; last amended 2016-10-17 | yes |
 | [CFR50] 50 CFR 32.62 | identical; latest version 2026-09-01 | yes |
 | [ADOPT], [REL26], [REL24] | identical apart from a script cache-buster | historical records, as cited |
+
+## 12. Federal crow section read (2026-12-07)
+
+**Result:** Texas has no crow hunting season, and the federal rule does not supply one. Recommendation stands and is now firm: no crow rule for Texas.
+
+- 50 CFR 20.133 (as amended, 91 FR 55815, Aug. 31, 2026; eCFR copy dated 2026-12-03, saved under `OR/`): "(a) Crows may be taken, possessed, transported, exported, or imported, only in accordance with such laws or regulations as may be prescribed by a State or Tribe pursuant to this section." It lets a State set a season (at most 124 days a year, outside the peak nesting period, firearms, bow and falconry only). It sets no season of its own and no shooting hours. **VERIFIED.**
+- Texas has prescribed no season: "crow" does not appear in the saved Outdoor Annual pages or in 31 TAC ch. 65 hunting sections, as section 3 found. The only state text is Parks and Wildlife Code 64.002(c), which lets crows be controlled without a permit "when found committing or about to commit depredations" or when they are a health hazard or nuisance. That is depredation control, not a hunting season, and it carries no hours.
+- So the crow row in section 3 changes from "UNVERIFIED" to: no season under state or federal rule; nothing for the app to show.

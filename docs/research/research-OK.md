@@ -279,3 +279,20 @@ The owner saved the whole of OAC Title 800 from rules.ok.gov on 2026-12-07 as on
 
 - **No definition.** Title 800 nowhere defines "sunrise", "official sunrise", "sunset" or "daylight" (searched for defining sentences). The local-sun model stands.
 - Area-specific hours seen and not yet compared with section 6: 800:25-1-4 (Lake Thunderbird State Park waterfowl, to 1:00 p.m.), 800:25-5-63 (to 11:30 a.m.), 800:25-5-87 (to noon, seven days a week), 800:25-5-94 (to sunset on Tuesdays, Thursdays, Saturdays and Sundays), 800:25-7-180 (walk-in access from two hours before official sunrise to 60 minutes after official sunset) and 800:30-1-16 (shooting ranges).
+
+## 13. Area-specific hours rules compared with section 6 (2026-12-07, afternoon)
+
+**Result:** five of the six area sections seen in section 12 match what section 6 already holds. One adds something: the state rule gives Washita refuge an 11:30 a.m. close, which the sheet did not have.
+
+All from `OK/hand/Title_800.html`.
+
+| Rule | Text | Against section 6 |
+|---|---|---|
+| 800:25-1-4(d), Lake Thunderbird State Park waterfowl | "Hunting hours are one-half hour before official sunrise to 1:00 p.m. daily." Open "during waterfowl seasons occurring between September 8 and February 15". | **Matches** the special-area page ("Hunting hours close at 1 p.m. daily"). |
+| 800:25-5-87, Salt Plains refuge | "Hunting hours will be one-half hour before official sunrise to noon and will be open seven (7) days per week." | **Matches** the noon close from 50 CFR 32.55(e) and the special-area page. |
+| 800:25-5-94(c), Sooner Lake | "Hunting hours are one-half hour before official sunrise to sunset on Tuesdays, Thursdays, Saturdays, and Sundays." (last amended eff. 9-11-21) | **Matches** 11's weekday finding. The daily hours are the statewide waterfowl hours; only the open days differ. |
+| 800:25-7-180(c), OLAP walk-in areas | "Access is allowed from two hours before official sunrise to 60 minutes after official sunset unless stated otherwise in the OLAP map directory and/or on posted signs". | **Matches** section 6. Access hours, not shooting hours. |
+| 800:30-1-16, shooting ranges | "Shooting hours are official sunrise to thirty minutes after official sunset, daily." | Target ranges, not hunting. Out of scope. |
+| **800:25-5-63(c), Washita refuge** | "Hunting hours are one-half hour before sunrise to 11:30 a.m." Goose and sandhill crane, by permit, on a designated part of the refuge (800:25-5-62); dates "determined annually by the Refuge Manager". Last amended eff. 6-13-91. | **New.** Section 6 had only the federal "specified days at specified hours" and an unopened brochure. |
+
+**Washita, how far to trust it.** The rule is 35 years old, and the agency's own 2026-27 special-area entry does not repeat the 11:30 close: it says "Waterfowl: Goose, Duck, Merganser. Contact the refuge for designated days and special restrictions." The entry lists duck, which the 1991 rule does not cover. So the 11:30 a.m. close is real rule text, but the refuge may run the hunt differently today. Recommended: a Washita refuge warning that waterfowl and crane hunting is by refuge permit on set days, with 11:30 a.m. as the close shown, because it is the only published time and it is the stricter reading. The refuge's current hunt sheet is still unread.

@@ -8,7 +8,7 @@ struct HomeView: View {
     @AppStorage("icon.followRules") private var followIcon = false
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
     /// 1.2's "eight more states" card, for people who had an earlier version.
-    @AppStorage("seenWhatsNew.1.2") private var seenWhatsNew = false
+    @AppStorage("seenWhatsNew.1.3") private var seenWhatsNew = false
     @AppStorage(StateList.favoritesKey) private var favoriteStates = ""
     /// The dropdown open now (state or game), drawn over everything.
     @State private var menu: DropKind? = nil
@@ -27,7 +27,7 @@ struct HomeView: View {
                 CountdownCard(spot: model.spot, isDefault: model.isDefaultSpot) { picking = true }
                 if model.spot.status(at: Clock.now) != nil || HuntLive.isRunning { HuntButton(spot: model.spot) }
                 if let s = model.spot.stateRules, let r = model.spot.rule {
-                    RulePicker(state: s, selection: r, open: menu == .rule, question: model.spot.question(),
+                    RulePicker(state: s, selection: r, open: menu == .rule, today: model.spot.today(Clock.now), inSeason: model.spot.inSeason(on: model.spot.today(Clock.now)), question: model.spot.question(),
                                answer: { id, v in withAnimation(.snappy(duration: 0.2)) { model.setAnswer(id, v) } }) { withAnimation(.snappy(duration: 0.22)) { menu = .rule } }
                         .id("rule")
                 }
@@ -213,10 +213,11 @@ struct WhatsNewCard: View {
     let dismiss: () -> Void
     var body: some View {
         Callout(color: Theme.mallard) {
-            Text("NEW: EIGHT MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
-            Text("Legal Light now covers Iowa, South Dakota, Indiana, Ohio, Missouri, Nebraska, Kentucky and Pennsylvania too: thirteen states. Times read on your county's own clock, Eastern, Central or Mountain.")
+            // (counted, not typed: the card reads right whichever states the build carries)
+            Text("NEW: \(max(0, Rulebook.order.count - 13)) MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
+            Text("Legal Light now covers \(StateList.count), Alaska and Hawaii included. Times read on the clock at your spot, in every U.S. time zone, and in Arizona and Hawaii, which never change theirs.")
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Text("Also new: a public or private land switch where the hours turn on it, days a season is shut, and a warning when the rules in the app are older than the season you're looking at.")
+            Text("Also new: public land with its own hours or hunt days is drawn in each new state, a question is asked where the hours turn on something the app can't know, and tribal land carries a warning that the tribe sets the rules there.")
                 .font(.mono(12)).foregroundStyle(Theme.reed)
             Text(FirstRunNote.ask).font(.mono(12)).foregroundStyle(Theme.bone)
             CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)
@@ -322,13 +323,15 @@ struct RulePicker: View {
     let state: StateRules
     let selection: HuntRule
     let open: Bool
+    /// The calendar day at the spot, and whether the rule's season is open there (nil: no season claimed).
+    let today: YMD
+    let inSeason: Bool?
     /// What this rule asks the hunter (public or private land), and the answer in force.
     var question: (id: String, choice: StateRules.Choice, answer: StateRules.Answer)? = nil
     var answer: (String, String) -> Void = { _, _ in }
     let tap: () -> Void
 
     var body: some View {
-        let today = Central.today(Clock.now)
         VStack(alignment: .leading, spacing: 8) {
             Button(action: tap) {
                 HStack(spacing: 10) {
@@ -350,7 +353,7 @@ struct RulePicker: View {
             if let q = question { AnswerRow(id: q.id, choice: q.choice, answer: q.answer, pick: answer) }
             Group {
                 if let n = selection.note { Text(Describe.rich(n)) }
-                if selection.inSeason(today) == false {
+                if inSeason == false {
                     Text("Today is outside that season.").foregroundStyle(Theme.lantern)
                 }
                 if state.regs.standing(today) != .current {
@@ -580,7 +583,7 @@ struct CountdownCard: View {
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .bottom) { Rectangle().fill(Theme.line).frame(height: 1) }
                 if let st { counting(st, now) }
-                else if spot.rule?.none == true { anytime }
+                else if let s = spot.standstill(on: spot.today(now)) { still(s) }
                 else { offMap }
             }
             .padding(16)
@@ -602,7 +605,7 @@ struct CountdownCard: View {
                     Text("\(spot.name ?? "Stevens Point"), the default. Set your spot").font(.mono(12)).foregroundStyle(Theme.lantern)
                 }.buttonStyle(.plain)
             } else {
-                let place = [spot.name ?? "Your spot", w.county.map { "\($0) Co." }].compactMap { $0 }.joined(separator: " · ")
+                let place = [spot.name ?? "Your spot", w.county.map { Rulebook.countyLabel($0, in: w.state) }].compactMap { $0 }.joined(separator: " · ")
                 if spot.gps, let at = spot.fixedAt {
                     let age = now.timeIntervalSince(at)
                     (Text(place) + Text(" · GPS \(Self.ago(age))").foregroundStyle(age > 6 * 3600 ? Theme.lantern : Theme.reed))
@@ -644,12 +647,27 @@ struct CountdownCard: View {
         .padding(.top, 10)
     }
 
-    private var anytime: some View {
-        VStack(spacing: 6) {
-            Text("NO SHOOTING HOURS").font(.pixel(13)).kerning(2).foregroundStyle(Theme.mallard).padding(.top, 14)
-            Text("Any time").font(.mono(56, .bold)).kerning(-2).foregroundStyle(Theme.bone).minimumScaleFactor(0.5).lineLimit(1)
-            Text("day or night, with the exceptions under the buttons below").font(.mono(13)).foregroundStyle(Theme.reed)
-                .multilineTextAlignment(.center)
+    /// A day with nothing to count: no hours for this game, a shut day of such a rule, or
+    /// a day the sun gives nothing to measure from.
+    private func still(_ s: Standstill) -> some View {
+        let w = Describe.standstill(s)
+        let tribal = Describe.tribalLine(lat: spot.lat, lon: spot.lon, state: spot.whereabouts.state)
+        return VStack(spacing: 6) {
+            Text(w.head).font(.pixel(13)).kerning(2).foregroundStyle(w.shut ? Theme.rust : Theme.mallard).padding(.top, 14)
+            Text(w.big).font(.mono(56, .bold)).kerning(-2).foregroundStyle(Theme.bone).minimumScaleFactor(0.5).lineLimit(1)
+            Group {
+                if s.kind == .anyTime {
+                    Text("day or night, with the exceptions under the buttons below")
+                    // a day with words of its own (a check-station day) says them
+                    if let why = s.why { Text(Describe.rich(why)) }
+                } else if s.kind == .closed, let why = s.why {
+                    Text(Describe.rich(why))
+                } else {
+                    Text(w.sub)
+                }
+                if let tribal { Text(Describe.rich(tribal)).padding(.top, 4) }
+            }
+            .font(.mono(13)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
         }
         .padding(.bottom, 6)
     }
@@ -658,7 +676,7 @@ struct CountdownCard: View {
         VStack(spacing: 8) {
             Text("OUTSIDE THE MAP").font(.pixel(13)).kerning(2).foregroundStyle(Theme.lantern).padding(.top, 14)
             Text("—").font(.mono(56, .bold)).foregroundStyle(Theme.reed)
-            Text("Legal Light covers \(StateList.count): \(ListFormatter.localizedString(byJoining: StateList.byName.map { Rulebook.name($0) })). Pick a spot in one of them.")
+            Text(StateList.coverage)
                 .font(.mono(13)).foregroundStyle(Theme.reed).multilineTextAlignment(.center)
             CalloutButton(title: "Set your spot", action: setSpot).padding(.top, 4)
         }
@@ -673,7 +691,7 @@ struct DayBar: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { ctx in
-            let today = Central.today(Clock.adjust(ctx.date))
+            let today = spot.today(Clock.adjust(ctx.date))
             if let h = spot.hours(on: today) {
                 bar(h, today, Clock.adjust(ctx.date))
             }
@@ -755,16 +773,35 @@ struct WeekCard: View {
     /// The month the open grid shows; nil = the month of the week on show.
     @State private var month: YMD? = nil
 
-    private var today: YMD { Central.today(Clock.now) }
+    private var today: YMD { spot.today(Clock.now) }
     private var first: YMD { start ?? today }
 
     var body: some View {
         let days = (0..<7).map { first.adding(days: $0) }
-        let hours = days.compactMap { spot.hours(on: $0) }
-        if hours.count == 7 { card(days, hours) }
+        let rows = days.map { d in spot.hours(on: d).map(Row.hours) ?? spot.standstill(on: d).map(Row.still) }
+        // a week of nothing but "any time" (game with no hours) has no table to show
+        if !rows.contains(where: { $0 == nil }), rows.contains(where: { if case .still(let s)? = $0 { return s.kind != .anyTime }; return true }) {
+            card(days, rows.compactMap { $0 })
+        }
     }
 
-    private func card(_ days: [YMD], _ hours: [LegalHours]) -> some View {
+    /// A day in the table: its hours, or what stands in for them (shut, no sunrise, no hours set).
+    enum Row: Equatable {
+        case hours(LegalHours), still(Standstill)
+        var hours: LegalHours? { if case .hours(let h) = self { return h }; return nil }
+    }
+    static func stillWords(_ s: Standstill) -> (String, Color) {
+        switch s.kind {
+        case .closed: return ("closed", Theme.rust)
+        case .noSunrise: return ("no sunrise", Theme.rust)
+        case .sunUp: return ("sun up all day", Theme.reed)
+        case .anyTime: return ("no set hours", Theme.reed)
+        }
+    }
+
+    private func card(_ days: [YMD], _ rows: [Row]) -> some View {
+        let hours = rows.compactMap(\.hours)
+        let stillWhy = rows.lazy.compactMap { r -> String? in if case .still(let s) = r, s.kind == .closed { return s.why }; return nil }.first
         let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .mitable && $0.source == .local) }
         let anyFixed = hours.contains { !$0.closed && ($0.fixedOpen || $0.fixedClose) }
         let shut = hours.first { $0.closed }
@@ -788,21 +825,31 @@ struct WeekCard: View {
                 Text("Closes").frame(width: 84, alignment: .leading)
             }
             .font(.mono(11)).foregroundStyle(Theme.reed).padding(.horizontal, 6).padding(.bottom, 6)
-            ForEach(Array(zip(days, hours).enumerated()), id: \.offset) { i, pair in
-                let (d, h) = pair
+            ForEach(Array(zip(days, rows).enumerated()), id: \.offset) { i, pair in
+                let (d, row) = pair
                 let isToday = d == today
-                let est = estimated.contains(h)
-                HStack {
-                    (Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
-                     + Text(h.reg != .current ? " †" : "").foregroundStyle(Theme.rust))
-                    Spacer()
-                    if h.closed {
-                        Text("closed").frame(width: 174, alignment: .leading).foregroundStyle(Theme.rust)
-                    } else {
-                        Text(Fmt.time(h.open, h) + (est ? "*" : " ")).frame(width: 84, alignment: .leading)
-                            .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
-                        Text(Fmt.time(h.close, h)).frame(width: 84, alignment: .leading)
-                            .foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                VStack(alignment: .trailing, spacing: 3) {
+                    HStack {
+                        (Text(isToday ? "Today" : Fmt.day(d)).foregroundStyle(isToday ? Theme.lantern : Theme.bone)
+                         + Text(row.hours.map { $0.reg != .current } ?? false ? " †" : "").foregroundStyle(Theme.rust))
+                        Spacer()
+                        switch row {
+                        case .still(let s):
+                            let w = Self.stillWords(s)
+                            Text(w.0).frame(width: 174, alignment: .leading).foregroundStyle(w.1)
+                        case .hours(let h) where h.closed:
+                            Text("closed").frame(width: 174, alignment: .leading).foregroundStyle(Theme.rust)
+                        case .hours(let h):
+                            Text(Fmt.time(h.open, h) + (estimated.contains(h) ? "*" : " ")).frame(width: 84, alignment: .leading)
+                                .foregroundStyle(h.fixedOpen ? Theme.lantern : Theme.bone)
+                            Text(Fmt.time(h.close, h)).frame(width: 84, alignment: .leading)
+                                .foregroundStyle(h.fixedClose ? Theme.lantern : Theme.bone)
+                        }
+                    }
+                    // a day shut through the middle (a Sunday morning in North Carolina)
+                    if let h = row.hours, h.splits, let g = h.gap {
+                        Text("shut \(Fmt.time(g.from, h)) to \(Fmt.time(g.to, h))")
+                            .font(.mono(10)).foregroundStyle(Theme.lantern).frame(width: 174, alignment: .leading)
                     }
                 }
                 .font(.mono(13, isToday ? .bold : .regular)).monospacedDigit()
@@ -814,7 +861,7 @@ struct WeekCard: View {
                 Text("Amber: a fixed clock time that day (an opener, a 2 p.m. close).")
                     .font(.mono(10)).foregroundStyle(Theme.comment).padding(.top, 8)
             }
-            if let why = shut?.why {
+            if let why = shut?.why ?? stillWhy {
                 (Text("Closed: ").foregroundStyle(Theme.rust) + Text(Describe.rich(why))).font(.mono(10)).foregroundStyle(Theme.comment).padding(.top, 8)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -965,9 +1012,9 @@ struct SunCard: View {
     let spot: Spot
 
     var body: some View {
-        let today = Central.today(Clock.now)
+        let today = spot.today(Clock.now)
         let h = spot.hours(on: today)
-        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county, split: spot.splitClock) ?? Central.zone
+        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county, split: spot.splitClock, lat: spot.lat, lon: spot.lon) ?? Central.zone
         let s = h?.localSun ?? Sun.times(today, lat: spot.lat, lon: spot.lon)
         let moon = Moon.phase(Clock.now)
         VStack(alignment: .leading, spacing: 8) {

@@ -24,25 +24,29 @@ enum Alerts {
         center.removeAllPendingNotificationRequests()
         guard wantsOpen || wantsClose else { return }
         let name = spot.name ?? "your spot"
-        let today = Central.today(now)
+        let today = spot.today(now)
         let announced = MainActor.assumeIsolated { HuntLive.announcedOpens }
         for i in 0..<days {
             // nothing to announce for a no-hours rule or off the map
             // nor on a day the rule is shut (Pennsylvania's Sundays)
-            guard let h = spot.hours(on: today.adding(days: i)), !h.closed else { continue }
+            guard let day = spot.hours(on: today.adding(days: i)), !day.closed else { continue }
+            // a day shut through the middle is two windows, each with its own opening and closing
+            for (n, h) in day.segments.enumerated() {
+            let tag = n == 0 ? "\(h.date)" : "\(h.date)-\(n)"
             let what = h.rule.short
             // a phone that never got the update: the alert still fires, and says what it is
             let old = h.reg == .after ? " These are the \(Rulebook.states[h.state]?.regs.label ?? "old") rules: update Legal Light." : ""
             if wantsOpen, h.open > now, !announced.contains(h.open) {
-                add(center, id: "open-\(h.date)", at: h.open,
+                add(center, id: "open-\(tag)", at: h.open,
                     title: "Legal light · \(what)",
                     body: "Shooting hours are open at \(name). Closes at \(Fmt.timeTagged(h.close, tz: h.tz)).\(old)")
             }
             let warn = h.close.addingTimeInterval(-Double(lead) * 60)
             if wantsClose, warn > now {
-                add(center, id: "close-\(h.date)", at: warn,
+                add(center, id: "close-\(tag)", at: warn,
                     title: "\(lead) minutes of legal light left",
                     body: "\(what): closes at \(Fmt.timeTagged(h.close, tz: h.tz)) at \(name).\(old)")
+            }
             }
         }
     }

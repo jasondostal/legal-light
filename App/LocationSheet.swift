@@ -51,6 +51,16 @@ enum StateList {
         let words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen"]
         return "\(n < words.count ? words[n] : String(n)) state\(n == 1 ? "" : "s")"
     }
+    /// What the app covers, in a sentence. Past twenty states the list that fits a phone is
+    /// the short one: the states still to come.
+    static var coverage: String {
+        let covered = byName.map { Rulebook.name($0) }
+        let missing = Rulebook.region.states.filter { $0.key != "DC" && !Rulebook.order.contains($0.key) }.map { $0.value.name }.sorted()
+        if covered.count <= 20 || missing.isEmpty {
+            return "Legal Light covers \(count): \(ListFormatter.localizedString(byJoining: covered)). Pick a spot in one of them."
+        }
+        return "Legal Light covers \(count). Still to come: \(ListFormatter.localizedString(byJoining: missing)). Pick a spot in a covered state."
+    }
 }
 
 /// "STATE  Wisconsin ⌄": one row that opens into every state by name, two

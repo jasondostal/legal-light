@@ -314,3 +314,12 @@ Read-only review of `ducktyping/public/shooting-hours-states.js`: the header com
 The owner downloaded the current IDAPA 13.01.07 and 13.01.09 chapter PDFs from the state rules site on 2026-12-07 (`shooting-hours-sources/ID/hand/`). Both are **byte-identical** to the copies this sheet used (`idapa-130107.pdf`, `idapa-130109.pdf`; PDF modified 2026-06-11). Every quote from those two chapters, including 13.01.07.400 (shooting hours) and 13.01.09.152 (permit areas), is therefore current as of that date.
 
 Not checked: the rules site's list of pending and temporary rules, which was the original reason for this item. The current chapters show no change since June 2026; a temporary rule adopted since then would not appear in them.
+
+## 13. Pending and temporary rules checked (2026-12-07)
+
+**Result:** no pending or temporary rule touches shooting hours. This closes the item section 12 left open.
+
+- `ID/live/idaho-index-of-active-rulemaking_2026-12-07.pdf` (the state's cumulative rulemaking index, created 2026-12-02). Under IDAPA 13 it lists two active dockets, 13-0109-2601 (13.01.09, game birds and upland game) and 13-0110-2601 (13.01.10, wildlife importation and possession), both proposed in Bulletin Vol. 26-10. **No temporary rule** is listed for the Fish and Game Commission, and nothing for 13.01.07 or 13.01.08.
+- `ID/live/idaho-bulletin-26-10.pdf` (Oct. 7, 2026), p. 119: docket 13-0109-2601 amends only section 100, game bird tags, "to explore the opportunity for expanding electronic tagging (e-tagging) options to certain game birds." No hours text is in the proposed changes. VERIFIED.
+- The index also lists six proclamation notices for calendar year 2026, the latest in Bulletin Vol. 26-12. Those are the season proclamations the sheet already reads from the agency; the December notice itself was not opened.
+- The rules site's current-rules listing still shows its "temporary technical issue" message; the index and bulletin files serve normally.

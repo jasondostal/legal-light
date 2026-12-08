@@ -425,3 +425,41 @@ Files, in `shooting-hours-sources/AZ/`: `hand/aac-12-04.pdf` ("Supp. 26-2", "Rul
 - **Hunt guidelines page:** "Proposed hunt recommendations are available for review for 2027 pronghorn, elk, population management, and 2027-2028 limited entry hunting seasons". It links `AZ-Hunt-Recommendations-Nov-19-2026.pdf`, which was not read.
 
 **Still unread:** the 2027 spring booklet; the new-bucket copies of the 2026-27 and 2026 booklets (identity with the saved files not checked); the Nov. 19, 2026 hunt recommendations; the Navajo Nation DST notice; a current Cibola brochure; Commission Order changes after May 2026; whether any Code supplement newer than 26-2 exists (the file cannot show that).
+
+## 13. Spring 2027 booklet read (2026-12-07, afternoon)
+
+**Result:** the 2027 spring booklet prints no shooting hours of any kind, so spring hunts stay on "daylight hours" like everything else. Section 5's "NOT READ" row and open question 9.7 are closed.
+
+File: `AZ/live/2027-Spring-Regulations.pdf` (32 pp., created 2026-08-14, modified 2026-08-24), from the link on the agency landing page saved in section 12.
+
+- **Hours text: none.** The words sunrise, sunset, daylight, shooting hours, half hour, dawn, dusk and night do not appear anywhere in the booklet. The 2026 edition was the same. **VERIFIED (absence).** No noon close for spring turkey.
+- The only time-of-day wording is a bear quota note (note 117): when the female harvest limit for a hunt is reported, "the unit(s) will be closed at sundown the Wednesday immediately following". That closes a season; it is not a daily hours rule.
+- **Spring 2027 season envelopes** (unit hunts vary inside these; hours do not):
+
+| Game | Dates printed | Order |
+|---|---|---|
+| Turkey (bearded) | Apr. 16 – May 27, 2027 overall. Most units: Apr. 23–29 and May 7–20, or Apr. 30 – May 20. Southeastern units run a week later, to May 27. Youth-only: Apr. 16–22 and May 7–20. | CO 5 |
+| Javelina | Jan. 1 – Feb. 28, 2027 for the permit hunts (archery Jan. 1–21 or 1–31, HAM Feb. 5–15, general Feb. 19–25). Three nonpermit hunts are listed Jan. 1 – Dec. 31, 2027. | CO 6 |
+| Bison | Jan. 8 – Feb. 2, 2027 (four 5-day hunts); Mar. 26 – June 3; June 25 – July 15, 2027 | CO 8 |
+| Bear | Mar. 19 – Apr. 22, 2027; some units May 7 – Aug. 13 or Aug. 19, 2027 | CO 9 |
+
+Not checked: the per-unit notes and open areas, which do not affect hours.
+
+## Top-up 2026-12-08
+
+Gap closed: punch row AZ4 (only two refuge sub-units drawn) and the Cibola Unit 2 days. All nine refuges of 50 CFR 32.22 are now drawn whole and carry ruling B12.
+
+- Boundaries: USFWS FWSInterest_Simplified_Authoritative FeatureServer 0, ORGNAME "<name> NATIONAL WILDLIFE REFUGE", INTTYPE1 'O' (fee), 'S' (secondary) and 'R' (lease); easements ('E', private land: 22,025 acres at Leslie Canyon, small pieces at Havasu, Imperial, San Bernardino) and the Kofa and Cabeza Prieta "ADMINISTRATIVE SITE" records left out. Cut to Arizona (Havasu, Cibola, Imperial cross into California, ruling AZ5). 16 polygons. [FWSGIS]
+- Hunt units: FWS_National_Hunt_Units_2025-2026 layer 0, Havasu and Cibola, State "AZ": "Huntable" is "No" for Cibola Lake Management Area, Unit 1 North, Colorado River & Levees - AZ, and Havasu's Mesquite Bay. Drawn closed to all hunting. Cibola brochure (2023): "Cibola Lake is closed to all hunting"; its map shades Unit 1 North and Cibola Lake "Closed to Hunting". [FWSHU] [CIB]
+- **VERIFIED** [CFR32] (a) Bill Williams River: mourning and white-winged dove; Gambel's quail, Eurasian collared-dove (state dove seasons), cottontail ("from September through February aligning with the beginning of the State dove season and the end of the State quail season"; the earlier end, Feb. 7, is shown, S1), coyote, gray fox, kit fox; desert bighorn sheep and javelina. "Hunters may enter the refuge 1/2 hour before legal sunrise and must leave the refuge no later than 1/2 hour after legal sunset" (looser than state hours; words). No waterfowl, pigeon, turkey, raccoon.
+- **VERIFIED** [CFR32] (b) Buenos Aires: goose, duck, coot, merganser, gallinule, snipe, mourning, white-winged and Eurasian collared-dove; black-tailed and antelope jackrabbit, cottontail, badger, bobcat, coati, kit and gray fox, raccoon, ringtail, coyote, four skunks; mule and white-tailed deer, javelina, mountain lion, feral hog. **No quail** listed (words, not a closure: the upland rule's rabbits are open). Night hunting prohibited 1/2 hour after sunset to 1/2 hour before sunrise. No pigeon, turkey.
+- **VERIFIED** [CFR32] (c) Cabeza Prieta: mourning dove, "only during the late season dove hunt" (Nov. 20-Jan. 3, [DV]); Gambel's quail, Eurasian collared-dove, desert cottontail, antelope and black-tailed jackrabbit, coyote, bobcat, kit and gray fox; desert bighorn, mule deer, mountain lion. Visitor access permit. No waterfowl, pigeon, turkey, raccoon.
+- **VERIFIED** [CFR32] (d) Cibola: as before; now drawn refuge-wide. (d)(1)(ii) "Hunters may only hunt during designated days and times."
+- **VERIFIED** [CIB] 2026-27 permit (FWS Form 3-2439, "Valid for Season: Waterfowl Season 2026-2027"): "Day Hunting Authorized – Tues/Wed, Sat/Sun only"; "November 28th 2026 – January 31st 2027 … No reservations will be available during the Youth Waterfowl Camp (December 12-13, 2026)." Drawn on the FWSHU "Unit 2" outline: waterfowl Tue/Wed/Sat/Sun, Nov. 28-Jan. 31, Dec. 12-13 closed; before Nov. 28 statewide hours.
+- [CIB] 2023 brochure, Unit 2 (currency **UNVERIFIED**; ruling AZ4): "Unit 2 is only open for dove hunting during the State early dove season"; quail "from the season opening until October 31 and again after the last day of the waterfowl season"; rabbit "Sept. 1 – Oct. 31 and Feb. 1 to end of quail season"; "Unit 2 is closed to deer hunting during the waterfowl season". Words on the Unit 2 line only.
+- **VERIFIED** [CFR32] (e) Havasu: as before; now drawn refuge-wide; small game and predators Sept. 1-Mar. 15 (shown closed outside). [HAV]: "Hunting is prohibited in Topock Gorge from Blankenship Bend north to Interstate 40, including those refuge lands within a quarter mile of the waters of the Colorado River"; "Entry into the Topock Marsh closed area is prohibited from October 1 through the last day of the state waterfowl season" (words: the FWSHU layer has a "Topock Gorge - AZ" unit marked "Special Regulations Apply", but no unit named for the Blankenship Bend-to-I-40 stretch or the Topock Marsh closed area).
+- **VERIFIED** [CFR32] (f) Imperial: mourning and white-winged dove, duck, coot, gallinule, goose, snipe; Gambel's quail, cottontail (Sept. 1 to the close of the state quail season), coyote and gray fox ("only during the State quail season", Oct. 16-Feb. 7); mule deer, desert bighorn. Martinez and Ferguson Lake posted parts closed to entry Oct. 1-end of February (words).
+- **VERIFIED** [CFR32] (g) Kofa: "(1) [Reserved]" (no migratory birds); Gambel's quail, cottontail, coyote, gray fox; coyote, fox and cottontail "during the State quail season only"; mule deer, desert bighorn.
+- **VERIFIED** [CFR32] (h) Leslie Canyon: mourning, white-winged, Eurasian collared-dove; Gambel's and scaled quail in state seasons; other upland game, raccoon and black bear only "when a species season dates overlap with a general or archery State deer or javelina hunt season, except for youth-only seasons" (dates go by unit hunt: words); mule and white-tailed deer, javelina, black bear. No waterfowl, pigeon, turkey.
+- **VERIFIED** [CFR32] (i) San Bernardino: mourning and white-winged dove; Gambel's, scaled and Mearns' quail, cottontail (Sept. 1 to the last day of the state quail season); shotgun only; "(3)-(4) [Reserved]": no big game, no predators.
+- State quail season used for the refuge windows: Gambel's, scaled and California quail Oct. 16-Feb. 7 ([HR] season table, as in the upland note).

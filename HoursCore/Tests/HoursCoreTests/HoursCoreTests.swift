@@ -25,8 +25,13 @@ final class HoursCoreTests: XCTestCase {
     }
 
     static func fixture<T: Decodable>(_ name: String, _ t: T.Type) -> T {
-        let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures")!
-        return try! JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+        if let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures") {
+            return try! JSONDecoder().decode(T.self, from: Data(contentsOf: url))
+        }
+        // Large fixtures are stored as a raw DEFLATE stream (tools/gen-data.mjs, outZ).
+        let z = Bundle.module.url(forResource: name, withExtension: "json.z", subdirectory: "Fixtures")!
+        let data = try! (NSData(contentsOf: z)).decompressed(using: .zlib) as Data
+        return try! JSONDecoder().decode(T.self, from: data)
     }
     static let FX = fixture("fixture", Fixture.self)
 

@@ -80,7 +80,10 @@ public struct HoursStatus: Equatable, Sendable {
     /// The day `target` falls on, read from `now`: "" for today, "tomorrow",
     /// or the weekday ("Monday") when a shut day lies between.
     public func dayWord(from now: Date, short: Bool = false) -> String {
-        let today = Central.today(now)
+        // the day on the clock the hours are read on (west of Central the evening is already tomorrow there)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = hours.tz
+        let c = cal.dateComponents([.year, .month, .day], from: now)
+        let today = YMD(c.year ?? 2026, c.month ?? 1, c.day ?? 1)
         if hours.date == today { return "" }
         if hours.date == today.adding(days: 1) { return short ? "tmrw" : "tomorrow" }
         let names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -92,6 +95,54 @@ public struct HoursStatus: Equatable, Sendable {
         let span = target.timeIntervalSince(since)
         return span > 0 ? min(1, max(0, now.timeIntervalSince(since) / span)) : 1
     }
+}
+
+extension HoursStatus {
+    /// The status at `now`, given the calendar day at the spot and the hours of any day.
+    /// A day shut through the middle counts as two windows (`LegalHours.segments`).
+    public static func at(_ now: Date, today: YMD, hours: (YMD) -> LegalHours?) -> HoursStatus? {
+        // the first day after / last day before that the rule isn't shut, within a month
+        func open(from d: YMD, step: Int) -> LegalHours? {
+            for i in 1...31 { if let h = hours(d.adding(days: i * step)), !h.closed { return h } }
+            return nil
+        }
+        func next(_ d: YMD) -> LegalHours? { open(from: d, step: 1) }
+        func last(_ d: YMD) -> LegalHours? { open(from: d, step: -1) }
+        guard let h = hours(today) else { return nil }
+        // a shut day has no window: count from the last close to the next day that opens
+        if h.closed {
+            guard let y = last(today), let t = next(today) else { return nil }
+            return HoursStatus(state: .after, since: y.close, target: t.open, hours: t.segments[0], shut: h)
+        }
+        let segs = h.segments
+        for (i, s) in segs.enumerated() {
+            if now < s.open {
+                // with no earlier day to count from (the one day a no-hours rule has a window), half a day back
+                let since = i > 0 ? segs[i - 1].close : last(today)?.close ?? s.open.addingTimeInterval(-12 * 3600)
+                return HoursStatus(state: .before, since: since, target: s.open, hours: s)
+            }
+            if now < s.close { return HoursStatus(state: .open, since: s.open, target: s.close, hours: s) }
+        }
+        guard let t = next(today) else { return nil }
+        return HoursStatus(state: .after, since: h.close, target: t.open, hours: t.segments[0])
+    }
+}
+
+/// A day with nothing to count down to.
+public struct Standstill: Equatable, Sendable {
+    public enum Kind: Sendable {
+        /// No shooting hours for this game: any time.
+        case anyTime
+        /// A no-hours rule, or a day the sun stays up, shut today all the same.
+        case closed
+        /// The sun stays below the horizon: no legal shooting time.
+        case noSunrise
+        /// The sun stays up all day: the rule sets no opening or closing time.
+        case sunUp
+    }
+    public let kind: Kind
+    /// Why, in the rulebook's words. May hold <b>.
+    public let why: String?
 }
 
 /// The last rule picked, carried into the next state by id, then by kind.
@@ -201,11 +252,56 @@ public struct Spot: Codable, Equatable, Sendable {
         return stateRules?.match(id: p.id, kind: p.kind)
     }
 
-    /// Legal hours on a date. nil outside the five states or for a rule with no hours.
-    public func hours(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours? {
+    /// The calendar day at the spot: the date on the clock its hours are read on. West of
+    /// Central the evening is already tomorrow on the Central clock (Alaska's summer sunsets,
+    /// Hawaii's), so "today" is always asked of the spot.
+    public func today(_ now: Date = Date()) -> YMD {
+        guard let s = stateRules else { return Central.today(now) }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = s.displayZone(county: whereabouts.county, split: splitClock, lat: lat, lon: lon)
+        let c = cal.dateComponents([.year, .month, .day], from: now)
+        return YMD(c.year ?? 2026, c.month ?? 1, c.day ?? 1)
+    }
+
+    /// The start of the next calendar day at the spot.
+    public func nextMidnight(after now: Date = Date()) -> Date {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = stateRules?.displayZone(county: whereabouts.county, split: splitClock, lat: lat, lon: lon) ?? Central.zone
+        return cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) ?? now.addingTimeInterval(86400)
+    }
+
+    /// Is the rule's season open at the spot that day? nil where no season is claimed.
+    public func inSeason(on ymd: YMD, rule r: HuntRule? = nil) -> Bool? {
+        guard let s = stateRules, let rr = r ?? rule else { return nil }
+        return rr.inSeason(ymd, county: whereabouts.county, zones: zones(s, rr))
+    }
+
+    /// The official zones at the spot, looked up only where a rule of the state turns on one.
+    private func zones(_ s: StateRules, _ r: HuntRule) -> [Locator.ZoneHit]? {
+        r.usesZones ? Locator.zones(s.code, lat: lat, lon: lon) : nil
+    }
+
+    /// The whole answer for a date: a window, no hours for this game (shut or not), or no sun
+    /// to measure from. nil outside the states the app knows.
+    public func day(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours.Day? {
         guard let s = stateRules, let rr = r ?? rule else { return nil }
         let w = whereabouts
-        return LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county, splitClock: splitClock, choices: choices[s.code])
+        return LegalHours.day(s, rr, ymd, lat: lat, lon: lon, area: area, county: w.county, splitClock: splitClock, choices: choices[s.code], zones: zones(s, rr))
+    }
+
+    /// Legal hours on a date. nil outside the states the app knows, for a rule with no hours,
+    /// and on a day the sun gives nothing to measure from.
+    public func hours(on ymd: YMD, rule r: HuntRule? = nil) -> LegalHours? { day(on: ymd, rule: r)?.hours }
+
+    /// A day with nothing to count down to, and what to say about it. nil when the day has a
+    /// window (a shut one too: `status` handles those).
+    public func standstill(on ymd: YMD, rule r: HuntRule? = nil) -> Standstill? {
+        guard let d = day(on: ymd, rule: r) else { return nil }
+        switch d {
+        case .hours: return nil
+        case .none(let closed, let why, _, _): return Standstill(kind: closed ? .closed : .anyTime, why: why)
+        case .noSun(let polar, let closed, let why, _, _): return Standstill(kind: polar == .night ? .noSunrise : closed ? .closed : .sunUp, why: why)
+        }
     }
 
     /// What the rule here asks the hunter, and the answer in force.
@@ -219,53 +315,29 @@ public struct Spot: Codable, Equatable, Sendable {
         guard let s = stateRules, let rr = r ?? rule, let (id, c) = s.choice(for: rr) else { return false }
         let w = whereabouts
         let all = c.options.map { o in
-            LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: areaOverride ?? w.area ?? .south, county: w.county, splitClock: splitClock, choices: [id: o.id])
+            LegalHours.make(s, rr, ymd, lat: lat, lon: lon, area: areaOverride ?? w.area ?? .south, county: w.county, splitClock: splitClock, choices: [id: o.id], zones: zones(s, rr))
         }
-        return all.contains { $0?.openMin != all[0]?.openMin || $0?.closeMin != all[0]?.closeMin || $0?.closed != all[0]?.closed }
+        return all.contains { $0?.openMin != all[0]?.openMin || $0?.closeMin != all[0]?.closeMin || $0?.closed != all[0]?.closed || $0?.gap != all[0]?.gap }
     }
     public mutating func answer(_ id: String, _ value: String) {
         guard let s = stateRules else { return }
         choices[s.code, default: [:]][id] = value
     }
 
-    /// The first day after `ymd` the rule isn't shut, within a month.
-    func nextOpenDay(after ymd: YMD, rule r: HuntRule?) -> LegalHours? {
-        for i in 1...31 { if let h = hours(on: ymd.adding(days: i), rule: r), !h.closed { return h } }
-        return nil
-    }
-    /// The last day before `ymd` the rule wasn't shut, within a month.
-    func lastOpenDay(before ymd: YMD, rule r: HuntRule?) -> LegalHours? {
-        for i in 1...31 { if let h = hours(on: ymd.adding(days: -i), rule: r), !h.closed { return h } }
-        return nil
-    }
-
     /// Status at `now`: before today's opening, open until today's close, or
-    /// after close and counting to tomorrow's opening. nil when there's
-    /// nothing to count (no hours for this rule, or outside the map).
+    /// after close and counting to the next opening. nil when there's
+    /// nothing to count (no hours for this rule, no sun, or outside the map).
     public func status(at now: Date = Date(), rule r: HuntRule? = nil) -> HoursStatus? {
-        let today = Central.today(now)
-        guard let h = hours(on: today, rule: r) else { return nil }
-        // a shut day has no window: count from the last close to the next day that opens
-        if h.closed {
-            guard let y = lastOpenDay(before: today, rule: r), let t = nextOpenDay(after: today, rule: r) else { return nil }
-            return HoursStatus(state: .after, since: y.close, target: t.open, hours: t, shut: h)
-        }
-        if now < h.open {
-            guard let y = lastOpenDay(before: today, rule: r) else { return nil }
-            return HoursStatus(state: .before, since: y.close, target: h.open, hours: h)
-        }
-        if now < h.close { return HoursStatus(state: .open, since: h.open, target: h.close, hours: h) }
-        guard let t = nextOpenDay(after: today, rule: r) else { return nil }
-        return HoursStatus(state: .after, since: h.close, target: t.open, hours: t)
+        HoursStatus.at(now, today: today(now)) { hours(on: $0, rule: r) }
     }
 
     /// Every open/close instant from `from` for `days` days: the moments a
     /// widget timeline must refresh at.
     public func transitions(from: Date, days: Int, rule r: HuntRule? = nil) -> [Date] {
-        let d0 = Central.today(from)
+        let d0 = today(from)
         return (0..<days).flatMap { i -> [Date] in
             guard let h = hours(on: d0.adding(days: i), rule: r), !h.closed else { return [] }
-            return [h.open, h.close]
+            return h.segments.flatMap { [$0.open, $0.close] }
         }.filter { $0 > from }
     }
 

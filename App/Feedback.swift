@@ -18,7 +18,7 @@ enum Feedback {
     static func context(_ spot: Spot, now: Date) -> [String] {
         var out = ["Legal Light \(version), iOS \(UIDevice.current.systemVersion)"]
         guard let s = spot.stateRules else { return out + ["Spot: outside the states the app covers"] }
-        out.append("Spot: " + [spot.name, spot.whereabouts.county.map { "\($0) Co." }, s.name].compactMap { $0 }.joined(separator: ", "))
+        out.append("Spot: " + [spot.name, spot.whereabouts.county.map { Rulebook.countyLabel($0, in: spot.whereabouts.state) }, s.name].compactMap { $0 }.joined(separator: ", "))
         if let r = spot.rule { out.append("Hunting: \(r.short)") }
         if let st = spot.status(at: now) {
             let h = st.hours

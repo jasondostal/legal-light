@@ -68,7 +68,7 @@ struct ZoneMap: View {
     /// Toggle chips for a state: Wisconsin's two, or its official layers.
     private func chips(_ st: String) -> [(id: String, label: String)] {
         if st == "WI" { return [("hours", "Hours zones"), ("duck", "Duck zones")] }
-        return (Self.geo.zoneLayers[st] ?? []).map { ($0.id, $0.label) }
+        return Self.geo.zones(st).map { ($0.id, $0.label) }
     }
     /// The layers on in a state, in the order turned on (the last is shaded).
     /// Untouched: Wisconsin keeps 1.0's choice; elsewhere the layer for the rule in use.
@@ -76,7 +76,8 @@ struct ZoneMap: View {
         let valid = Set(chips(st).map(\.id))
         if let saved = Self.parse(layersRaw)[st] { return saved.filter(valid.contains) }
         if st == "WI" { return legacyWI }
-        guard let ls = Self.geo.zoneLayers[st], !ls.isEmpty else { return [] }
+        let ls = Self.geo.zones(st)
+        guard !ls.isEmpty else { return [] }
         if let r = spot.rule?.id, let l = ls.first(where: { $0.rules.contains(r) }) { return [l.id] }
         return [ls[0].id]
     }
@@ -94,7 +95,8 @@ struct ZoneMap: View {
     }
     /// The official layers on, shaded one last.
     private func zoneLayers(_ st: String) -> [MapGeometry.Zones] {
-        guard st != "WI", let ls = Self.geo.zoneLayers[st] else { return [] }
+        guard st != "WI" else { return [] }
+        let ls = Self.geo.zones(st)
         return onLayers(st).compactMap { id in ls.first { $0.id == id } }
     }
 
@@ -383,7 +385,7 @@ struct ZoneMap: View {
     private func describeState(_ st: String, _ w: Whereabouts, lat: Double, lon: Double, prefix: String) -> some View {
         let info = Rulebook.states[st]
         var t = Text(prefix).foregroundStyle(Theme.reed)
-        if let c = w.county { t = t + Text("\(c) Co., \(st)").bold().foregroundStyle(Theme.bone) }
+        if let c = w.county { t = t + Text("\(Rulebook.countyLabel(c, in: st)), \(st)").bold().foregroundStyle(Theme.bone) }
         else { t = t + Text(Rulebook.name(st)).bold().foregroundStyle(Theme.bone) }
         if w.snapped { t = t + Text(" (nearest)").foregroundStyle(Theme.reed) }
         t = t + Text(" · " + MapLookup.memo("how:\(st):\(lat),\(lon)") { Self.how(info, county: w.county, lat: lat, lon: lon) }).foregroundStyle(Theme.reed)
@@ -452,10 +454,12 @@ struct ZoneMap: View {
                 }
             } else if let front = zls.last {
                 // wraps: North Dakota's nonresident zones run to six
-                front.features.enumerated().reduce(Text(front.label + ": ").foregroundStyle(Theme.reed)) { t, e in
+                // (a layer with dozens of zones, Alaska's game units, is named on the map itself: no key)
+                if front.features.count > 12 { Text("\(front.label): \(front.features.count), named on the map as you zoom in").foregroundStyle(Theme.reed) }
+                else { front.features.enumerated().reduce(Text(front.label + ": ").foregroundStyle(Theme.reed)) { t, e in
                     t + Text(Image(systemName: "square.fill")).foregroundStyle(MapGeometry.zoneColor(e.offset, alpha: 0.6)) + Text(" ")
                       + Text(e.element.name + (e.offset < front.features.count - 1 ? "   " : "")).foregroundStyle(Theme.reed)
-                }
+                } }
                 Flow(spacing: 14) {
                     ForEach(zls.dropLast(), id: \.id) { l in dashed(MapGeometry.layerInk(l.id, in: st), l.label.lowercased()) }
                 }
@@ -465,7 +469,7 @@ struct ZoneMap: View {
             if (st == "WI" && wi.hours && wi.duck) || zls.count > 1 {
                 dashed(Theme.reed, "more than one layer on: the last one you turned on is shaded, the rest are outlined")
             }
-            if !(Self.geo.sites[st] ?? []).isEmpty {
+            if Self.geo.siteStates.contains(st) {
                 HStack(spacing: 5) {
                     RoundedRectangle(cornerRadius: 2).fill(Theme.lantern.opacity(0.25))
                         .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.lantern, style: StrokeStyle(lineWidth: 1, dash: [2, 1.5])))
@@ -578,7 +582,8 @@ extension MapScene {
             }
         }
         // county lines: the state in use always, its neighbours once you're near
-        for co in g.counties where co.box.intersects(vis) && !(isWI && co.code == "WI") && (co.code == self.ctx || v.zoom >= 1.8) {
+        for o in g.outlines where o.box.intersects(vis) && !(isWI && o.code == "WI") && (o.code == self.ctx || v.zoom >= 1.8) {
+            guard let co = g.county(o.code) else { continue }
             ctx.stroke(co.path.applying(t), with: .color(co.code == self.ctx ? Theme.county : MapGeometry.farCounty), lineWidth: 0.7)
         }
         // the others outlined, each in its own ink, then the shaded one's border on top
@@ -641,7 +646,8 @@ extension MapScene {
     /// for everything on screen, so it costs the same however many there are.
     private func drawSites(_ ctx: inout GraphicsContext, _ v: ZoneMap.ViewXf) {
         let g = MapGeometry.shared, t = v.affine, vis = v.visible
-        for (st, list) in g.sites {
+        for o in g.outlines where g.siteStates.contains(o.code) && o.box.intersects(vis) {
+            let st = o.code, list = g.sites(st)
             let on = st == self.ctx
             var all = Path()
             for x in list where x.box.intersects(vis) { all.addPath(x.path.applying(t)) }
@@ -772,7 +778,11 @@ extension MapScene {
             // the marker, so try above and below it too
             let here = MapLookup.zones(self.ctx, spot.lat, spot.lon)
             let mine = here.first { $0.layer == zl.id }?.name
-            for f in zl.features {
+            // a layer with dozens of zones (Alaska's game units) names your own zone first, then
+            // only the ones wide enough on screen to carry a name; the rest appear as you zoom in
+            let dense = zl.features.count > 12
+            for f in zl.features.sorted(by: { a, _ in a.name == mine }) {
+                if dense && f.name != mine && f.box.width * v.s < 96 { continue }
                 let q = CGPoint(x: f.at.x * v.s + v.tx, y: f.at.y * v.s + v.ty)
                 let s = f.name.uppercased(), col = f.name == mine ? Theme.lantern : Theme.bone, fs: CGFloat = v.zoom < 2 ? 11 : 12
                 for dy in [0, -26, 28, -52, 54] as [CGFloat] {
@@ -805,7 +815,7 @@ extension MapScene {
         // land with its own hours, by name, once zoomed in on its state
         if v.zoom >= 2.4 {
             let mine = Set(Locator.sitesAnyRule(self.ctx, lat: spot.lat, lon: spot.lon).map(\.name))
-            for x in MapGeometry.shared.sites[self.ctx] ?? [] {
+            for x in MapGeometry.shared.sites(self.ctx) {
                 let q = CGPoint(x: x.mid.x * v.s + v.tx, y: x.mid.y * v.s + v.ty)
                 guard q.x > -40, q.x < v.size.width + 40, q.y > -20, q.y < v.size.height + 20 else { continue }
                 let c = mine.contains(x.name) ? Theme.lantern : Theme.lantern.opacity(0.8)
@@ -913,11 +923,22 @@ struct Segmented: View {
 final class MapGeometry {
     static let shared = MapGeometry()
 
+    /// Mercator, scaled so that a unit is a kilometre at mid-Wisconsin. Every state keeps its true
+    /// shape with north up, from Hawaii to Alaska; only its size on the page changes with latitude,
+    /// and the map fits each state to the screen anyway. Around Wisconsin it is within a few percent
+    /// of the flat kilometre grid the map used when it stopped at the Midwest.
     static let lat0 = 44.75, lon0 = -89.85, ky = 111.32
     static let kx = ky * cos(lat0 * .pi / 180)
-    static func px(_ lon: Double) -> CGFloat { CGFloat((lon - lon0) * kx) }
-    static func py(_ lat: Double) -> CGFloat { CGFloat((lat0 - lat) * ky) }
-    static func unproject(x: CGFloat, y: CGFloat) -> (lat: Double, lon: Double) { (lat0 - Double(y) / ky, Double(x) / kx + lon0) }
+    private static let kr = kx * 180 / .pi
+    private static func merc(_ lat: Double) -> Double { asinh(tan(max(-80, min(80, lat)) * .pi / 180)) }
+    private static let m0 = merc(lat0)
+    /// The Aleutians west of the 180th meridian carry positive longitudes: they sit left of Alaska, not right of Maine.
+    static func px(_ lon: Double) -> CGFloat { CGFloat(((lon > 0 ? lon - 360 : lon) - lon0) * kx) }
+    static func py(_ lat: Double) -> CGFloat { CGFloat((m0 - merc(lat)) * kr) }
+    static func unproject(x: CGFloat, y: CGFloat) -> (lat: Double, lon: Double) {
+        let lon = Double(x) / kx + lon0
+        return (atan(sinh(m0 - Double(y) / kr)) * 180 / .pi, lon < -180 ? lon + 360 : lon)
+    }
     /// (east, west) longitude edges of zones A…F.
     static let bandLons: [(Double, Double)] = [(-86.0, -88), (-88, -89), (-89, -90), (-90, -91), (-91, -92), (-92, -93.8)]
 
@@ -932,7 +953,7 @@ final class MapGeometry {
     /// layer keeps its colour whatever else is on.
     static func layerInk(_ id: String, in st: String) -> Color {
         let inks: [UInt32] = [0x5fe0a8, 0xffb454, 0x7fb8ff, 0xd0a0ff, 0xff8a8a, 0xe8e07a]
-        let i = shared.zoneLayers[st]?.firstIndex { $0.id == id } ?? 0
+        let i = shared.zones(st).firstIndex { $0.id == id } ?? 0
         return Color(hex: inks[i % inks.count])
     }
     static func zoneColor(_ i: Int, alpha: Double? = nil) -> Color {
@@ -969,15 +990,48 @@ final class MapGeometry {
     let outlines: [Shape]
     let outline: [String: Shape]
     /// County lines per state, Wisconsin's included.
-    let counties: [Shape]
+    /// County lines and land with its own hours are built a state at a time, the first time that
+    /// state comes on screen: with forty states there is far too much to trace up front.
+    private let lock = NSLock()
+    private var countyCache: [String: Shape?] = [:]
+    private var siteCache: [String: [Site]] = [:]
+    func county(_ st: String) -> Shape? {
+        lock.lock(); defer { lock.unlock() }
+        if let hit = countyCache[st] { return hit }
+        var s: Shape?
+        if st == "WI" { s = Shape(code: "WI", path: wi, box: bounds) }
+        else if let list = Rulebook.region.counties[st] { let p = Self.polys(list.flatMap { $0.polys }); s = Shape(code: st, path: p, box: p.boundingRect) }
+        countyCache[st] = .some(s)
+        return s
+    }
+    /// The states with land of their own on file.
+    let siteStates: Set<String> = Set(Rulebook.sites.codes)
+    func sites(_ st: String) -> [Site] {
+        guard siteStates.contains(st) else { return [] }
+        lock.lock(); defer { lock.unlock() }
+        if let hit = siteCache[st] { return hit }
+        // one outline and one label per property: Indiana lists a property once per rule it has
+        var seen = Set<String>()
+        let out = (Rulebook.sites[st] ?? []).filter { seen.insert($0.name).inserted }.map { x in
+            let p = Self.polys(x.polys), b = p.boundingRect
+            return Site(name: x.name, short: Self.siteShort(x.name), path: p, box: b, mid: CGPoint(x: b.midX, y: b.midY))
+        }
+        siteCache[st] = out
+        return out
+    }
     private let boxes: [String: CGRect]
     /// The states with rules: where the middle of the screen may go.
     let region: CGRect
     /// Official zone layers outside Wisconsin, Michigan's hours zones first.
-    let zoneLayers: [String: [Zones]]
+    private var zoneCache: [String: [Zones]] = [:]
+    func zones(_ st: String) -> [Zones] {
+        lock.lock(); defer { lock.unlock() }
+        if let hit = zoneCache[st] { return hit }
+        let z = buildZones(st); zoneCache[st] = z
+        return z
+    }
     /// Land with its own hours (WI DNR properties, IL DNR sites), per state.
     struct Site { let name: String; let short: String; let path: Path; let box: CGRect; let mid: CGPoint }
-    let sites: [String: [Site]]
 
     /// "Horseshoe Lake SFWA": a site's name, short enough for the map.
     static func siteShort(_ n: String) -> String {
@@ -1013,11 +1067,11 @@ final class MapGeometry {
         let geo = Bundled.geo, md = Bundled.map, ducks = Bundled.ducks, R = Rulebook.region
         wi = Self.polys(geo.counties.flatMap { $0.polys })
         var bd = Path()
-        // (west, east, south, north): the West, the plains and the prairie
-        // provinces; everything south of Lake Erie's shore; Pennsylvania. Ontario
-        // stays the water colour, as on the web page: a box there would draw a
-        // straight fake shore next to Lake Superior.
-        for b in [(-130.0, -95.15, 20.0, 60.0), (-130, -60, 20, 41.0), (-80.52, -60, 20, 41.9)] {
+        // (west, east, south, north): land beyond the states, which all carry outlines of their own now.
+        // Western Canada; Quebec and the Maritimes above New York and New England; Mexico. Ontario
+        // stays the water colour, as on the web page: a box there would draw a straight fake shore
+        // next to Lake Superior. The oceans and the Gulf are left as water.
+        for b in [(-141.0, -95.15, 48.9, 75.0), (-79.0, -64.0, 45.0, 52.0), (-117.1, -97.2, 22.0, 32.75)] {
             bd.addRect(CGRect(x: Self.px(b.0), y: Self.py(b.3), width: Self.px(b.1) - Self.px(b.0), height: Self.py(b.2) - Self.py(b.3)))
         }
         beyond = bd
@@ -1050,29 +1104,23 @@ final class MapGeometry {
         outline = Dictionary(uniqueKeysWithValues: os.map { ($0.code, $0) })
         boxes = bx
         region = Rulebook.order.compactMap { bx[$0] }.reduce(CGRect.null) { $0.union($1) }
-        var cs = [Shape(code: "WI", path: wi, box: bounds)]
-        for st in R.order {
-            guard let list = R.counties[st] else { continue }
-            let p = Self.polys(list.flatMap { $0.polys })
-            cs.append(Shape(code: st, path: p, box: p.boundingRect))
-        }
-        counties = cs
 
+    }
+
+    /// A state's zone layers, built the first time the state is shown (Alaska's game units alone are 25,000 points).
+    private func buildZones(_ st: String) -> [Zones] {
         // official zone layers; Michigan's hours zones A-D are built from its
         // counties (the web page's deriveZones), their border from the union of
         // each zone's counties so the county lines inside a zone stay quiet
         func feature(_ name: String, _ p: Path, _ at: CGPoint) -> Zones.Feature {
             Zones.Feature(name: name, path: p, box: p.boundingRect, at: at)
         }
-        var zl: [String: [Zones]] = [:]
-        for (st, layers) in Rulebook.zones {
-            zl[st] = layers.map { l in
-                let fs = l.features.map { feature($0.name, Self.polys($0.polys), Self.km($0.at)) }
-                var b = Path(); for f in fs { b.addPath(f.path) }
-                return Zones(id: l.id, label: l.label, unit: l.unit, rules: l.rules ?? [], features: fs, border: b)
-            }
+        var zl: [Zones] = (Rulebook.zones[st] ?? []).map { l in
+            let fs = l.features.map { feature($0.name, Self.polys($0.polys), Self.km($0.at)) }
+            var b = Path(); for f in fs { b.addPath(f.path) }
+            return Zones(id: l.id, label: l.label, unit: l.unit, rules: l.rules ?? [], features: fs, border: b)
         }
-        if let mi = Rulebook.states["MI"], let list = R.counties["MI"] {
+        if st == "MI", let mi = Rulebook.states["MI"], let list = Rulebook.region.counties["MI"] {
             var fs: [Zones.Feature] = []
             var border = Path()
             for z in ["A", "B", "C", "D"] {
@@ -1101,22 +1149,11 @@ final class MapGeometry {
                 fs.append(feature("\(z) +\(mi.miZone(mine[0].name)?.minutes ?? 0)", all, at))
             }
             if !fs.isEmpty {
-                zl["MI"] = [Zones(id: "mi_hours", label: "Hours zones", unit: "min hours zone", rules: mi.rules.map(\.id),
-                                  features: fs, border: border)] + (zl["MI"] ?? [])
+                zl = [Zones(id: "mi_hours", label: "Hours zones", unit: "min hours zone", rules: mi.rules.map(\.id),
+                              features: fs, border: border)] + zl
             }
         }
-        zoneLayers = zl
-
-        var ss: [String: [Site]] = [:]
-        for (st, list) in Rulebook.sites {
-            // one outline and one label per property: Indiana lists a property once per rule it has
-            var seen = Set<String>()
-            ss[st] = list.filter { seen.insert($0.name).inserted }.map { x in
-                let p = Self.polys(x.polys), b = p.boundingRect
-                return Site(name: x.name, short: Self.siteShort(x.name), path: p, box: b, mid: CGPoint(x: b.midX, y: b.midY))
-            }
-        }
-        sites = ss
+        return zl
     }
 }
 

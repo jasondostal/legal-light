@@ -38,15 +38,8 @@ public enum Locate {
         var bestD = Double.infinity
         let cosLat = cos(lat * Sun.rad)
         for c in geo.counties {
-            for poly in c.polys {
-                for ring in poly {
-                    for v in ring {
-                        let dx = (v[0] - lon) * cosLat, dy = v[1] - lat
-                        let dd = dx * dx + dy * dy
-                        if dd < bestD { bestD = dd; best = c }
-                    }
-                }
-            }
+            let dd = Locator.edgeD2(lat: lat, lon: lon, c.polys, cosLat: cosLat)
+            if dd < bestD { bestD = dd; best = c }
         }
         let km = bestD.squareRoot() * 111
         if let best, km < 15 { return Where(county: best.name, area: best.area, inside: true, snapped: true) }

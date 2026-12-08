@@ -90,6 +90,15 @@ public enum Central {
         return p.h * 60 + p.min
     }
 
+    /// The same reading counted from midnight of the calendar day `ymd`, so it does
+    /// not wrap: a sunset in Alaska or Hawaii falls after Central midnight and reads
+    /// 1440 or more. Equal to `roundedMinutes` whenever the instant is on `ymd` by
+    /// the Central clock. The web engine's minutesOn.
+    public static func minutes(on ymd: YMD, _ date: Date) -> Int {
+        let p = parts(date.addingTimeInterval(30))
+        return (utcDays(p.ymd.y, p.ymd.m, p.ymd.d) - utcDays(ymd.y, ymd.m, ymd.d)) * 1440 + p.h * 60 + p.min
+    }
+
     /// The same in another zone (Michigan's Eastern clock).
     public static func roundedMinutes(_ date: Date, in tz: TimeZone) -> Int {
         if tz == zone { return roundedMinutes(date) }

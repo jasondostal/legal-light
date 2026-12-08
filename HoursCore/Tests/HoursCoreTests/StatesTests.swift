@@ -21,16 +21,74 @@ final class StatesTests: XCTestCase {
             let sites: [String]?
             /// A shut day, a reason worth showing, the answers given, and the answer in force.
             let closed: Bool?, say: Bool?, choices: [String: String]?, answer: String?, assumed: Bool?
+            /// A stretch shut in the middle of the day; a day with no sun to measure from.
+            let gap: [Int]?, noSun: String?
             func agrees(_ h: LegalHours) -> Bool {
                 h.closed == (closed ?? false) && h.say == (say ?? false) && h.answer?.value == answer && h.answer?.assumed == assumed
+                    && h.gap.map { [$0.fromMin, $0.toMin] } == gap
+            }
+            /// A day with no window: no hours for this game (shut or not), or no sun.
+            func agrees(_ day: LegalHours.Day?) -> Bool {
+                switch day {
+                case .none(let shut, let reason, let worth, let ans)?:
+                    return noSun == nil && shut == (closed ?? false) && reason == why && worth == (say ?? false) && ans?.value == answer && ans?.assumed == assumed
+                case .noSun(let p, let shut, let reason, let worth, let ans)?:
+                    return noSun == p.rawValue && shut == (closed ?? false) && reason == why && worth == (say ?? false) && ans?.value == answer && ans?.assumed == assumed
+                default: return false
+                }
             }
         }
-        struct SHit: Decodable { let id: String; let today: Bool?; let closeMin: Int?; let text: String }
-        struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let hits: [SHit] }
+        struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String }
+        struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let county: String?; let choices: [String: String]?; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
-        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]; let pinned: [H]; let nextMatch: [M]
+        struct K: Decodable { let z: String; let lat, lon: Double; let ymd: YMD; let shift: Int; let rise, set: Int?; let nine: Double }
+        /// A number or a string in a mixed row ([lat, lon, name or null]).
+        enum V: Decodable {
+            case n(Double), s(String), none
+            init(from d: Decoder) throws {
+                let c = try d.singleValueContainer()
+                if c.decodeNil() { self = .none } else if let v = try? c.decode(Double.self) { self = .n(v) } else { self = .s(try c.decode(String.self)) }
+            }
+        }
+        let `where`: [W]; let hours: [H]; let sites: [S]; let match: [M]; let pinned: [H]; let nextMatch: [M]; let clocks: [K]; let tribal: [[V]]
     }
     static let C = HoursCoreTests.fixture("states-cases", Cases.self)
+
+    /// The eight clocks against the web engine, and against the system tz
+    /// database, which neither engine's arithmetic shares: the shift from
+    /// Central, sunrise and sunset counted from the day's Central midnight
+    /// (past 1440 in Alaska and Hawaii), and a 9:00 a.m. on each clock.
+    func testClocks() {
+        XCTAssertEqual(Set(Self.C.clocks.map(\.z)), Set(ClockZone.allCases.map(\.rawValue)))
+        var late = 0
+        for c in Self.C.clocks {
+            let z = ClockZone(rawValue: c.z)!, tag = "\(c.z) \(c.ymd)"
+            XCTAssertEqual(z.shift(on: c.ymd), c.shift, tag)
+            let sun = Sun.times(c.ymd, lat: c.lat, lon: c.lon)
+            let rise = sun.sunrise.map { Central.minutes(on: c.ymd, $0) }, set = sun.sunset.map { Central.minutes(on: c.ymd, $0) }
+            XCTAssertEqual(rise, c.rise, tag); XCTAssertEqual(set, c.set, tag)
+            if (set ?? 0) >= 1440 { late += 1 }
+            // 9:00 a.m. on this clock: the same instant as the web engine, and 9:00 on that day by the tz database
+            let nine = Central.toDate(c.ymd, minutes: Bound(clock: 540).minutes(rise: 0, set: 0, zone: z, on: c.ymd))
+            XCTAssertEqual(nine.ms, c.nine, tag)
+            var cal = Calendar(identifier: .gregorian); cal.timeZone = z.timeZone
+            let p = cal.dateComponents([.year, .month, .day, .hour, .minute], from: nine)
+            XCTAssertEqual([p.year!, p.month!, p.day!, p.hour!, p.minute!], [c.ymd.y, c.ymd.m, c.ymd.d, 9, 0], tag)
+            // and the sun events read on that clock fall on that calendar day
+            for t in [sun.sunrise, sun.sunset].compactMap({ $0 }) {
+                let q = cal.dateComponents([.month, .day], from: t)
+                XCTAssertEqual([q.month!, q.day!], [c.ymd.m, c.ymd.d], tag)
+            }
+        }
+        XCTAssertGreaterThan(late, 50, "Alaska and Hawaii sunsets past Central midnight are in the fixture")
+        XCTAssertEqual(ClockZone.MST.shift(on: YMD(2026, 12, 7)), -60); XCTAssertEqual(ClockZone.MST.shift(on: YMD(2026, 8, 15)), -120)
+        XCTAssertEqual(ClockZone.HST.shift(on: YMD(2026, 12, 7)), -240); XCTAssertEqual(ClockZone.HST.shift(on: YMD(2026, 8, 15)), -300)
+        // Arizona in winter reads like Denver; the tag still says whose clock it is
+        ClockZone.device = { Central.zone }; defer { ClockZone.device = { TimeZone.current } }
+        let dec = Central.toDate(YMD(2026, 12, 7), minutes: 600)
+        XCTAssertEqual(ClockZone.foreign(ClockZone.MST.timeZone, at: dec), .MST); XCTAssertEqual(ClockZone.foreign(ClockZone.MT.timeZone, at: dec), .MT)
+        XCTAssertEqual(ClockZone.foreign(ClockZone.HST.timeZone, at: dec), .HST); XCTAssertNil(ClockZone.foreign(Central.zone, at: dec))
+    }
 
     /// Every date in the rulebook carries its year and sits inside its
     /// state's regulation year: a date left behind at the yearly refresh, or
@@ -96,6 +154,22 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(wi.regs.lastDay, YMD(2027, 7, 31))
     }
 
+    func testTribalLandMatchesTheWebPage() {
+        var bad = 0, inside = 0
+        for c in Self.C.tribal {
+            guard case .n(let lat) = c[0], case .n(let lon) = c[1] else { XCTFail("bad case"); continue }
+            var want: String?
+            if case .s(let s) = c[2] { want = s }
+            let got = Locator.tribal(lat: lat, lon: lon)
+            if got != nil { inside += 1 }
+            if got != want { bad += 1; if bad < 10 { XCTFail("tribal \(lat),\(lon): js \(want ?? "nil") vs swift \(got ?? "nil")") } }
+        }
+        XCTAssertEqual(bad, 0, "of \(Self.C.tribal.count)")
+        XCTAssertGreaterThan(inside, 500)
+        XCTAssertEqual(Locator.tribal(lat: 35.87, lon: -110.62), "Hopi")
+        XCTAssertNil(Locator.tribal(lat: 43.07, lon: -89.4))
+    }
+
     func testWhereIsAPoint() {
         var bad = 0
         for w in Self.C.where {
@@ -114,27 +188,34 @@ final class StatesTests: XCTestCase {
         XCTAssertGreaterThan(Self.C.where.count, 2500)
     }
 
+    /// One land rule's answer for a day in a word, as tools/gen-data.mjs writes it.
+    static func siteTag(_ s: Locator.SiteHit) -> String {
+        let n = { (v: Int?) in v.map(String.init) ?? "null" }
+        return s.id + (s.today == nil ? "?" : s.today! ? "" : "-") + (s.closed ? "!" : "") + "@" + n(s.openMin) + "/" + n(s.closeMin)
+    }
+
     func testHoursMatchTheWebPage() {
         var bad = 0, n = 0
         for c in Self.C.hours {
             n += 1
             let st = Rulebook.states[c.st]!, r = st.rule(c.rule)
             XCTAssertEqual(r.id, c.rule)
-            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: Area(rawValue: c.area ?? "south") ?? .south, county: c.county, choices: c.choices)
+            let zones = c.st == "WI" ? [] : Locator.zones(c.st, lat: c.lat, lon: c.lon)
+            let day = LegalHours.day(st, r, c.ymd, lat: c.lat, lon: c.lon, area: Area(rawValue: c.area ?? "south") ?? .south, county: c.county, choices: c.choices, zones: zones)
+            let h = day?.hours
             var ok: Bool
-            if c.none == true { ok = h == nil && r.none }
-            else if c.nil == true { ok = h == nil }
+            if c.none == true { ok = c.agrees(day) }
+            else if c.nil == true { ok = day == nil }
             else if let h {
                 ok = c.agrees(h) && h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
-                    && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg
+                    && h.corr == (c.corr ?? 0) && r.inSeason(c.ymd, county: c.county, zones: zones) == c.inSeason && h.reg.rawValue == c.reg
                 if c.st == "MI" { ok = ok && h.miZone == c.zone }
                 if c.st != "WI" { ok = ok && h.tzAbbrev == c.tz }
                 if c.st == "WI" { ok = ok && h.wi?.zone.id == c.zone }
                 if let want = c.sites {
-                    let got = Locator.sites(c.st, rule: r.id, c.ymd, lat: c.lat, lon: c.lon)
-                        .map { $0.id + ($0.today == nil ? "?" : $0.today! ? "" : "-") + "@" + ($0.closeMin.map(String.init) ?? "null") }
+                    let got = Locator.sites(c.st, rule: r.id, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: zones, choices: c.choices).map(Self.siteTag)
                     ok = ok && got == want
                 }
             } else { ok = false }
@@ -150,16 +231,25 @@ final class StatesTests: XCTestCase {
 
     func testSitesWithTheirOwnHours() {
         var bad = 0, hits = 0, ilHits = 0
+        let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
+        var draftHits = 0
         for c in Self.C.sites {
-            let got = Locator.sites(c.st, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)
+            // a drafted state's land is replayed too, with the county, zones and answers the page would pass
+            let draft = Rulebook.states[c.st] == nil
+            let got = draft
+                ? Locator.sites(all[c.st]!, Rulebook.sites[c.st] ?? [], rule: c.rule, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: Locator.zones(c.st, lat: c.lat, lon: c.lon), choices: c.choices)
+                : Locator.sites(c.st, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon)
+            if draft { draftHits += got.count }
             hits += got.count
             if c.st == "IL" { ilHits += got.count }
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\(String(describing: $0.closeMin))/\($0.text)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\(String(describing: $0.closeMin))/\($0.text)" }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed ?? false)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)" }
             if a != b { bad += 1; if bad < 10 { XCTFail("site \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0)
         XCTAssertGreaterThan(hits, 50)
+        for st in Rulebook.nextOrder where !(Rulebook.sites[st] ?? []).isEmpty { XCTAssertTrue(Self.C.sites.contains { $0.st == st && !$0.hits.isEmpty }, "no land cases for the draft \(st)") }
+        _ = draftHits
         XCTAssertEqual(Rulebook.sites["WI"]?.count, 23)
         XCTAssertGreaterThanOrEqual(Rulebook.sites["IL"]?.count ?? 0, 60)
         XCTAssertGreaterThan(ilHits, 50)
@@ -183,20 +273,25 @@ final class StatesTests: XCTestCase {
     /// pinned the same way before the region data has its counties.)
     func testClockLinesAndCountyRules() {
         let all = Rulebook.states.merging(Rulebook.next, uniquingKeysWith: { a, _ in a })
-        XCTAssertTrue(Rulebook.next.isEmpty && Rulebook.nextOrder.isEmpty, "no state in draft")
+        // The build toward forty states: a draft is in the data but off every picker, and is pinned below like the live ones.
+        XCTAssertEqual(Set(Rulebook.next.keys), Set(Rulebook.nextOrder), "every draft is listed")
+        XCTAssertTrue(Rulebook.nextOrder.allSatisfy { !Rulebook.order.contains($0) && Rulebook.states[$0] == nil }, "a draft is not on the page")
+        for st in Rulebook.nextOrder { XCTAssertTrue(Self.C.pinned.contains { $0.st == st && $0.none != true }, "no cases for the draft \(st)") }
         var bad = 0
         for c in Self.C.pinned {
             let st = all[c.st]!, r = st.rule(c.rule)
             XCTAssertEqual(r.id, c.rule)
-            let h = LegalHours.make(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county, choices: c.choices)
+            let zones = Locator.zones(c.st, lat: c.lat, lon: c.lon)
+            let day = LegalHours.day(st, r, c.ymd, lat: c.lat, lon: c.lon, area: .south, county: c.county, choices: c.choices, zones: zones)
+            let h = day?.hours
             var ok: Bool
-            if c.none == true { ok = h == nil && r.none }
-            else if c.nil == true { ok = h == nil }
+            if c.none == true { ok = c.agrees(day) }
+            else if c.nil == true { ok = day == nil }
             else if let h {
                 ok = c.agrees(h) && h.corr == (c.corr ?? 0) && h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.source.rawValue == c.source && h.method.rawValue == c.method
                     && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose && h.why == c.why && h.site == c.site
-                    && r.inSeason(c.ymd) == c.inSeason && h.reg.rawValue == c.reg && h.tzAbbrev == c.tz
+                    && r.inSeason(c.ymd, county: c.county, zones: zones) == c.inSeason && h.reg.rawValue == c.reg && h.tzAbbrev == c.tz
             } else { ok = false }
             if !ok {
                 bad += 1

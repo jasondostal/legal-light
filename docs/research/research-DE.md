@@ -270,3 +270,14 @@ Not disputed, but worth noting: § 786(d) describes the year-round raccoon zone 
 - **DNREC pages:** see "could not be re-opened" above. The live Sunday, migratory and hunting pages match the archives. The CO page is newer than the archive and was saved as `-live`.
 
 Tally: 84 claims checked, 78 confirmed, 6 disputed (none changes an open or close time), 0 could not be re-opened.
+
+## 12. Live agency pages compared (2026-12-07)
+
+**Result:** the five live DNREC pages agree with the sheet. One open point closes: the Sunday sunset sentence is on the live page, not just the archive copy.
+
+Files: `DE/live/DE01-sunday` … `DE05-wildlife-areas`, fetched 2026-12-07 with a plain request (the server no longer resets automated connections).
+
+- **Sunday page** (dateModified 2026-06-18): "Sunday hunting during regular waterfowl, furbearer and gamebird seasons is permitted one-half hour before sunrise until sunset." and "Sunday deer hunting is permitted during the regular hunting hours of one-half hour before sunrise until one-half hour after sunset." Same words as the August archive copy. Section 4's "UNVERIFIED-live" Sunday bullet is now **VERIFIED live**. It is still agency web text only: neither the guide nor the regulation repeats it. The raccoon and opossum sentence (one hour after sunset to midnight in the listed firearm deer seasons) matches section 4.
+- **Migratory birds page** (dateModified 2026-10-02): dove-field hours "1 to 6 p.m." on the listed days and the half-hour-before-sunrise-to-sunset lines match section 6a, as the verifier found.
+- **Snow goose conservation order page** (dateModified 2026-09-30): "there will not be a conservation order held for 2027". Matches.
+- **Hunting page** (2026-08-21) and **wildlife areas page** (2026-08-27): no hours text beyond the wildlife-area entry rule already in section 6 ("Entry permitted between ½ hour before sunrise and ½ hour after sunset unless lawfully hunting, fishing, or boating").

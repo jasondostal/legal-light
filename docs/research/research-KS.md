@@ -358,3 +358,7 @@ The owner saved the agency page "Frequently Asked Questions About Fall 2026 Regu
 **Wildlife Areas page**: a list of 83 facilities with addresses; no hours or rules. Useful only as a name check for the boundary layer.
 
 **Still silent**: nothing here addresses the woodcock closing date (ruling on Dec. 1 against Nov. 30).
+
+## 14. Corps of Engineers notice, second search (2026-12-07)
+
+Still not found. A second web search returned the agency's FAQ and changes pages and news coverage of the September change, but no Corps of Engineers release. The Corps extension therefore still rests on the agency's own statement alone (ruling KS11).

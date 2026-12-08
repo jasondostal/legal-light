@@ -44,23 +44,31 @@ struct HoursWidgetView: View {
 private struct NoCount: View {
     let e: HoursEntry
     let family: WidgetFamily
-    private var anytime: Bool { e.rule?.none == true }
-    private var head: String { anytime ? "No hours" : "Off the map" }
+    /// The day at the spot when it has nothing to count; nil off the map.
+    private var still: Standstill? { e.rule == nil ? nil : e.spot.standstill(on: e.spot.today(e.date), rule: e.rule) }
+    private var words: (head: String, big: String, sub: String, shut: Bool)? { still.map(Describe.standstill) }
+    /// On the map with nothing to count (a shut day or a sunless one as well as "any time").
+    private var anytime: Bool { still != nil }
+    private var shut: Bool { words?.shut ?? false }
+    private var head: String { still == nil ? "Off the map" : still!.kind == .anyTime ? "No hours" : words!.head.capitalized }
+    private var big: String { words?.big ?? "—" }
+    private var short: String { still.map { $0.kind == .anyTime || $0.kind == .sunUp ? "any time" : $0.kind == .closed ? "closed today" : "no sunrise" } ?? "off the map" }
     private var sub: String {
         // no list of states here: it stopped fitting a widget at nine
-        return anytime ? "Any time, day or night" : "Open Legal Light and set a spot in a state it covers"
+        guard let s = still, let w = words else { return "Open Legal Light and set a spot in a state it covers" }
+        return s.kind == .anyTime ? "Any time, day or night" : w.sub
     }
 
     var body: some View {
         switch family {
         case .accessoryInline:
-            Text(Image(systemName: anytime ? "moon.stars.fill" : "mappin.slash")) + Text(" \(e.label): \(anytime ? "no hours" : "off the map")")
+            Text(Image(systemName: shut ? "nosign" : anytime ? "moon.stars.fill" : "mappin.slash")) + Text(" \(e.label): \(still?.kind == .anyTime ? "no hours" : short)")
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()
                 VStack(spacing: 1) {
-                    Image(systemName: anytime ? "infinity" : "mappin.slash").font(.system(size: 15, weight: .semibold))
-                    Text(anytime ? "ANY TIME" : "OFF MAP").font(.pixel(7)).lineLimit(1)
+                    Image(systemName: shut ? "nosign" : anytime ? "infinity" : "mappin.slash").font(.system(size: 15, weight: .semibold))
+                    Text(shut ? (still?.kind == .closed ? "CLOSED" : "NO SUN") : anytime ? "ANY TIME" : "OFF MAP").font(.pixel(7)).lineLimit(1)
                 }
             }
             .widgetAccentable()
@@ -68,19 +76,19 @@ private struct NoCount: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(e.label.uppercased()).font(.pixel(10)).widgetAccentable().lineLimit(1)
                 Text(head).font(.mono(20, .bold)).lineLimit(1)
-                Text(anytime ? "day or night" : "set a spot in the app").font(.mono(12)).foregroundStyle(.secondary)
+                Text(still == nil ? "set a spot in the app" : still!.kind == .anyTime ? "day or night" : short).font(.mono(12)).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         #if os(watchOS)
         case .accessoryCorner:
-            Image(systemName: anytime ? "infinity" : "mappin.slash").font(.system(size: 18, weight: .semibold))
-                .widgetLabel { Text(anytime ? "\(e.label): any time" : "Set a spot on iPhone") }
+            Image(systemName: shut ? "nosign" : anytime ? "infinity" : "mappin.slash").font(.system(size: 18, weight: .semibold))
+                .widgetLabel { Text(anytime ? "\(e.label): \(short)" : "Set a spot on iPhone") }
         #endif
         default:
             VStack(alignment: .leading, spacing: 6) {
                 Text(e.label.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(Theme.bone).lineLimit(2)
-                Text(head.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(anytime ? Theme.mallard : Theme.lantern)
-                Text(anytime ? "Any time" : "—").font(.mono(26, .bold)).foregroundStyle(Theme.bone).minimumScaleFactor(0.6).lineLimit(1)
+                Text(head.uppercased()).font(.pixel(10)).kerning(1).foregroundStyle(shut ? Theme.rust : anytime ? Theme.mallard : Theme.lantern)
+                Text(big).font(.mono(26, .bold)).foregroundStyle(Theme.bone).minimumScaleFactor(0.6).lineLimit(1)
                 Spacer(minLength: 0)
                 Text(sub).font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(3)
                 Text(e.spot.name ?? "Your spot").font(.mono(10)).foregroundStyle(Theme.reed).lineLimit(1)
@@ -214,7 +222,7 @@ private struct Counting: View {
             small
             VStack(alignment: .leading, spacing: 5) {
                 Text("THIS WEEK").font(.pixel(10)).kerning(1).foregroundStyle(Theme.lantern)
-                let d0 = Central.today(e.date)
+                let d0 = e.spot.today(e.date)
                 ForEach(0..<4, id: \.self) { i in
                     if let h = e.spot.hours(on: d0.adding(days: i), rule: e.rule) {
                         HStack {

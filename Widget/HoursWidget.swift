@@ -43,10 +43,12 @@ struct Provider: AppIntentTimelineProvider {
     func timeline(for config: HoursConfig, in context: Context) async -> Timeline<HoursEntry> {
         let now = Date()
         let probe = entry(at: now, config)
-        let moments = [now] + probe.spot.transitions(from: now, days: 3, rule: probe.rule)
+        var moments = [now] + probe.spot.transitions(from: now, days: 3, rule: probe.rule)
+        // nothing to count (a no-hours rule, a shut or sunless day, off the map): the answer can
+        // only change with the date, so look again as the next day starts at the spot
+        if moments.count == 1 { moments.append(probe.spot.nextMidnight(after: now).addingTimeInterval(1)) }
         let entries = moments.map { entry(at: $0, config) }
-        // nothing to count (no-hours rule, off the map): look again in a few hours
-        return Timeline(entries: entries, policy: .after(moments.count > 1 ? moments.last! : now.addingTimeInterval(6 * 3600)))
+        return Timeline(entries: entries, policy: .after(moments.last!))
     }
 }
 
