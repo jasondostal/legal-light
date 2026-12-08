@@ -479,3 +479,11 @@ Gap closed: turkey seasons and youth days that go by game management unit were w
 - **VERIFIED** [SP] CO 5 pp. 8-10: spring shotgun hunts 4001-4065 and archery hunts 4066-4068 by hunt number, Apr. 16-May 27, 2027 (permit-tag by draw: words).
 - **VERIFIED** [HR] p. 34: youth-only hunts are for "persons ... up to their 18th birthday"; "No one under age 10 may hunt big game in Arizona."
 - Not placed by unit (the rule groups them with game open all year or statewide): tree squirrel (Unit 31 all year, Unit 33 Sept. 1-May 31) and crow (listed units) share the small game rule with cottontail, open all year; big game hunts go by hunt number; the coyote night units are night hunting (words, S2).
+
+## Top-up 2026-12-08 (owner ruling: Cibola Unit 2 limits as closures)
+
+- No newer Cibola brochure on disk (no AZ/dl-20261208 folder on Dec. 8). Source: FWS-Cibola-hunt-brochure-2024-08.pdf, dated on its face "August 2023".
+- Brochure p. 2: "Unit 2 is only open for dove hunting during the early dove season. It is closed during the second season." Shown: dove open on Unit 2 Sept. 1-15 only, closed every other day.
+- Brochure p. 2: "Quail hunting in Unit 2 is permitted from the season opening until October 31 and again after the last day of the waterfowl season until the close of quail season." and "Rabbit hunting in Unit 2 is permitted Sept. 1 - Oct. 31 and Feb. 1 to end of quail season." Shown: small game closed on Unit 2 Nov. 1-Jan. 31 (state waterfowl Oct. 23-Jan. 31). Whether quail also waits out the Feb. 6-7 youth waterfowl days is words.
+- Brochure p. 2: "Unit 2 is closed to deer hunting during the waterfowl season." Shown: deer closed on Unit 2 Oct. 23-Jan. 31 and Feb. 6-7 (youth waterfowl days counted, the stricter reading).
+- Boundary: the existing Unit 2 outline from the FWS National Hunt Units 2025-2026 layer (no new request).
