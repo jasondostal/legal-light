@@ -274,6 +274,15 @@ const ncases = [], nmatch = [];
     more[st] = S.STATES[st]._spots.map((p) => p.slice());
   }
   const dayOf = (k) => ({ y: Math.floor(k / 10000), m: Math.floor(k / 100) % 100, d: k % 100 }), keyOf = (d) => d.y * 10000 + d.m * 100 + d.d;
+  const siteKeys = (sr) => {
+    const ks = [];
+    for (const a of sr.adjust || []) ks.push(a.on, a.from, a.to);
+    for (const w of sr.windows || []) ks.push(w[0], w[1]);
+    for (const k2 of sr.except || []) ks.push(k2);
+    return ks.filter((k) => k != null);
+  };
+  const WEEKS = [];   // two whole weeks, so every weekday rule meets each weekday
+  for (const [y, m, d] of [[2026, 10, 11], [2026, 12, 6]]) for (let i = 0; i < 7; i++) WEEKS.push(keyOf(E.addDays({ y, m, d }, i)));
   const edgeDates = (st) => {
     const S0 = S.STATES[st], ks = new Set();
     const add = (k) => { if (k != null) for (const o of [-1, 0, 1]) ks.add(keyOf(E.addDays(dayOf(k), o))); };
@@ -283,15 +292,20 @@ const ncases = [], nmatch = [];
       const wins = (s) => (s ? (typeof s[0] === 'number' ? [s] : s) : []);
       for (const w of wins(r.season).concat(...(r.seasonBy || []).map((e) => wins(e.season)))) { add(w[0]); add(w[1]); }
     }
-    for (const k in S0.siteRules || {}) {
-      for (const a of S0.siteRules[k].adjust || []) { add(a.on); add(a.from); add(a.to); }
-      for (const w of S0.siteRules[k].windows || []) { add(w[0]); add(w[1]); }
-      for (const k2 of S0.siteRules[k].except || []) add(k2);
-    }
+    // (A live state's land rides on these dates too. A drafted state's site rules bring their own
+    // edges, below: by the gap passes Louisiana alone had some three hundred site rules, and testing
+    // every town and every site on every one of their dates passed a million cases.)
+    if (!drafts.includes(st)) for (const k in S0.siteRules || {}) for (const k2 of siteKeys(S0.siteRules[k])) add(k2);
     add(S0.regs.from); add(S0.regs.through);
-    for (const [y, m, d] of [[2026, 10, 11], [2026, 12, 6]]) for (let i = 0; i < 7; i++) ks.add(keyOf(E.addDays({ y, m, d }, i)));
+    for (const k of WEEKS) ks.add(k);
     for (const k of [20260310, 20260621, 20261101, 20270314, 20270910, 20271010, 20271107, 20280426, 20301106]) ks.add(k);
     return [...ks].sort().map(dayOf);
+  };
+  // the dates one site rule turns on, each with the day before and after
+  const siteEdges = (st, k) => {
+    const ks = new Set();
+    for (const k2 of siteKeys((S.STATES[st].siteRules || {})[k] || {})) for (const o of [-1, 0, 1]) ks.add(keyOf(E.addDays(dayOf(k2), o)));
+    return ks;
   };
   const ends = (st) => {
     const S0 = S.STATES[st], names = new Set();
@@ -308,12 +322,25 @@ const ncases = [], nmatch = [];
   // A drafted state's audit towns get every edge date. The counties added from the ends of its county
   // lists prove placement, not dates: each takes a third of the edge dates, a different third per county
   // (Maryland alone names some forty list ends).
-  const datesAt = (st, i) => {
-    if (!more[st]) return ndts;
-    const all = edgeDates(st), own = i < more[st].length || !drafts.includes(st);
-    return own ? all : all.filter((_, j) => j % 3 === i % 3);
+  // (A drafted state's rule is tried on the dates it turns on itself, the two whole weeks, and every
+  // sixth of the state's other dates: after the game splits a state has twenty or thirty rules, and
+  // another rule's season edge proves nothing about this one.)
+  const ruleEdges = (r) => {
+    const ks = new Set(WEEKS);
+    const add = (k) => { if (k != null) for (const o of [-1, 0, 1]) ks.add(keyOf(E.addDays(dayOf(k), o))); };
+    for (const a of (r.adjust || []).concat(r.tell || [])) { add(a.on); add(a.from); add(a.to); }
+    const wins = (x) => (x ? (typeof x[0] === 'number' ? [x] : x) : []);
+    for (const w of wins(r.season).concat(...(r.seasonBy || []).map((e) => wins(e.season)))) { add(w[0]); add(w[1]); }
+    return ks;
   };
-  for (const st of pinned) for (const [i, [lat, lon, county]] of npts[st].entries()) for (const r of S.STATES[st].rules) for (const ymd of datesAt(st, i)) for (const choices of answersFor(st, r)) {
+  const datesAt = (st, i, r) => {
+    if (!more[st]) return ndts;
+    const all = edgeDates(st);
+    if (!drafts.includes(st)) return all;
+    const own = ruleEdges(r), mine = all.filter((d, j) => own.has(keyOf(d)) || j % 6 === i % 6);
+    return i < more[st].length ? mine : mine.filter((_, j) => j % 3 === i % 3);
+  };
+  for (const st of pinned) for (const [i, [lat, lon, county]] of npts[st].entries()) for (const r of S.STATES[st].rules) for (const ymd of datesAt(st, i, r)) for (const choices of answersFor(st, r)) {
     const zones = zonesFor(st, lat, lon);
     const h = S.hours(st, r.id, ymd, lat, lon, { county, zones, choices });
     if (!h) { ncases.push({ lat, lon, st, rule: r.id, ymd, nil: true }); continue; }
@@ -344,9 +371,14 @@ const ncases = [], nmatch = [];
     const nth = seenRule[st + s.rule] = (seenRule[st + s.rule] || 0) + 1, thin = nth > 1;
     const speaks = ((S.STATES[st].siteRules || {})[s.rule] || {}).rules || [];
     const rs = thin ? S.STATES[st].rules.filter((r, i) => i === 0 || speaks.includes(r.id)) : S.STATES[st].rules;
-    const ds = thin ? edgeDates(st).filter((_, j) => j % 8 === nth % 8) : edgeDates(st);
+    // Dates: the site rule's own edges and the two whole weeks, plus every eighth of the state's dates.
+    // A later site under the same rule takes a quarter of the rule's edges.
     // (a rule the site's rule does not speak to can only come back empty here: every eighth date proves that)
-    for (const r of rs) for (const ymd of (thin || speaks.includes(r.id) ? ds : ds.filter((_, j) => j % 8 === nth % 8))) for (const choices of answersFor(st, r)) {
+    const sample = edgeDates(st).filter((_, j) => j % 8 === nth % 8);
+    const own = [...new Set([...siteEdges(st, s.rule), ...WEEKS])].sort().map(dayOf);
+    const merge = (a, b) => { const m = new Map(); for (const d of a.concat(b)) m.set(keyOf(d), d); return [...m.keys()].sort().map((k) => m.get(k)); };
+    const ds = thin ? merge(own.filter((_, j) => j % 4 === nth % 4), sample) : merge(own, sample);
+    for (const r of rs) for (const ymd of (speaks.includes(r.id) ? ds : sample)) for (const choices of answersFor(st, r)) {
       const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES, { county: w.county, zones, choices });
       scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, county: w.county || null, choices: choices || undefined,
         hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text })) });
@@ -390,6 +422,14 @@ const tcases = [];
   console.log(`${tcases.length} tribal-land cases, ${tcases.filter((c) => c[2]).length} inside a boundary`);
 }
 out('HoursCore/Sources/HoursCore/Data/tribal.json', { source: TRIBAL.source, url: TRIBAL.url, read: TRIBAL.read, areas: TRIBAL.areas.map((a) => ({ name: a.name, bb: a.bb, p: a.p })) });
+if (process.env.FIX_STATS) {
+  const sz = (v) => v.reduce((n, x) => n + JSON.stringify(x).length, 0);
+  for (const [k, v] of Object.entries({ where, hours: hcases, sites: scases, match: mcases, pinned: ncases, nextMatch: nmatch, clocks: ccases, tribal: tcases })) console.log('STAT', k, v.length, Math.round(sz(v) / 1e6) + ' MB');
+  const tl = (v, f) => { const m = new Map(); let n = 0; for (const x of v) for (const t of f(x)) { if (t) { n += t.length; m.set(t, 1); } } return [Math.round(n / 1e6) + ' MB', m.size, Math.round([...m.keys()].reduce((a, t) => a + t.length, 0) / 1e6) + ' MB unique']; };
+  console.log('STAT site texts', tl(scases, (c) => c.hits.map((h) => h.text)));
+  console.log('STAT pinned site', tl(ncases, (c) => [c.site]), 'why', tl(ncases, (c) => [c.why]), 'source', tl(ncases, (c) => [c.source]));
+  process.exit(0);
+}
 outZ('HoursCore/Tests/HoursCoreTests/Fixtures/states-cases.json', { where, hours: hcases, sites: scases, match: mcases, pinned: ncases, nextMatch: nmatch, clocks: ccases, tribal: tcases });
 /* The rule shapes added for the fifty-state build, on the made-up state in
  * ducktyping's scripts/shooting-hours-shapes.mjs: its rulebook, land and
