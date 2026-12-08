@@ -298,3 +298,8 @@ No other hours rule turned up. I searched every main source for "sunrise", "suns
 - [R16] 19.31.16 (XXXVII-12): live identical. Effective Apr. 1, 2027, so it is the future edition, used for spring 2027 only.
 - [R11] 19.31.11 (to Mar. 31, 2028) and [R34] 19.34.5 (effective Apr. 1, 2023, never amended): live identical. In force.
 - [CFR49] and [CFR50]: eCFR current to 2026-12-03, and the live XML is byte-identical. 32.50 was last amended by 91 FR 56351 (Sept. 1, 2026). In force.
+
+## Top-up 2026-12-08
+
+- Bernardo WMA "No Hunting" sub-unit: on the NMDOW layer State_Game_Commission_Lands_view/FeatureServer/6 as NAME "L.S. Gordon Complex", UNIT_NAME "BERNARDO", SubUnit "No Hunting" (one feature, four parts, about 34.416-34.443 N; it touches Unit D and does not overlap it). Drawn closed to all game (owner decision NM2, 2026-12-08); Bernardo's other records now leave it out.
+- 19.31.6.10.B(1)(a)(i) NMAC (NMReg-37-14-19.31.6.html): "That portion of the Bernardo WMA north of U.S. 60 is closed unless otherwise stated in rule." Unit D (19.31.6.7.Y: "approximately 1,700 feet north of U.S. 60") is the part the rule opens. No polygon of its own: words on the waterfowl and teal rules and on the No Hunting record.
