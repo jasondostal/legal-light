@@ -260,3 +260,11 @@ Independent re-check of sections 1 to 6 (all VERIFIED claims in 1-4; every hours
 | [SUMM] | Probably (archive only) | Archive 2026-11-17, "Last Update: August 24th, 2026"; live page bot-blocked. |
 | [STAT] P.L. 2023 c.330 | Chapter law unchanged; compiled statute not confirmed | Live chapter law byte-identical. |
 | [CFR49], [CFR20], [CFR32] | Yes | eCFR as of 2026-12-03 (latest), byte-identical to the saved files. |
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the adopted 2026-27 Game Code notice (`adopt-20260908a.pdf`, 138 pp., the courtesy copy for the September 8, 2026 New Jersey Register), the live Summary of 2026-2027 Game Code Changes page, the Digest landing page, the migratory zones and closure areas page, the special winter Canada goose area map and the DEP rules page on 2026-12-07 (`shooting-hours-sources/NJ/hand/`).
+
+- **The adoption changes no hours.** The notice reprints only the sections changed on adoption; every other section reads "(No change from proposal.)". The changes on adoption are: crossbow draw weight (5.1(k)), deer zone lists and dates (5.17(b)2, 5.18(b)7, 5.20(b)9, 5.21(c)5), removal of bows for raccoon and opossum (5.12(a) and (e)), and wording in the woodchuck season (5.22(b)2). The hours sentences that are reprinted match the proposal: permit bow, muzzleloader and shotgun deer "1/2 hour before sunrise to 1/2 hour after sunset"; woodchuck "sunrise to 1/2 hour after sunset"; and the response to comment 156 restates raccoon and opossum as "one hour after sunset to one hour before sunrise". So the hours taken from the April proposal stand as adopted (open question 2).
+- **Summary of changes page:** same content as the 2026-11-17 archive copy.
+- The official New Jersey Register print was not seen; the courtesy copy says the official version governs.

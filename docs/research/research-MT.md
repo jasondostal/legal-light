@@ -333,3 +333,7 @@ Read-only: header comment and helpers of `ducktyping/public/shooting-hours-state
 | [SEASONS], [MIGPAGE], [COMM] December meeting page, [SUNAPP] | re-fetched (the main Commission page was not re-fetched) | identical | live pages; [SUNAPP] content is the stale 2015-16 table, as the sheet says |
 
 No main source is superseded or a draft. The 2027 Commission proposals ([COMM]) are proposals, as the sheet says.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the live rules.mt.gov page for ARM 12.6.401 on 2026-12-07 (`shooting-hours-sources/MT/hand/`). It reads: "12.6.401 TIME ZONES (REPEALED) ... History: Eff. 12/31/72; AMD, 1981 MAR p. 251, Eff. 3/27/81; REP, 2007 MAR p. 1662, Eff. 10/26/07." This is the same text as the 2024 archive copy, so the repeal is now confirmed live (open question 14, first part). The limit noted in 11.4 still applies: the page shows that the rule titled "Time Zones" was repealed, not what it contained.

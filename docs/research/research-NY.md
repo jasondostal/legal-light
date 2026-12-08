@@ -435,3 +435,21 @@ In sections 5 and 6 every hours or clock claim was checked and holds (WMA pages,
 | 50 CFR 32.51 | Identical to eCFR as of 2026-12-03; latest version 2026-09-01 | Yes |
 | ECL §§ 11-0909, 11-0103, 11-0901; GCN § 52 | 403 live; archive or earlier saved copies only | Not confirmable |
 | 6 NYCRR 1.40, 2.1, 2.20, 2.25, 2.30 (and Part 54) | 403 live; archive copies "Current through October 15, 2021" | **No**: known stale (1.40(c)(2) spring 1C closure already superseded) |
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the live pages for 6 NYCRR 1.40, 2.1, 2.20, 2.25 and 2.30, ECL 11-0103, 11-0901 and 11-0909, General Construction Law 52, and the contents page of 6 NYCRR Part 54 on 2026-12-07 (`shooting-hours-sources/NY/hand/`).
+
+- **The free Westlaw NYCRR text is itself out of date.** Every section page says "Current through February 28, 2022", only four months newer than the archive copies (October 15, 2021). Open question 12 stands: the regulation text cannot be brought up to date from this site.
+- **Every hours sentence matches the sheet.** 1.40(e): fall "from sunrise until sunset", spring "from one-half hour before sunrise until noon". 2.1: "from 30 minutes before sunrise to 30 minutes after sunset". 2.20: "except from sunrise to sunset", with the night exception for bobcat, raccoon, skunk, fox, opossum and coyote. 2.25: "from sunrise to sunset". 2.30: one-half hour before sunrise to sunset; "woodcock and crows may be taken from sunrise to sunset only"; snow and Ross' geese to one-half hour after sunset during the Special Snow Goose Harvest Program; Canada geese to one-half hour after sunset during the September season.
+- **ECL 11-0909** (live): "shall be taken only between the hours of sunrise and sunset, unless otherwise provided in regulations of the department". As quoted.
+- **Part 54:** only the contents page was saved (sections 54.1 Applicability, 54.2 Permits, 54.3 Hunting, 54.4 Trapping and following). The text of 54.3 is still unread.
+
+## 13. Live check from hand downloads: 6 NYCRR 54.3 (2026-12-07)
+
+The owner saved 6 NYCRR 54.3, "Hunting", from the Westlaw site on 2026-12-07 (`shooting-hours-sources/NY/hand/`; "Current through February 28, 2022", the site's usual currency line).
+
+- **Part 54 sets no clock times.** 54.3(d): "Hunting hours and when a permittee may enter and must leave an area will be designated prior to the opening of hunting seasons by the regional office via news releases and by posted notice at the waterfowl check station located on the wildlife management area." 54.3(d)(2): "Possession of a loaded gun other than during designated hunting hours is prohibited."
+- So the Perch River and Wilson Hill noon closes and the Upper and Lower Lakes 9-to-4 opener are **designated hours under 54.3(d)**, published by the regional office, not regulation text. The sheet's quotes for them come from the agency's pages, which is where the rule says they are published.
+- The section does fix the permit days: Wilson Hill permits "on Tuesdays, Thursdays, Saturdays and Sundays between the opening and final closing days of the duck hunting season"; Perch River "each day of the duck hunting season".
+- Effect on the repeal question (9.9): the hours already rest on notice by the regional office, so repealing Part 54 removes the hook (54.3(d)) but not the way the hours are announced. Keeping them as site rules with a watch stands.

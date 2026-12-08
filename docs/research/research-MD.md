@@ -284,3 +284,23 @@ Scope: every VERIFIED claim in sections 1–4 (each row of the section 3 table a
 - [NR] §§ 10-101, 10-405, 10-410: live text identical; the § 10-410 "IN EFFECT" text governs through June 30, 2027 (Ch. 421 of 2026 text from July 1, 2027).
 - [CFR49] part 71: eCFR issue 2026-12-02 identical to the saved 2026-12-01 copy. [CFR50] six sections: identical as of 2026-12-03.
 - [COMAR]: could not be checked (see above).
+
+## 12. Live check: COMAR 08.03.03 and 08.03.04 read (2026-12-07)
+
+`regs.maryland.gov` failed to resolve on the research network only; public resolvers return the real address. On 2026-12-07 the two chapters were fetched directly from the official site as a plainly identified client (four requests; `shooting-hours-sources/MD/live/comar-08.03.03-full.html`, `comar-08.03.04-full.html`). The site's footer asks users not to scrape and offers bulk downloads; nothing further was fetched.
+
+**What COMAR does and does not set**
+
+- **No general daily hours.** Neither chapter states the weekday 30-before / 30-after rule or any migratory bird hours. Those rest on the statute's night ban and the guide, as the sheet assumed (ruling 3 in section 9 stays "accept the guide").
+- **Spring turkey, confirmed.** 08.03.04.06: "Shooting hours during the spring turkey season are from 1/2 hour before sunrise to 12 noon except during the last 2 weeks of the season and on the Junior Hunting Day when the shooting hours are 1/2 hour before sunrise to sunset." Matches section 3 (noon through May 10, sunset May 11-24, 2027).
+- **Raccoon and opossum**: 08.03.03.05I(2), Oct. 15, 2026 to Mar. 15, 2027, "(May be hunted day and night)". Matches.
+- **Coyote: the regulation sides with the guide.** 08.03.03.05C(1): "August 1 — July 31 (May be hunted day and night)". The statute (§ 10-410(b)) still bans night hunting of game mammals other than raccoon and opossum, so the conflict in section 3 is now statute against regulation and guide.
+- **Fox: the regulation does not say day and night.** 08.03.03.05E gives fox seasons with no hours note; only the coyote and raccoon/opossum entries carry "(May be hunted day and night)". The guide's fox night sentence has no support in the regulation.
+- **Wounded deer** (08.03.04, "Killing Wounded Deer After Legal Shooting Hours"): pursuit and kill allowed within 24 hours of the end of legal shooting hours, with notice to Natural Resources Police. Not a shooting-hours change.
+
+**Sunday rules (08.03.03.01D, last amended effective October 14, 2024)**
+
+- The 10:30 a.m. windows and full-day Sundays for deer are written county by county in D(2)(e)-(p) in the same terms as the statute: 30 minutes before sunrise to 10:30 a.m., or to 30 minutes after sunset on the listed Sundays. Spot-checked against the section 4 chart for Anne Arundel, Harford, Carroll, Frederick, Kent, Montgomery, Talbot, Dorchester and Somerset: no row disagrees on the morning rule.
+- **The regulation is behind the statute in two places.** (1) It has no afternoon window: for Kent, Talbot and Wicomico the later firearms Sundays read "From 30 minutes before sunrise to 10:30 a.m." only, where § 10-410 and the 2026-27 guide add "and from 3:00 p.m. until sunset" (no "3:00" or "p.m." appears anywhere in 08.03.03). (2) It does not list Baltimore City, which the statute and guide open for deer archery Sundays ("new for 2026"). The regulation's Sunday section predates both.
+- **Talbot Sunday small game is in the regulation.** D(2)(w): "Hunting any game mammal or any game bird, except deer, migratory game birds or wetland game birds, in Talbot County on private property from 30 minutes before sunrise to 10:30 a.m. during the open seasons for those game animals." So regulation and guide both allow it; only this sheet's reading of § 10-410(a)(1)(i) does not (open question 6).
+- Sunday small game for the other counties, D(2)(s)-(v), matches section 4a, including the Wicomico and Worcester designated public lands at 10:30.

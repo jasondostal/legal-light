@@ -303,3 +303,15 @@ Second agent, working 2026-12-06/07. Nothing above this section was rewritten; t
 | [CFR20] | 20.133 latest version 2026-08-31, matching the saved copy. 20.23 changed 2026-08-25/08-31 (11b.5). | 20.133 current; 20.23 quote superseded. |
 
 Edition verdict: every main source is the edition now in force. The one file-level difference is [BG26]. The what's-new-2026 page cited in the sources table still links the saved `26_BG_regs.pdf`, but ODFW's main regulations page now links the March 2026 reissue `26ORHD_LR3.pdf`. Their text is identical. A poller should watch the main regulations page's link, not the what's-new page.
+
+## 13. Live check from hand downloads (2026-12-07)
+
+The owner saved OAR chapter 635 divisions 045, 051 and 065 from the Secretary of State's rules site on 2026-12-07 (`shooting-hours-sources/OR/hand/`, three print-to-PDF files, each a whole division).
+
+- **635-065-0730, "Shooting Hours"** (last filed FWC 58-1991): "It is unlawful to hunt any game mammals from one-half hour after sunset to one-half hour before sunrise." Matches the big game booklet sentence quoted in section 1. VERIFIED live.
+- **635-051-0045, "Shooting Hours for Game Birds": still unread.** The rules site prints only "Text available via filing PDF that is stored in ORMS" in place of the rule text; the last filing is FWC 45-1997. The section 1 bullet stays UNVERIFIED as to the rule's own wording.
+- **635-051-0000(2)** (DFW 31-2026, effective 04/27/2026): "The document entitled '2026-2027 Oregon Game Bird Hunting Regulations,' is incorporated by reference into these rules." The booklet, and so its shooting-hours table, is adopted by incorporation whatever 0045 says.
+- **635-045-0000(2)** (same order): incorporates "2026-2027 Oregon Game Bird Hunting Regulations" and "2026 Oregon Big Game Regulations". Still the 2026 big game booklet on Dec. 7, as section 11 found.
+- **635-065-0001(2)** (DFW 24-2026, effective 03/31/2026) incorporates the "2026 Oregon Big Game Regulations".
+- No sentence in division 045 (definitions) contains "sunrise", "sunset", "shooting hours" or "daylight": Oregon's rules do not define sunrise.
+- Division 065 also carries access-hours text for private-land access areas (635-080-0077 excerpts: day use from one hour before sunrise to one hour after sunset). These are access hours, not shooting hours.

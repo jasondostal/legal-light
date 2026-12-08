@@ -257,3 +257,25 @@ Confirmed within rounding: §1 derived Dec. 21, 2026 sunrise is 7:20.6 a.m. CST 
 - OAC Title 800 (rules.ok.gov): could not be checked (403).
 
 Tally: 84 claims checked (sections 1-6, plus the source-hierarchy disclaimer); 80 confirmed, 4 disputed.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the whole of OAC Title 800 from rules.ok.gov on 2026-12-07 as one HTML file (`shooting-hours-sources/OK/hand/Title_800.html`, about 132,000 words). This is the first time the official rule text has been read.
+
+**Currency caveat:** the newest "eff" date in any source note in the file is in 2023 (none for 2024, 2025 or 2026). Either the export omits recent amendments or the hours sections have not been amended since; the file cannot show which.
+
+**Result: every hours rule in section 3 matches the rule text, and the turkey conflict is settled.**
+
+| Section | Text | Effect on this sheet |
+|---|---|---|
+| 800:25-7-19(2) Wild turkey, general provisions | "The hunting hours shall be one-half hour before sunrise to sunset." | Settles open question 1: turkey closes at sunset, fall and spring. |
+| 800:25-7-50 Deer; 800:25-7-67 Bear | "one-half hour before sunrise to one-half hour after sunset" | As quoted. |
+| 800:25-7-20 Squirrel; 800:25-7-21 Rabbit; 800:25-7-45 Crow | "one-half hour before sunrise to sunset" | Confirms the guide. |
+| 800:25-7-12 Pheasant; 800:25-7-22 Quail | "Official sunrise to official sunset." | Confirms the guide. |
+| 800:25-5-2.2 Migratory game birds, general | "Unless otherwise provided, the hunting hours shall be one-half hour before official sunrise to official sunset." | Confirms. |
+| 800:25-7-28 Falconry | "The hunting period shall be sunrise to sunset." | New: fills the UNVERIFIED falconry row for non-migratory game. |
+| 800:30-1-2 Department lands | "Shooting hours for waterfowl are ½ hour before official sunrise until 1 p.m. daily." | As quoted. |
+| 800:25-7-60 Coyote | "within the period of dark to daylight with the aid of any artificial light and/or any sight dog" | As quoted. |
+
+- **No definition.** Title 800 nowhere defines "sunrise", "official sunrise", "sunset" or "daylight" (searched for defining sentences). The local-sun model stands.
+- Area-specific hours seen and not yet compared with section 6: 800:25-1-4 (Lake Thunderbird State Park waterfowl, to 1:00 p.m.), 800:25-5-63 (to 11:30 a.m.), 800:25-5-87 (to noon, seven days a week), 800:25-5-94 (to sunset on Tuesdays, Thursdays, Saturdays and Sundays), 800:25-7-180 (walk-in access from two hours before official sunrise to 60 minutes after official sunset) and 800:30-1-16 (shooting ranges).

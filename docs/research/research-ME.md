@@ -375,3 +375,75 @@ Checked and found **not** omitted:
   All confirmed.
 - **Bangor sun.** See 11.1 and 11.2. Kennebunk opens: June 1, 2026 is 4:22 (sheet "about 4:23") and Sept. 1, 2026 is 5:27 (sheet "about 5:26"). These are within the sheet's "about", and the 8:55 p.m. maximum close is confirmed. The local-minus-Bangor table agrees with my recompute within 0.3 min for Kittery, Eastport, Fort Kent and Madawaska. Coburn Gore is about 1 min lower, which is a matter of which coordinates are used.
 - **Quote nit (not a dispute).** The eCFR XML prints the meridian in §71.3 and §71.4 as "67°30″" (a double-prime character). The sheet's "67°30′" is the meaning, not the literal text.
+
+## 12. Live check from official files (2026-12-07)
+
+**Result:** every hours rule in sections 1-4 is confirmed by the 2026-27 official files, and every section 5 date is confirmed. Four things are new: a misprint in the 2026-27 general table (Apr. 23/25, 2027); gaps in what the two printed tables cover; three different North/South waterfowl zone lines; and a brant typo. Read with `pdftotext -layout`, with `-bbox` used to settle column placement. Lawbook page numbers are the printed numbers (PDF page = printed + 2).
+
+| Source (under `shooting-hours-sources/ME/`) | Compared with | Result |
+|---|---|---|
+| `hand/26-MDIFW-30-Legal-Shooting-Hours-2026-27.pdf` (byte-identical to `live/ME01-…`; the same table is on lawbook p. 33 and in the turkey booklet) | All 313 printed days vs. a NOAA Bangor sun at 44.80° N, 68.77° W, −0.833°; the 2025-26 table [A-TBL25] | Opens 296/313 exact and closes 296/313 exact. Every other value is off by 1 min, and each of those sits within 0.1 min of a half-minute rounding point. No coordinate in a 44.78-44.83° N / 68.74-68.80° W grid reproduces all 626 values (best 616). One misprint (below). |
+| `hand/26-MDIFW-10-Migratory-Legal-Shooting-Hours_2-2026-27.pdf` (= `live/ME02-…` = lawbook p. 40) | All 131 days vs. computed sun and vs. the general table | Open = general open, and close = general close − 30 min, on all 131 days. Computed: opens 120/131 and closes 128/131 exact, the rest ±1 min. |
+| `hand/26-MDIFW-6-Hunting-Season-2026-27.pdf` (= `live/ME09-…`) | [A-SEAS] | **Byte-identical (SHA-256).** Every [A-SEAS] row in section 5 is now live-confirmed. |
+| `hand/26-MDIFW-5-HUNTING-LAWBOOK-2026-27.pdf` (= `…-2.pdf` = `live/ME03-…`; 44 pp., modified 2026-10-13) | Sections 1-6 hours claims; section 5 dates | Hours confirmed (list below). Dates match, except the brant typo and the zone line. |
+| `hand/26-MDIFW-10-Migratory-stand-alone-2026-27.pdf`, `hand/26-MDIFW-8-Turkey-Standalone-2026-27.pdf` | [A-MIG], turkey row | Dates and hours match the lawbook. The migratory booklet (modified 2026-07-15) still heads rails "(and Gallinules)". |
+| `live/ME10-legal-hunting-hours.html` (+ print PDF in `hand/`) | [A-HOURS] | Text identical except that the links now say "2026-2027". |
+| `live/ME11-migratory-gamebirds.html` (+ print PDF in `hand/`) | [A-MIG] | Every date identical. The rails heading drops "(and Gallinules)". The second zone-line definition differs (below). |
+
+**Confirmed, with the new source:**
+- The Bangor basis, verbatim under both tables: "*Legal hunting hours are based on sunrise/sunset in Bangor, Maine (Eastern Standard Time) and are to be used statewide. Exceptions: Raccoon, Coyote, and Migratory Bird hunting (see separate legal hunting hours for these species)." Header: "This time chart is NOT the sunrise and sunset time table and has already been adjusted to display the actual legal hunting hours." The lawbook copy (p. 33) adds: "Note: This table is not to be used for migratory birds, see page 40. Blank spaces indicate Sundays when hunting is not legal."
+- The clock is now stated outright. Migratory table footer: "All times listed through October 31 are Eastern Daylight Time; after that date, they are Eastern Standard Time (for Bangor)." The general table's values are EDT through Oct. 31, 2026 and again from Mar. 15, 2027 (computed), so "(Eastern Standard Time)" is loose wording, as section 1 said. No file states how minutes are rounded. Nearest-minute rounding of Bangor sunrise and sunset fits the tables.
+- General 30/30: p. 11 says "may not be hunted from ½ hour after sunset until ½ hour before sunrise the following day. Exceptions: migratory game bird (see page 40), raccoon and coyote (see page 24)."
+- Migratory: p. 38 says "from 1/2 hour before sunrise to sunset"; the live page says the same.
+- Turkey: p. 23 says "Legal hunting time is from ½ hour before sunrise to ½ hour after sunset." Spring youth days are "April 30, 2027 May 1, 2027" (p. 5 and the turkey booklet).
+- Archery: p. 16 says "It is legal to hunt until ½ hour after sunset during both archery deer seasons."
+- Sunday: p. 11 says "SUNDAY HUNTING IS ILLEGAL IN MAINE", and p. 12 has the prima-facie equipment rule.
+- Lights: p. 15 says "From September 1 to December 15 … from ½ hour after sunset until ½ hour before sunrise".
+- Dogs: p. 13 says "may not use a dog to hunt during the period from 1/2 hour after sunset to 1/2 hour before sunrise, except for raccoon" (11, omission 4).
+- Coyote: p. 24 says "permitted year-round during daylight hunting hours"; "“At night” means a 1/2 hour after sunset until 1/2 hour before sunrise"; "The use of dogs to hunt coyote at night is prohibited."
+- The night-hunt cutoff, "shall cease at midnight each Saturday and resume at 12:01 AM on Monday", is on the live hours page only. The lawbook does not print it.
+- Merrymeeting Bay: p. 38 says "one hour after legal shooting time".
+- Crows (open question 4) use the general table. Lawbook p. 40 says "Please see legal hunting time table for all other species on page 33", and p. 24 says crows "are neither migratory waterfowl nor migratory game birds".
+- Gallinules are closed (11.4): lawbook p. 36 and the live page head the row "Sora & Virgina Rails".
+
+**Differences and new findings:**
+- **Misprint in the 2026-27 general table (stand-alone PDF, lawbook p. 33 and turkey booklet alike).**
+  - In the April column, Friday Apr. 23, 2027 is blank. Sunday Apr. 25, 2027 carries "5:04 - 8:03" (x-position confirmed with `-bbox`).
+  - Under the lawbook's own note ("Blank spaces indicate Sundays"), the table reads as closing a legal Friday and opening a Sunday.
+  - Computed Bangor hours for Apr. 23 are 5:08 - 8:00. Seasons open that day: coyote by day, woodchuck, porcupine and red squirrel.
+  - The 2025-26 table has no such fault (all 313 non-Sundays present, no Sunday entries).
+- **Coverage gaps in the printed tables.**
+  - The general table runs Sept. 1, 2026 – Aug. 31, 2027. Aug. 1-31, 2026 (crow, youth and general bear openers, coyote) is in the 2025-26 table only. Its Aug. 31, 2026 entry is "5:26 - 7:44", which matches 11.7(b).
+  - The migratory table runs 9/1/26 – 1/30/27, Monday to Saturday. It prints nothing for the falconry duck seasons after Jan. 30, which run to Feb. 4 (North) and Feb. 27, 2027 (South, Coastal) (p. 37).
+- **North/South waterfowl zone line: three versions.**
+  - Section 5 and the top of the live page use the line through "Route 15 in Bangor".
+  - Lawbook p. 38, and a second definition lower on the live page, read: "Starting at the Maine/New Hampshire border in Gilead, Maine at the North Road (44.394417° N/-71.016260°W) … to Route 2 in Bethel. East along route 2 to Route 7 in Newport. South along Route 7 to I-95 in Newport (Exit 157). Northeast along I-95 to I-395 in Bangor …".
+  - The ch. 16 filing 2026-130 archive copy (from 11) reads: "West along Route 9 to Route 9B in Eddington … West along I-395 to I-95 in Bangor. Southwest along I-95 to Route 202 … Route 110 in Newfield."
+  - The lawbook line moves the western boundary far north (Gilead–Bethel–Newport instead of Augusta–Auburn–Newfield). That changes which waterfowl dates apply across a large area. Hours are unaffected.
+- **Brant typo.** Lawbook p. 36 and the migratory booklet print Coastal brant as "December 10, 2026 January 5, 2026". The live page and [A-MIG] print "January 5, 2027".
+- **Youth waterfowl days.**
+  - The lawbook p. 37 footnote is corrected to "For the September 19, October 17, and December 12 youth days". The live page still says "September 27, October 18, and December 13".
+  - Lawbook p. 37 and the booklet print South/Coastal as "September 19, 2026 - October 17, 2026" (a hyphen, so it reads as a range). The rule copy and the live page give two single days.
+- **Land rules the sheet did not have** (dates and access, not hours):
+  - p. 29, Bureau of Parks and Lands: "General hunting, except where specifically prohibited, is allowed from the day after Labor Day to May 31", and "no hunting allowed in the restricted zone of the Allagash Wilderness Waterway between May 1 and September 30".
+  - p. 30 itemizes the closed sanctuaries (the ch. 925 list that section 9 left unitemized).
+  - Kennebunk Plains does not appear in the lawbook.
+
+**Still unread:**
+- The current live texts of 09-137 ch. 16, 5 and 4 (Kennebunk Plains curfew, boat-launch rule, the zone line in force).
+- The federal hunting memorandum (non-duck federal hours, 11.3).
+- Live copies of [A-DATES], [A-TURK], [A-OTHER] and [A-GEN] (the lawbook now covers their hours content).
+- Tribal ordinances.
+- Any 1 M.R.S. §151 year-round-DST notice.
+- Refuge-specific rules (the lawbook lists only contacts).
+
+## 13. Current rule chapters (2026-12-07)
+
+The Secretary of State moved its rule files; the old addresses in section 8 return Not Found. The current copies of 09-137 chapters 4, 5 and 16 were fetched on 2026-12-07 from the agency-rules index on the state's alternate official host (`www1.maine.gov/sos/rulemaking/agency-rules/department-inland-fisheries-and-wildlife-rules`) and saved in `shooting-hours-sources/ME/live/`.
+
+- **Ch. 16** (`137c016-2026-211-AMD.docx`; its history ends "September 30, 2026 – Section 16.07 (8.) (B.) (2.) – filing 2026-211"). This is newer than the 2026-130 copy read in section 11.
+  - Hours: "In accordance with 12 M.R.S. §11206 legal hunting times for all wild birds and wild animals are from ½ hour before sunrise to ½ hour after sunset." Exceptions: "Migratory game birds. A person may hunt migratory game birds from ½ hour before sunrise to sunset." Coyote and raccoon night hunting by reference to statute.
+  - **North/South waterfowl zone line in force:** "Starting at the Maine-New Brunswick border in Baileyville, Maine west along Stony Brook to Route 9 in Baileyville. West along Route 9 to Route 9B in Eddington. West along Route 9B to Route 178 in Brewer. Southwest along Route 178 to Route 15B in Brewer. South along Route 15B to I-395 in Brewer. West along I-395 to I-95 in Bangor. Southwest along I-95 to Route 202 (Exit 109A) in Augusta. Southwest along Route 202 to Route 11 in Auburn. Southwest along Route 11 to Route 110 in Newfield. West along Route 110 to Maine-New Hampshire border." This is the same line as the 2026-130 copy. The lawbook's Gilead–Bethel–Newport line (section 12) is not in the rule.
+  - 2026-27 duck, brant and crow seasons by zone are in the chapter and match section 5 on the rows checked (ducks North Sept. 28–Dec. 5, South Oct. 1–10 and Oct. 29–Dec. 26, Coastal Oct. 3–10 and Nov. 5, 2026–Jan. 5, 2027; Coastal brant to Jan. 5, 2027).
+- **Ch. 5** (`137c005 - JUL 2025.docx`): Kennebunk Plains WMA, "From May 1 through September 30 each year ... Public use is prohibited between 9:00 p.m. and 6:00 a.m." Confirms the site rule.
+- **Ch. 4** (`137c004 - JUL 2025.docx`): saved; contains no "sunrise" or "sunset" text (searched). Not otherwise compared.

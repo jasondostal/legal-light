@@ -450,3 +450,5 @@ Pages with no archive copy, read live for the first time:
 - **Quail and ruffed grouse:** hours as in the sheet (quail sunrise to sunset; grouse ½ hour before sunrise to ½ hour after sunset). Both pages still show 2025 season dates, so they are not a source for 2026 dates.
 
 Still not seen: a 2027 guide (the 2026 guide expires Dec. 31, 2026), spring 2027 turkey dates, and the Massachusetts Register print of 321 CMR 3.00.
+
+Note 2026-12-07 (afternoon): the owner saved the deer hunting regulations page a second time at 12:40 PM. Its text is the same as the copy read this morning (2026 and 2027 season dates, including Winter Deer Season from Jan. 1, 2027; "Hunting hours begin ½ hour before sunrise and end ½ hour after sunset"). No 2027 guide is published yet; nothing in this sheet depends on it, since the 2027 dates come from this page and the regulation.

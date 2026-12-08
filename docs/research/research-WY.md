@@ -270,3 +270,17 @@ Read-only review of `ducktyping/public/shooting-hours-states.js`: header comment
 - **eCFR [CFR49], [CFR32], [CFR20]:** byte-identical to a fresh 2026-12-03 pull, which is the current eCFR date. The latest version of 32.69 is 2026-09-01. Part 71's last change is 2016-10-17, and "Wyoming" does not appear in it. 71.7 runs (a) Montana-North Dakota, (b) South Dakota, (c) Nebraska, (d) Kansas-Colorado, (e) Oklahoma-Texas-New Mexico. 71.9 runs from the Idaho-Montana line via the Salmon River, the Idaho-Oregon and Idaho-Nevada lines, and the Utah-Nevada-Arizona-California lines. So all of Wyoming is in the mountain zone (§71.8), as the sheet says.
 - **GIS:** live layers match the sheet: `HUNTAREA`, 15 features in areas {1, 2, 5, 7, 8, 9, 11}, "2014" description, last edit 2026-10-14; WHMA layer 115 features with Table Mountain 2, Springer/Bump Sullivan 9, Yellowtail 6, Ocean Lake 7; `WHMA_Boundaries/4` 109 features; Waterfowl_Zones 2013, last edit 2021-11-29. Extents agree to within 0.01°. The service list is identical to the saved index. A `WHMA_BoundaryExceptions` layer exists in the same organisation and was not examined; it may matter for open question 8.
 - **Flag, not a dispute:** the landing page's "Furbearing Animal Hunting or Trapping Seasons" link (CH-4_SOS.pdf) serves a Ch. 4 "Dated: July 14, 2021". Its season table matches the 2026-27 [FUR] reprint, but I could not confirm from WGFD alone that no later Ch. 4 was filed. The landing page also still links a superseded "2025 Bump-Sullivan Managed Goose Hunt Flyer" (media/32929, Nov. 15, 2025-Feb. 15, 2026). It has no hours rule, and Ch. 14 §6 governs 2026-27.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the filed copies of five Game and Fish chapters from rules.wyo.gov on 2026-12-07. Files are in `shooting-hours-sources/WY/hand/`.
+
+**Result: nothing differs.** Every hours claim that cites these chapters is confirmed against the filed text.
+
+| Chapter | Filed copy | Compared with | Result |
+|---|---|---|---|
+| Ch. 2, General Hunting Regulation | effective 06/10/2026 to current (ref. 040.0001.2.06102026) | `ch2-general-hunting.pdf` | Word-for-word identical. §5(a) and (b) as quoted in section 3. |
+| Ch. 14, Migratory Game Bird Seasons and Light Goose Conservation Order | effective 06/10/2026 to current | `migratory-seasons-lgco.pdf` | Identical apart from table header order in the text extraction. |
+| Ch. 23, Commission lands | effective 05/15/2024 to current | `commission-lands.pdf` | Identical. |
+| Ch. 52, Nongame | effective 10/23/2025 to current | `ch52-nongame.pdf` | Word-for-word identical. |
+| Ch. 4, Furbearing Animal Hunting or Trapping Seasons | effective 09/03/2021 to current | not previously downloaded (only the brochure reprint) | The regulation contains no "sunrise", "sunset" or hunting-hours text. This confirms the "no hours stated" reading for furbearers (open question 3). |

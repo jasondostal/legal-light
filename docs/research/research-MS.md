@@ -263,3 +263,13 @@ Read (read-only) the header comment and helpers of `ducktyping/public/shooting-h
 - [GEN] and [EREG] hunting-regulations-requirements: live text identical to the saved copies (only F5 session tokens differ); eRegulations still shows "Last Updated: August 14, 2026". **Current.**
 - [CFR49], [CFR20], [CFR32]: the latest eCFR versions are 2016-10-17 (part 71), 2026-08-31 (part 20) and 2026-09-01 (32.43), all before the 2026-12-01 snapshot; titles 49 and 50 are up to date as of 2026-12-03. **Current.**
 - [HB1124]: a 2019 introduced bill that died in committee. It is not law in force, and the sheet already labels it as 2019 text only.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the current Miss. Code Ann. § 49-7-59 from the state's free-access code site on 2026-12-07 (`shooting-hours-sources/MS/hand/`; "Current with legislation from the 2026 Regular and First Extraordinary Sessions"; last amended by Laws 2005, ch. 373).
+
+"(1) It is unlawful for any person to hunt any wild animal or wild bird during the night from one-half (½) hour after sunset to one-half (½) hour before sunrise, either with or without the use of a light, except: (a) Beavers, bobcats, fox, opossums, nutria and raccoons; and (b) Coyotes by a landowner, agricultural leaseholder or his designated agent on lands owned or leased by the owner or leaseholder."
+
+- The current text is the 2019 text the sheet quoted from HB 1124: the section has not been amended since 2005. This closes the "Needs hand download" item and the one confidence gap in section 1.
+- The statewide window (30 minutes before sunrise to 30 minutes after sunset) rests on the statute, so the agency's stated hours are confirmed in law.
+- Coyote at night is limited by the statute to a landowner, agricultural leaseholder or designated agent on their own land. The guide's broader sentence ("coyotes ... may be legally hunted at night") does not carry that limit; the statute's does (ruling 1).

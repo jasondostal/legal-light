@@ -336,3 +336,33 @@ Side note on [WEB] waterfowl page: its second "Access times" block still says "f
 - **[CFR49], [CFR50-20], [CFR50-32]**: current. The eCFR is up to date as of 2026-12-03, and no change to these sections came after the saved point in time.
 - **[PKT]**: still linked on the regulations page. It is a proposal packet and is never "in force", as the sheet says. Its reprints stand in for the unopened Code.
 - **AGFC Code of Regulations**: could not be opened, so its edition is unverified.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved five sections of the AGFC Code of Regulations from the agency's Code browser on 2026-12-07 (`shooting-hours-sources/AR/hand/`). Until now the Code was unopened and these texts were known only from the March 2026 proposals packet [PKT].
+
+**Result: the adopted Code text matches every [PKT] quote used in this sheet.**
+
+| Section | Result |
+|---|---|
+| 01.00-C Definition of Terms | "NIGHT – The time period 30 minutes after sunset to 30 minutes before sunrise." As quoted. The definitions contain no separate definition of sunrise, sunset, daylight or shooting hours (searched). |
+| 12.03 Methods of Taking Alligator | F: "Hunting hours during the alligator season will be from 30 minutes after sunset until 30 minutes before sunrise." As in the sheet. |
+| 24.10 Waterfowl Hunting Permit Requirements on Certain WMAs | "Hunting ends at noon." As quoted. Ed Gordon Point Remove WMA is marked "(Effective November 1, 2027)". |
+| A1.05 Furbearer Season and Limits | C (bobcat): "Sunrise on the first day of September to sunset on the last day of February (dogs allowed to hunt bobcat during the day; dogs required to hunt bobcat at night) and during turkey season (day hunting only; no dogs allowed)". As quoted. D: "Coyote may not be hunted at night." B: raccoon, opossum and striped skunk "day or night hunting; dogs are required to hunt at night". |
+| C1.09 Furbearer Season and Limits on WMAs | Read. Hope Upland and Rick Evans Grandview Prairie WMAs: bobcat and coyote "except on Tuesdays, Thursdays, and Saturdays during daylight hours only". |
+
+Still unread in the Code: 13.06 (the shooting-hours wording, open question 1), C1.12 and 02.02. A sixth file, a print of the Code landing page, holds no rule text.
+
+Note 2026-12-07: the owner reports that chapter 13 of the Code is bear hunting, so "13.06" (taken from a search snippet) is not the shooting-hours section. The section that states the general hours, if there is one, is still unidentified.
+
+## 13. Live check from hand downloads, second batch (2026-12-07)
+
+The owner exported two more sections from the agency's Code of Regulations on 2026-12-07 (`shooting-hours-sources/AR/hand/`): **05.02** and **10.05**. These are the hours sections the sheet could not open; "13.06" was never one of them. The exports carry no date or version stamp.
+
+- **Code 10.05, "Migratory Game Bird Shooting Hours Restricted"** (whole section): "It is unlawful to hunt any migratory game bird other than from 30 minutes before sunrise until sunset (at hunting location). EXCEPTIONS: A. Shooting hours for teal during the special September teal season are from sunrise to sunset (at hunting location). B. Shooting hours during the Snow, Blue and Ross' Goose Conservation Order are from 30 minutes before sunrise until 30 minutes after sunset (at hunting location). C. Certain wildlife management areas are subject to specific shooting hour restrictions (Code 24.01). PENALTY: Class 1".
+  - **"(at hunting location)" settles open question 1.** The Code itself puts sunrise and sunset at the hunter's spot. The section 1 bullet moves from UNVERIFIED (inference) to VERIFIED, and the Little Rock table is a convenience aid.
+  - Exception A is worded for teal only, which supports the reading that geese on teal days keep the 30-minutes-before opening.
+  - Code 24.01 (the WMA shooting-hours section that Exception C points to) was not read; the WMA closes still rest on the waterfowl guide.
+- **Code 05.02, "Night Hunting Prohibited"**: "It is unlawful to hunt any wildlife at night. EXCEPTIONS: A. The taking of bobcat, raccoon and opossum when treed by dogs at night during an open season for that species (Addenda A1.05, C1.09). ... D. The taking of alligators by legal methods during an open season in compliance with Addendum A1.10 and Code 12.03. E. The checking of legally set traps or snares ... F. In compliance with Codes 05.10 and 05.28." With the definition in 01.00-C ("NIGHT – The time period 30 minutes after sunset to 30 minutes before sunrise"), this is the legal source of the general window, 30 minutes before sunrise to 30 minutes after sunset. Codes 05.10 and 05.28 were not read.
+- A second print of the Code landing page (48 MB) holds no rule text.
+- Still unread and not needed for hours: C1.12 (boat and access rules) and 02.02 (WMA zones and inholdings), both already quoted from the rule packet.

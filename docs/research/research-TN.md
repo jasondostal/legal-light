@@ -281,3 +281,7 @@ Read `ducktyping/public/shooting-hours-states.js` lines 1-91 (header and helpers
 - [CFR49], [CFR50]: current. Live 2026-12-03 point-in-time texts are byte-identical; the titles are up to date as of 2026-12-03.
 - [WEB] pages: migratory birds, general regulations, seasons summary, rules page and news release are current (identical live). The guide landing page could not be re-opened.
 - [GIS] Hunting_Allowed: live, 224 features, matches the saved copy.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved rule 1660-01-14 (the 2026-10-19 file), the chapter 1660 index and proclamations 26-07, 26-08, 26-09, 26-10 and 26-11 from the Secretary of State's site on 2026-12-07 (`shooting-hours-sources/TN/hand/`). **All six documents are byte-identical to the copies this sheet was built from.** Nothing changes.

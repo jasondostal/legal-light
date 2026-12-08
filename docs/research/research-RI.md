@@ -477,3 +477,10 @@ What LR4 changes compared with LR2:
 - PDF 31 (p. 29): a layout-only change to the trapping contact line.
 
 No sheet claim cites a changed passage. PDF 33 and 34, every hours line and the Sunday text are unchanged. All [GUIDE] page citations hold for LR4. The sheet's source line and §8 should point to `26RIHD_LR4.pdf`.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved DEM's Ring-Necked Pheasant page and its Rules & Regulations index on 2026-12-07 (`shooting-hours-sources/RI/hand/`). DEM's hunting-and-trapping page returned Not Found.
+
+- **Pheasant page: no stocking-day closure is announced for 2026.** The page gives the "2026 Pheasant Stocking Season: October 17, 2026 – December 24, 2026" and a stocking schedule by Saturday, Wednesday and Thursday dates. It says "Birds are stocked the night before to give them time to acclimate" and that the schedule "shows the dates the birds are first available for harvest". The words "closed", "closure", "noon", "Tuesday" and "Friday" do not appear (searched). So the discretionary Tuesday and Friday noon closure in § 9.16(D)(1) (section 6a, open question 3) is not being announced this season, and the stocking days are not Tuesdays and Fridays. Some digits in the saved print did not extract as text, so individual schedule dates were not read.
+- **Rules & Regulations index:** lists the Hunting & Trapping Regulations Abstract, the Waterfowl Hunting Regulations Abstract and "Hunting Regulations for the Season" (250-RICR-60-00-9). The link targets are not visible in the print, so it does not show whether the abstract link goes to eRegulations (open question 7).

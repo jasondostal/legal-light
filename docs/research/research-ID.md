@@ -308,3 +308,9 @@ Read-only review of `ducktyping/public/shooting-hours-states.js`: the header com
 | [CFR49] 49 CFR 71 | eCFR point-in-time 2026-12-03 text is identical to the saved 2026-12-01. Part 71 section versions are dated 2016-10-17. | In force |
 | [CFR50] 50 CFR 32.31 | eCFR 2026-12-03 is identical to the saved copy; last amendment "91 FR 56317, Sept. 1, 2026". | In force |
 | [GIS] Pheasant_Stocking/0 | Live: 25 polygon features, same field list, lastEditDate 1696609983870 (2023-10-06), all 24 proclamation areas present by name. | Current service, but stale (2023) as the sheet says |
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner downloaded the current IDAPA 13.01.07 and 13.01.09 chapter PDFs from the state rules site on 2026-12-07 (`shooting-hours-sources/ID/hand/`). Both are **byte-identical** to the copies this sheet used (`idapa-130107.pdf`, `idapa-130109.pdf`; PDF modified 2026-06-11). Every quote from those two chapters, including 13.01.07.400 (shooting hours) and 13.01.09.152 (permit areas), is therefore current as of that date.
+
+Not checked: the rules site's list of pending and temporary rules, which was the original reason for this item. The current chapters show no change since June 2026; a temporary rule adopted since then would not appear in them.

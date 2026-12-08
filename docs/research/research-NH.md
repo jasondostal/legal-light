@@ -311,3 +311,7 @@ I searched all of RSA 207, 208, 209, 209-A and 210; Fis 300, 800, 900, 1100 and 
   - eCFR titles 49 and 50 are "up to date as of 2026-12-03". Part 71 was last amended 2016-10-17 and §32.48 on 2023-10-30 (88 FR 74065). §20.133 cites 91 FR 55815, Aug. 31, 2026.
 - **[NHFG-ARCH]:** the live page is blocked (403). The archive copies are agency pages, not the regulations themselves, and nothing hours-related depends on them.
 - **[GIS]:** re-queried live. The NHFG layer has 127 features, copyright "NH FIsh and Game Department, November 3, 2025", and data last edited 2026-10-08. Adams Point (Durham, L) and Herbert L. Webster (Canaan, G1) are present. The saved FWS query has the same per-refuge counts as the sheet (Great Bay 2 + 1 = 3).
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved the 2026-27 hunting digest, the live Dates and Seasons page and the Wildlife Management Units page on 2026-12-07 (`shooting-hours-sources/NH/hand/`). The digest is byte-identical to the saved copy. The live Dates and Seasons page carries the same dates as the 2026-10-03 archive copy (every date on the page compared). Nothing changes.

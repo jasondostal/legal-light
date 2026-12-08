@@ -309,3 +309,10 @@ The headline holds: no general statewide hours rule exists in 391-4-2. Rules .71
 - [WRD], [PROP]: **current** (byte-identical live; the Pine Log notice is still the only proposed rule listed).
 
 Scripts for this pass are kept outside the sources folder, in `scratchpad/gav-k4z/code/`.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved O.C.G.A. § 27-3-2 from the state's free-access code site and a second copy of the agency guide (`26GAAB-LR2.pdf`) on 2026-12-07 (`shooting-hours-sources/GA/hand/`).
+
+- **O.C.G.A. § 27-3-2, "Hunting at night"** ("Current through the 2026 Regular and Special Sessions of the General Assembly"): "It shall be unlawful to hunt at night any game bird or game animal in this state except for alligators, raccoons, opossums, foxes, and bobcats. Any light used to hunt raccoons, opossums, foxes, or bobcats shall be carried on the person of a hunter, affixed to a helmet or hat worn by a hunter, or be part of a belt system worn by a hunter." This turns the UNVERIFIED statute bullet in section 1 into a verified one and supports the guide's general rule (open question on § 27-3-2). The statute's exceptions do not name coyote or feral hog; the guide adds them, and they are not game animals.
+- **Guide copies compared.** The hand copy is revision LR2 (created 2026-08-11, 92 pp.); the copy this sheet used is LR3 (created 2026-10-07, 92 pp.), so the sheet's copy is the newer one. Page-by-page text comparison: three PDF pages differ (20, 50, 51), none in hours text. PDF 20 changes the list of WMAs with DNR firearms ranges (LR2 lists Chestnut Mountain and Sumac Creek; LR3 does not); PDF 50 adds one WMA archery date line in LR3; PDF 51 differs only in extraction order. The legal-hours pages (printed pp. 9 and 17) are identical in both.

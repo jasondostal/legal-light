@@ -244,3 +244,7 @@ No other hours rule was found. I searched [HAR121], [HAR122], [HAR123], all four
 - [CFR49], [CFR20], [CFR32]: current to 2026-12-03 per the eCFR API. Part 71 is byte-identical to a fresh fetch.
 - [HRS]: the data-host copies are identical to live. www host blocked (see above).
 - [GIS]: live count 186; the cited objectids match.
+
+## 12. Live check from hand downloads (2026-12-07)
+
+The owner saved HRS 1-31, 8-1, 183D-3, 183D-26 and 183D-27 from the Legislature's main site (capitol.hawaii.gov) on 2026-12-07 (`shooting-hours-sources/HI/hand/`). **All five are word-for-word identical to the copies read from the Legislature's data host.** Nothing changes.
