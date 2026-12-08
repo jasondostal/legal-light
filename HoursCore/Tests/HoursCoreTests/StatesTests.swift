@@ -40,7 +40,8 @@ final class StatesTests: XCTestCase {
         }
         struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String; let tell: [String]? }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let county: String?; let choices: [String: String]?; let hits: [SHit] }
-        struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
+        struct M: Decodable { let from: String; let id: String; let kind: String; let carry: String?; let to: String; let got: String
+            enum CodingKeys: String, CodingKey { case from, id, kind, carry = "as", to, got } }
         struct K: Decodable { let z: String; let lat, lon: Double; let ymd: YMD; let shift: Int; let rise, set: Int?; let nine: Double }
         /// A number or a string in a mixed row ([lat, lon, name or null]).
         enum V: Decodable {
@@ -307,7 +308,21 @@ final class StatesTests: XCTestCase {
         XCTAssertGreaterThan(P.filter { $0.assumed == true }.count, 300); XCTAssertGreaterThan(P.filter { $0.assumed == false }.count, 600)
         XCTAssertTrue(P.contains { $0.st == "PA" && $0.source == "table" } && P.contains { $0.st == "PA" && $0.source == "reference" })
         XCTAssertEqual(Set(P.filter { $0.st == "PA" }.compactMap(\.corr)), [0, 4, 8, 12, 16, 20])
-        for m in Self.C.nextMatch { XCTAssertEqual(all[m.to]!.match(id: m.id, kind: m.kind).id, m.got, "\(m.from).\(m.id) → \(m.to)") }
+        for m in Self.C.nextMatch { XCTAssertEqual(all[m.to]!.match(id: m.id, kind: m.kind, carry: m.carry).id, m.got, "\(m.from).\(m.id) → \(m.to)") }
+        // a pick made on a rule with `as` carries that kind, and keeps it through a save (one saved before it reads as none)
+        if let tx = all["TX"]?.rules.first(where: { $0.id == "goose" }), let hi = all["HI"]?.rules.first(where: { $0.id == "nohunt" }) {
+            let p = RulePick(id: tx.id, kind: tx.kind, carriesAs: tx.carriesAs)
+            let back = try! JSONDecoder().decode(RulePick.self, from: JSONEncoder().encode(p))
+            XCTAssertEqual(back, p); XCTAssertEqual(back.carriesAs, "geese")
+            XCTAssertEqual(all["WY"]!.match(id: back.id, kind: back.kind, carry: back.carriesAs).id, "darkgeese")
+            XCTAssertEqual(all["ND"]!.match(id: back.id, kind: back.kind, carry: back.carriesAs).id, "geese")
+            XCTAssertEqual(all["WI"]!.match(id: back.id, kind: back.kind, carry: back.carriesAs).id, "waterfowl")
+            XCTAssertNil(hi.carriesAs); XCTAssertEqual(all["MN"]!.match(id: hi.id, kind: hi.kind, carry: hi.carriesAs).id, "waterfowl")
+        }
+        XCTAssertNil(try! JSONDecoder().decode(RulePick.self, from: Data(#"{"id":"geese","kind":"geese"}"#.utf8)).carriesAs)
+        // the widget's "Early teal" in Pennsylvania resolves by kind to the September goose rule: no rule there takes a kind
+        XCTAssertTrue(all["PA"]!.rules.allSatisfy { $0.takes.isEmpty && $0.carriesAs == nil })
+        XCTAssertEqual(all["PA"]!.rules.first { $0.kind == "teal" }?.id, "earlygoose")
         // in plain words
         let sd = all["SD"]!, oh = all["OH"]!, ia = all["IA"]!
         let rc = LegalHours.make(sd, sd.rule("pheasant"), YMD(2026, 10, 20), lat: 44.08, lon: -103.23, area: .south, county: "Pennington")!
@@ -419,7 +434,7 @@ final class StatesTests: XCTestCase {
 
     func testCarryingAPickAcrossTheLine() {
         for m in Self.C.match {
-            XCTAssertEqual(Rulebook.states[m.to]!.match(id: m.id, kind: m.kind).id, m.got, "\(m.from).\(m.id) → \(m.to)")
+            XCTAssertEqual(Rulebook.states[m.to]!.match(id: m.id, kind: m.kind, carry: m.carry).id, m.got, "\(m.from).\(m.id) → \(m.to)")
         }
     }
 

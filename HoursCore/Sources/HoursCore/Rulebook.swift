@@ -264,8 +264,11 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     /// The kinds of pick this rule is the right landing place for when a pick
     /// carries in from another state (Texas's own goose rule takes "geese").
     public let takes: [String]
+    /// The kind a pick made on this rule carries into other states, in place of
+    /// `kind` (Texas's goose rule carries as "geese"). Matching only.
+    public let carriesAs: String?
 
-    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, table, tableOff, deerTable, siteKnown, choice, takes }
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, table, tableOff, deerTable, siteKnown, choice, takes, carriesAs = "as" }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         id = try c.decode(String.self, forKey: .id)
@@ -289,6 +292,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         siteKnown = try c.decodeIfPresent(Bool.self, forKey: .siteKnown) ?? false
         choice = try c.decodeIfPresent(String.self, forKey: .choice)
         takes = try c.decodeIfPresent([String].self, forKey: .takes) ?? []
+        carriesAs = try c.decodeIfPresent(String.self, forKey: .carriesAs)
     }
 
     /// No shooting hours at all (coyote, fox, raccoon).
@@ -474,15 +478,20 @@ public struct StateRules: Decodable, Sendable {
         rules.first { $0.id == id } ?? rules[0]
     }
 
-    /// The rule here closest to one picked in another state: same id, then a
-    /// rule that `takes` the pick's kind, then same kind, then geese/teal/crane
-    /// fall back to waterfowl.
-    public func match(id: String, kind: String) -> HuntRule {
+    /// The rule here closest to one picked in another state: same id; then by the
+    /// kind the pick carries (`carry`, the picked rule's `as`, else its `kind`): a
+    /// rule that `takes` that kind, else the same kind, else geese/teal/crane fall
+    /// back to waterfowl.
+    public func match(id: String, kind: String, carry: String? = nil) -> HuntRule {
         if let r = rules.first(where: { $0.id == id }) { return r }
+        return rule(ofKind: carry ?? kind) ?? rules[0]
+    }
+    /// The rule here for a kind of game: the one that `takes` it, one of that kind, or its fallback.
+    func rule(ofKind kind: String) -> HuntRule? {
         if let r = rules.first(where: { $0.takes.contains(kind) }) { return r }
         if let r = rules.first(where: { $0.kind == kind }) { return r }
         if ["geese", "teal", "crane"].contains(kind), let r = rules.first(where: { $0.kind == "waterfowl" }) { return r }
-        return rules[0]
+        return nil
     }
 
     /// What a rule asks the hunter, if anything.

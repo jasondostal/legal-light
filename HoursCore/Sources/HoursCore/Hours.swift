@@ -145,11 +145,15 @@ public struct Standstill: Equatable, Sendable {
     public let why: String?
 }
 
-/// The last rule picked, carried into the next state by id, then by kind.
+/// The last rule picked, carried into the next state by id, then by the kind it
+/// carries (`carriesAs`, the picked rule's `as`, else `kind`).
 public struct RulePick: Codable, Hashable, Sendable {
     public var id: String
     public var kind: String
-    public init(id: String, kind: String) { self.id = id; self.kind = kind }
+    /// The picked rule's `as` (Texas's goose rule: "geese"); nil for most, and for picks saved before it.
+    public var carriesAs: String?
+    public init(id: String, kind: String, carriesAs: String? = nil) { self.id = id; self.kind = kind; self.carriesAs = carriesAs }
+    enum CodingKeys: String, CodingKey { case id, kind, carriesAs = "as" }
 }
 
 /// A spot and what you're hunting: everything needed to answer "when is it legal?".
@@ -238,18 +242,18 @@ public struct Spot: Codable, Equatable, Sendable {
     public var rule: HuntRule? {
         guard let s = stateRules else { return nil }
         if let id = ruleBy[s.code] { return s.rule(id) }
-        return s.match(id: last.id, kind: last.kind)
+        return s.match(id: last.id, kind: last.kind, carry: last.carriesAs)
     }
 
     public mutating func pick(_ r: HuntRule) {
         if let s = stateRules { ruleBy[s.code] = r.id }
-        last = RulePick(id: r.id, kind: r.kind)
+        last = RulePick(id: r.id, kind: r.kind, carriesAs: r.carriesAs)
     }
 
     /// The rule here closest to a pick (a widget's "Deer" in North Dakota).
     public func rule(matching p: RulePick?) -> HuntRule? {
         guard let p else { return rule }
-        return stateRules?.match(id: p.id, kind: p.kind)
+        return stateRules?.match(id: p.id, kind: p.kind, carry: p.carriesAs)
     }
 
     /// The calendar day at the spot: the date on the clock its hours are read on. West of

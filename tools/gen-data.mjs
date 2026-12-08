@@ -229,10 +229,10 @@ for (const s of Object.keys(SITES).filter((k) => S.STATES[k]).flatMap((k) => SIT
     scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined })) });
   }
 }
-// 4. matchRule: carrying a pick from one state to the next
+// 4. matchRule: carrying a pick from one state to the next (with the kind the picked rule carries `as`)
 const mcases = [];
 for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
-  mcases.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
+  mcases.push({ from: a, id: r.id, kind: r.kind, as: r.as, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind, as: r.as }).id });
 }
 // 5. Iowa, South Dakota, Indiana and Ohio with the county given: towns on both
 // sides of every clock line and in both Ohio turkey zones, on each state's own
@@ -387,7 +387,7 @@ const ncases = [], nmatch = [];
   }
   if (drafts.length) for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {
     if (five.includes(a) && five.includes(b)) continue;
-    nmatch.push({ from: a, id: r.id, kind: r.kind, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind }).id });
+    nmatch.push({ from: a, id: r.id, kind: r.kind, as: r.as, to: b, got: S.matchRule(b, { id: r.id, kind: r.kind, as: r.as }).id });
   }
 }
 /* The clocks: for every zone, a town on it, every third day of the regulation

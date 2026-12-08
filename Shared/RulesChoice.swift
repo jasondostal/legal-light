@@ -31,6 +31,8 @@ enum RulesChoice: String, AppEnum {
     func rule(at spot: Spot) -> HuntRule? {
         guard self != .app, let s = spot.stateRules else { return spot.rule }
         if let r = s.rules.first(where: { $0.id == rawValue }) { return r }
+        // a state's own goose rule (Texas's, Wyoming's dark geese) says it takes a goose pick
+        if self == .geese, let r = s.rules.first(where: { $0.takes.contains("geese") }) { return r }
         for k in kinds { if let r = s.rules.first(where: { $0.kind == k }) { return r } }
         return spot.rule
     }
