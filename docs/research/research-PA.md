@@ -361,3 +361,20 @@ Read-only review of `ducktyping/public/shooting-hours-states.js`: lines 329-512 
 7. **The table-vs-sun ruling (open question 1) may need a dual display.** The engine's `local` field already carries local sun alongside table results. If the ruling is "stricter of the two", the open would be max(table, local) and the close min(table, local): a new combinator.
 8. **A site rule with a clock open.** The Pymatuning controlled deer hunt opens at 12:30 p.m. and closes at the end of legal hours, Mon-Sat only. Existing `siteRules` examples carry only `close`. Needed: `open` support, or text only.
 9. **Fixed clock caps tied to permits** (Middle Creek Jan. 6 flintlock until 3 p.m.; controlled areas "as specified on their access permit"). These are one-day, permit-holder-only rules. Notes, not headline times.
+
+## Zones 2026-12-08
+
+Zone job, ruling B16. The duck zone layer is drawn, and the youth, veterans and military waterfowl days are placed by it.
+
+- **Layer**: PGC `PGC_Hunting_Boundaries` FeatureServer 304, https://services1.arcgis.com/k8yxvICm95iIFicb/arcgis/rest/services/PGC_Hunting_Boundaries/FeatureServer/304 ("PGC Duck Zones", data edited 2026-11-19). It has 4 features, `name` = Lake Erie Zone, Northwest Zone, North Zone and South Zone. The generator added it as `pa_duck` and asks only for `name`. The layer has no description or caveat.
+- **Proof (VERIFIED)** against the [DIG] p. 43 zone text in section 5, using Census 2023 county shapes and Gazetteer place points:
+  - Northwest holds 100% of Crawford, 98.5% of Erie (the other 1.4% is the Lake Erie Zone: Presque Isle and the shore strip), 97% of Venango and 80.5% of Mercer. The rest of those two counties is South, cut by I-80.
+  - North holds 100% of Warren, Forest, Potter, Wayne and Pike. Lawrence, Butler, Union and Snyder are 100% South.
+  - The Northwest/North line follows the Crawford-Warren and Venango-Forest county lines: a point 0.6 km each side of the Crawford-Warren line reads Northwest and North.
+  - On the North/South line: Stroudsburg is 0.19 km and White Haven 0.31 km from it (I-80); Delaware Water Gap is 1.07 km (I-80 to the Delaware River); Mill Hall is 0.58 km (I-80 to US 220); Jersey Shore is 0.77 km and Williamsport 0.94 km (US 220 to I-180).
+  - Union County, between US 220 and I-180 south of I-180, is all South, as the text's "north and east of I-180" requires.
+  - **Possible coarseness**: near Montoursville (1.44 km) and Muncy (1.57 km) the layer's line runs north of the town points, both of which read South. From memory, not a source on disk, I-180 runs along the south edge of Montoursville, which would put the town in North. A road layer would settle it. The layer is fairly coarse: 895 vertices for the whole North Zone.
+- **Season**: rule `waterfowl` covers ducks, geese, brant, coots, mergansers, doves, woodcock, snipe, rails and gallinules. Doves and rails from Sept. 1 and light geese Nov. 6-Mar. 10 run statewide and cover every duck zone's dates. The rule's season is therefore one window, Sept. 1, 2026-Mar. 10, 2027, the same in every zone, and is not split by zone. Sundays stay closed by the existing `adjust`.
+- **Told days** (section 5, [REL-MGB], [DIG] pp. 43-45): youth, veterans and active military days Northwest Sept. 26, Lake Erie Oct. 24, North Oct. 31 and South Nov. 7; veterans and active military days Jan. 16 (Lake Erie, Northwest, North) and Jan. 23 (South). All of them fall on Saturdays. The statewide youth-only day Sept. 19 stays as it was.
+- **Caveat in the state note**: the Lake Erie Zone reaches only 150 yards inland, which is finer than the generalized map (simplified to about 500 m) can show.
+- **Checks** are in scripts/shooting-hours-checks/PA.mjs.

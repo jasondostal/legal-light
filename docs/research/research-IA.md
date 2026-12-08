@@ -148,3 +148,17 @@ Furbearers (VERIFIED [BOOK] p.11): opossum, badger, mink, striped skunk, muskrat
 9. **State park hunting**: some state parks/areas allow hunting under special rules (e.g., IAC 61.12 Mines of Spain); no different hours found, but per-park postings were not checked.
 10. **Spring 2027 LGCO federal status:** not checked against the 2027 federal conservation-order authorization (50 CFR 21.180-series); Iowa dates are from the booklet.
 11. **DST** — assumed, not sourced.
+
+## Zones 2026-12-08
+
+Zone job, ruling B16. The waterfowl zone layer is drawn, and the waterfowl season and the youth days are placed by it.
+
+- **Layer**: Iowa DNR `Atlas_Web_Application` FeatureServer 3, https://services2.arcgis.com/r6iFVcMJeA4kB4GC/arcgis/rest/services/Atlas_Web_Application/FeatureServer/3 ("Hunting Regulations/Zones", data edited 2026-11-19). It has 86 features. Their `Waterfowl` values are Central 40, North 25, South 14, "N" 1, "S" 1, and none 5. "N" and "S" were read as North and South and merged by zone. The generator added it as `ia_duck` and asks only for `Waterfowl`. The 5 pieces with no zone (about 107 km² together) are left out: they are holes near 42.82 N 92.22 W (about 28 km²), 41.74 N 94.33 W (about 50 km²), 41.10 N 94.24 W, 41.06 N 94.72 W and 42.17 N 90.31 W. A point in one of them reads no zone, so the season is only the days open in every zone and no youth day is told. They may be refuges or special areas; that was not checked. The layer has no description or caveat. This settles open question 3 as far as the line goes: the layer matches the "fall 2026 through spring 2030" booklet text.
+- **Proof (VERIFIED)**: distances from Census 2023 Gazetteer place points to the layer's lines, against the [BOOK] p. 21 text.
+  - Iowa 92 (South/Central): Treynor 0.06 km, Greenfield 0.30 km, Winterset 0.54 km, Indianola 0.52 km, Oskaloosa 0.44 km, Sigourney 0.32 km, Washington 0.17 km.
+  - US 20 (North/Central): Moville 0.90 km and Correctionville 0.49 km. The expressway passes south of Webster City (1.49 km), Independence (1.53 km), Manchester (1.81 km) and Dyersville (1.38 km), and well south of Sac City and Iowa Falls, which read North.
+  - I-29 (South/Central, west of the interstate): Missouri Valley 1.23 km, Sloan 1.47 km and Onawa 2.94 km. All three towns sit east of I-29 and read Central.
+  - Sioux City, where I-29 meets US 20, is 1.05 km from the line.
+- **Season placed** (rule `waterfowl`: ducks, geese, coots, mergansers, dove, snipe and rail; teal and the light goose order are their own rules). The source is section 5 ([BOOK] p. 10): dove Sept. 1-Nov. 29, snipe to Nov. 30 and rail to Nov. 13 statewide, then each zone's ducks and geese. North: Sept. 1-Dec. 8 and Dec. 12-Jan. 9. Central: Sept. 1-Dec. 15 and Dec. 19-Jan. 16. South: Sept. 1-Dec. 22 and Dec. 26-Jan. 23. Where no zone is read: Sept. 1-Dec. 8 and Dec. 26-Jan. 9.
+- **Told days**: youth waterfowl days North Sept. 26-27, Central Oct. 3-4 and South Oct. 10-11. Each falls on its zone's goose opener, so geese, doves, snipe and rails are open to everyone, and the told words say so. The sheet prints no veterans or military days for Iowa.
+- **Checks**: Iowa block in scripts/check-shooting-hours-states.mjs. The existing "waterfowl Oct. 3 not told at Des Moines" check passes no zone and still holds. It now carries a comment, and the zone-placed day is checked told beside it.

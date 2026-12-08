@@ -205,3 +205,16 @@ Discrepancies seen in the official documents (not hours-related):
 8. Bobcat season status (reported closed by quota around Nov. 23, 2026) is unconfirmed.
 9. Hours on Big Oaks and Patoka River NWRs, and the NWR brochures, were not checked.
 10. How waterfowl dates are announced each year and when the 2027-28 dates will appear is not documented beyond "federal law sets" and "guide mid-August".
+
+## Zones 2026-12-08
+
+Zone job, ruling B16. The waterfowl zone layer is drawn, and the youth, veterans and military days are placed by it.
+
+- **Layer**: Indiana DNR `Waterfowl_Hunting_Zones_Public` FeatureServer 0, https://services.arcgis.com/2Mcx1M1MORKfBNPM/arcgis/rest/services/Waterfowl_Hunting_Zones_Public/FeatureServer/0 ("WWI_Waterfowl_Hunting_Zones"). The data is dated 2024-08-16 and the layer was edited 2026-06-02. It has 3 features, `Zone` = North, Central, South. The generator added it as `in_duck` and asks only for `Zone`. The layer's description carries the same North line text as the 2026-27 guide (SR 18, US 31, US 24, Huntington, US 224, SR 5, SR 124). It states no caveat.
+- **Proof (VERIFIED)**: the layer is dated before 2026, so it was checked against the guide p. 36 text in section 5, using distances from Census 2023 Gazetteer place points to its lines.
+  - North/Central: Fowler 0.38 km and Brookston 0.38 km (SR 18); Peru 1.59 km and Wabash 1.50 km (US 24, which passes south of both); Huntington 0.76 km; Bluffton 0.35 km (SR 124). The line runs south from Huntington along SR 5 and turns east on SR 124 north of Warren.
+  - South/Central: Terre Haute 4.85 km (I-70 south of the city); Farmersburg 0.69 km and Sullivan 1.48 km (US 41); Carlisle 0.02 km; Odon 0.29 km (SR 58); Bedford 0.15 km (SR 37 to US 50); Seymour 1.03 km, North Vernon 1.10 km, Versailles 0.73 km, Dillsboro 0.36 km and Aurora 1.13 km (US 50 to Ohio).
+  - Nothing differs.
+- **Season**: rule `waterfowl` covers ducks, geese, coots, mergansers, dove, woodcock, snipe and sora. Snipe Sept. 1-Dec. 16 and geese Nov. 21-Feb. 14 run in every zone, so the season is one window, Sept. 1, 2026-Feb. 14, 2027, and is not split by zone.
+- **Told days** (section 5): youth and veteran/active-duty days North Oct. 17-18, Central Oct. 24-25, South Oct. 31-Nov. 1.
+- **Checks**: Indiana block in scripts/check-shooting-hours-states.mjs.
