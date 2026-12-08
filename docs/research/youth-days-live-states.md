@@ -130,3 +130,31 @@ App corrections for North Dakota:
 ### Could not read
 
 Nothing refused. The 2026-27 combination guide and deer guide (PDFs) were not opened.
+
+## Applied 2026-12-08
+
+### Zones and youth days 2026-12-08
+
+Zone and told-day lane (rulings B16 and 2026-12-08). Written into public/shooting-hours-states.js (the WI, MN, ND and IL entries only) and scripts/check-shooting-hours-states.mjs. No zone layer was added: public/shooting-hours-zones.js and scripts/gen-shooting-hours-zones.py are unchanged. Gate: 39484/39484 checks pass; check-shooting-hours.mjs max error 1 min.
+
+**North Dakota.** No new layer; the drawn `nd_goose` places the goose sentence.
+- FIXED `deer`: the tell ran Sept. 18 only and said "open to youth hunters only". Now Sept. 18-27: "Youth deer season: gun deer is open only to resident youth hunters today, and to quadriplegic hunters holding a lottery gun license. Bow season is open to everyone." The Sept. 18 noon start is kept. The old check was corrected, not deleted.
+- `ducks` Sept. 19-20, statewide: "Youth and veterans waterfowl days: ducks, coots and mergansers are open only to youth hunters (15 and under) and to resident veterans and active-duty military today."
+- `geese` Sept. 19-20, Eastern goose zone: "Youth and veterans waterfowl days: Canada geese are open to everyone in the Eastern zone today. White-fronted and light geese are open only to youth hunters (15 and under) and to resident veterans and active-duty military." Western and Missouri River zones: "Youth and veterans waterfowl days: geese are open only to youth hunters (15 and under) and to resident veterans and active-duty military today." A point on no goose zone feature is not told.
+- `upland` Oct. 3-4: "Youth pheasant season: pheasant is open only to youth hunters (15 and under) today. Grouse and other upland game in season are open to everyone."
+- Not told: `crane` Sept. 19-20 (open to everyone from Sept. 19). `bowdeer` (open to everyone).
+- Left as it was: the `geese` adjust "Early Canada goose season: open until sunset." still shows on Sept. 19-20 in the Western and Missouri River zones, where the early season has closed. Its times are right; only the words are off there.
+
+**Wisconsin.** No layer drawn. The page passes no zone layer to Wisconsin (shooting-hours-calc.js and shooting-hours-map.js skip `zonesAt` for WI). Wisconsin's duck zones are already on the map from its own line (US 10 and US 41, shooting-hours-mapdata.js). The youth waterfowl days are statewide. The `waterfowl` rule claims no season and holds geese and doves, so no season can be claimed by duck zone. The DNR's zone pages were not read (not needed).
+- `waterfowl` Sept. 19-20, statewide: "Youth waterfowl hunt: ducks, coots and mergansers are open only to youth hunters (15 and under) today. Canada geese are open to everyone, except in the Mississippi River goose zone, where they are youth-only too."
+- `smallgame` Oct. 10-11, everywhere but Menominee County: "Youth and Disabled Gun Deer Hunt: only youth hunters (15 and under) and hunters with a qualifying disabled permit may hunt deer with a gun today, outside state parks. Archery and crossbow deer are open to everyone." Non-quota units (the other DNR page's exclusion) are not placed: there is no unit layer.
+- `springturkey` Apr. 17-18, 2027: "Youth spring turkey hunt: open only to youth hunters (15 and under) today, in the turkey zone on their harvest authorization."
+- Notes now carry each of these dates.
+
+**Minnesota.** No official layer.
+- `waterfowl` Sept. 12-13: "Youth waterfowl weekend: ducks, coots and mergansers are open only to youth hunters (17 and under) today. The early Canada goose season is open to everyone."
+- `deer` Oct. 15-18: "Youth deer season: firearm deer is open only to youth hunters (10 to 17) today, except antlerless deer in the early antlerless permit areas, which adults may hunt too. Archery deer is open to everyone." The 26 permit areas are not placed (no permit area layer). Itasca State Park's closure is in the note.
+
+**Illinois.** The zone layer was NOT drawn. IDNR's "Waterfowl Hunting Zone Descriptions" page (https://dnr.illinois.gov/hunting/waterfowl/waterfowlhuntingzonedescriptions.html, read 2026-12-08) names three duck zones, North, Central and South, with no "South Central". The North line runs from Peotone-Beecher Road by Routes 50, 53, I-55, Route 47, I-80, I-39 and Routes 18, 29 and 17 to the Mississippi. The Central zone's southern line runs I-70 to Route 4, then Routes 161, 158, 159 and 3 to the Modoc Ferry. The South zone is "south and east of" a different line: I-70, U.S. 45, Route 13, Greenbriar, Sycamore and N. Reed Station roads, Route 127, State Forest Road, Route 3 and the Big Muddy River. As the page reads, the band between those two lines is in no zone. IDNR's layer (HFSM_Lines_Pts MapServer 4) has four zones (North, Central, South Central, South), the older structure. The two do not agree, so nothing is placed by zone. The layer's geometry was not fetched. What would settle it: the 2026-27 Digest's zone map, or the waterfowl insert card, or IDNR confirming where the former South Central zone falls for 2026-27.
+- `deer` Oct. 10-12, every county but Cook, DuPage, Lake and Kane: "Youth deer season: only youth hunters (under 18) may hunt deer with a firearm today. Archery deer is open to everyone." In Kane: "Youth deer season: west of Route 47 only youth hunters (under 18) may hunt deer with a firearm today; east of it there is no youth season. Archery deer is open to everyone."
+- Words only: youth waterfowl days by zone (North Oct. 17-18, Central Oct. 24-25, South Nov. 7 and Jan. 30) in the `waterfowl` note. The youth spring turkey days (Mar. 27-28, Apr. 3-4, 2027) are in the `springturkey` note: their counties exist only on a map image. Still open for the owner: whether the youth spring turkey season closes at 1 p.m. (the 2026 page) or at sunset after the Nov. 9, 2026 change. The app shows sunset on private land, and nothing about hours was changed.

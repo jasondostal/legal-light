@@ -22,7 +22,7 @@ final class ShapesTests: XCTestCase {
             let inSeason: Bool?
             let answer: String?, assumed: Bool?
         }
-        struct Hit: Decodable { let id: String; let today: Bool?; let closed: Bool; let openMin: Int?; let closeMin: Int?; let text: String? }
+        struct Hit: Decodable { let id: String; let today: Bool?; let closed: Bool; let openMin: Int?; let closeMin: Int?; let text: String?; let tell: [String]? }
         struct S: Decodable { let lat, lon: Double; let county: String?; let zones: [Z]; let rule: String; let ymd: YMD; let choices: [String: String]?; let hits: [Hit] }
         let state: StateRules; let land: [Site]; let layers: [ZoneLayer]
         let hours: [H]; let sites: [S]
@@ -70,18 +70,21 @@ final class ShapesTests: XCTestCase {
 
     func testLandRulesMatchTheWebEngine() {
         let st = Self.ZZ
-        var bad = 0, n = 0, shut = 0, opens = 0, lifted = 0
+        var bad = 0, n = 0, shut = 0, opens = 0, lifted = 0, told = 0
         for c in Self.C.sites {
             let got = Locator.sites(st, Self.C.land, rule: c.rule, c.ymd, lat: c.lat, lon: c.lon, county: c.county, zones: Self.hits(c.zones), choices: c.choices)
             n += got.count
             shut += got.filter(\.closed).count; opens += got.filter { $0.openMin != nil }.count; lifted += got.filter { $0.today == false }.count
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text ?? "")" }
+            told += got.filter { !$0.tell.isEmpty }.count
+            // a day told on the land: every sentence, in order
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text ?? "")/\($0.tell ?? [])" }
             if a != b { bad += 1; if bad < 12 { XCTFail("land \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): web \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0, "of \(Self.C.sites.count)")
         XCTAssertGreaterThan(n, 2000)
         XCTAssertGreaterThan(shut, 50); XCTAssertGreaterThan(opens, 50); XCTAssertGreaterThan(lifted, 50)
+        XCTAssertGreaterThan(told, 5, "land told days replayed")
     }
 
     /// In plain words, against the system's own time-zone database.

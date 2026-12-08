@@ -144,7 +144,9 @@ enum Describe {
         let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon, county: h.county,
                                  zones: Locator.zones(h.state, lat: spot.lat, lon: spot.lon), choices: spot.choices[h.state])
         for s in hits {
-            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + (s.text.hasSuffix(".") || s.text.hasSuffix(".</b>") ? "" : ".") + siteToday(s, h))
+            // a day told on the land (a youth-only day on one area): said with the land's line, as a statewide told day is
+            out.append("<b>\(s.name):</b> " + (s.unit.map { "if you're on \($0), " } ?? "inside its posted boundary, ") + s.text + (s.text.hasSuffix(".") || s.text.hasSuffix(".</b>") ? "" : ".") + siteToday(s, h)
+                       + (s.tell.isEmpty ? "" : " " + s.tell.joined(separator: " ")))
         }
         if let why = h.why, h.fixedOpen || h.fixedClose || h.say { out.append(why) }
         // a known site's own line replaces the general Illinois site note

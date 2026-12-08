@@ -38,7 +38,7 @@ final class StatesTests: XCTestCase {
                 }
             }
         }
-        struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String }
+        struct SHit: Decodable { let id: String; let today: Bool?; let closed: Bool?; let openMin: Int?; let closeMin: Int?; let text: String; let tell: [String]? }
         struct S: Decodable { let st: String; let lat, lon: Double; let rule: String; let ymd: YMD; let county: String?; let choices: [String: String]?; let hits: [SHit] }
         struct M: Decodable { let from: String; let id: String; let kind: String; let to: String; let got: String }
         struct K: Decodable { let z: String; let lat, lon: Double; let ymd: YMD; let shift: Int; let rise, set: Int?; let nine: Double }
@@ -242,8 +242,8 @@ final class StatesTests: XCTestCase {
             if draft { draftHits += got.count }
             hits += got.count
             if c.st == "IL" { ilHits += got.count }
-            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)" }
-            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed ?? false)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)" }
+            let a = got.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell)" }
+            let b = c.hits.map { "\($0.id)/\(String(describing: $0.today))/\($0.closed ?? false)/\(String(describing: $0.openMin))/\(String(describing: $0.closeMin))/\($0.text)/\($0.tell ?? [])" }
             if a != b { bad += 1; if bad < 10 { XCTFail("site \(c.rule) \(c.ymd) @\(c.lat),\(c.lon): \(b) vs \(a)") } }
         }
         XCTAssertEqual(bad, 0)

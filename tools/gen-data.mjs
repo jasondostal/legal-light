@@ -226,7 +226,7 @@ for (const s of Object.keys(SITES).filter((k) => S.STATES[k]).flatMap((k) => SIT
   const kyDts = st === 'KY' ? [[2026, 11, 20], [2026, 11, 21], [2026, 12, 10], [2027, 3, 31], [2027, 4, 1], [2027, 12, 10]].map(([y, m, d]) => ({ y, m, d })) : [];
   for (const r of S.STATES[st].rules) for (const ymd of (st === 'WI' ? dts : dts.filter((_, i) => i % 4 === 0).concat(inDts, kyDts))) {
     const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES);
-    scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text })) });
+    scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined })) });
   }
 }
 // 4. matchRule: carrying a pick from one state to the next
@@ -277,6 +277,7 @@ const ncases = [], nmatch = [];
   const siteKeys = (sr) => {
     const ks = [];
     for (const a of sr.adjust || []) ks.push(a.on, a.from, a.to);
+    for (const a of sr.tell || []) ks.push(a.on, a.from, a.to);
     for (const w of sr.windows || []) ks.push(w[0], w[1]);
     for (const k2 of sr.except || []) ks.push(k2);
     return ks.filter((k) => k != null);
@@ -301,7 +302,7 @@ const ncases = [], nmatch = [];
     for (const k of [20260310, 20260621, 20261101, 20270314, 20270910, 20271010, 20271107, 20280426, 20301106]) ks.add(k);
     return [...ks].sort().map(dayOf);
   };
-  // the dates one site rule turns on, each with the day before and after
+  // the dates one site rule turns on (its dated days, told days, windows and excepted days), each with the day before and after
   const siteEdges = (st, k) => {
     const ks = new Set();
     for (const k2 of siteKeys((S.STATES[st].siteRules || {})[k] || {})) for (const o of [-1, 0, 1]) ks.add(keyOf(E.addDays(dayOf(k2), o)));
@@ -381,7 +382,7 @@ const ncases = [], nmatch = [];
     for (const r of rs) for (const ymd of (speaks.includes(r.id) ? ds : sample)) for (const choices of answersFor(st, r)) {
       const hit = S.sitesAt(st, r.id, ymd, pt[0], pt[1], SITES, { county: w.county, zones, choices });
       scases.push({ st, lat: pt[0], lon: pt[1], rule: r.id, ymd, county: w.county || null, choices: choices || undefined,
-        hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text })) });
+        hits: hit.map((h) => ({ id: h.id, today: h.today, closed: h.closed, openMin: h.openMin, closeMin: h.closeMin, text: h.text, tell: h.tell || undefined })) });
     }
   }
   if (drafts.length) for (const a of S.ORDER) for (const r of S.STATES[a].rules) for (const b of S.ORDER) {

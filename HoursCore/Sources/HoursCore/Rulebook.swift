@@ -261,8 +261,11 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     public let siteKnown: Bool
     /// The question this rule asks the hunter (an id in the state's `choices`).
     public let choice: String?
+    /// The kinds of pick this rule is the right landing place for when a pick
+    /// carries in from another state (Texas's own goose rule takes "geese").
+    public let takes: [String]
 
-    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, table, tableOff, deerTable, siteKnown, choice }
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, table, tableOff, deerTable, siteKnown, choice, takes }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         id = try c.decode(String.self, forKey: .id)
@@ -285,6 +288,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         tell = try c.decodeIfPresent([Adjust].self, forKey: .tell) ?? []
         siteKnown = try c.decodeIfPresent(Bool.self, forKey: .siteKnown) ?? false
         choice = try c.decodeIfPresent(String.self, forKey: .choice)
+        takes = try c.decodeIfPresent([String].self, forKey: .takes) ?? []
     }
 
     /// No shooting hours at all (coyote, fox, raccoon).
@@ -348,6 +352,14 @@ public struct StateRules: Decodable, Sendable {
         /// Outside its `windows` the land is shut to this game (a unit that hunts only in its own
         /// dates), where a rule without it simply stops applying and the statewide hours stand.
         let shutOutside: Bool?
+        /// Days open as usual on the land but not to everyone (a youth-only day on one area):
+        /// dated like `adjust`, carrying only `why`. They never change the land's times.
+        let tell: [Adjust]?
+
+        /// The words told on the land that day: every `tell` entry on it, in order.
+        func told(_ k: Int, weekday: Int) -> [String] {
+            (tell ?? []).filter { $0.onDay(k, weekday: weekday) }.compactMap(\.why)
+        }
     }
     /// One printed table: a start date and one value per day (minutes after midnight).
     struct DayTable: Sendable {
@@ -462,10 +474,12 @@ public struct StateRules: Decodable, Sendable {
         rules.first { $0.id == id } ?? rules[0]
     }
 
-    /// The rule here closest to one picked in another state: same id, then
-    /// same kind, then geese/teal/crane fall back to waterfowl.
+    /// The rule here closest to one picked in another state: same id, then a
+    /// rule that `takes` the pick's kind, then same kind, then geese/teal/crane
+    /// fall back to waterfowl.
     public func match(id: String, kind: String) -> HuntRule {
         if let r = rules.first(where: { $0.id == id }) { return r }
+        if let r = rules.first(where: { $0.takes.contains(kind) }) { return r }
         if let r = rules.first(where: { $0.kind == kind }) { return r }
         if ["geese", "teal", "crane"].contains(kind), let r = rules.first(where: { $0.kind == "waterfowl" }) { return r }
         return rules[0]
@@ -1228,6 +1242,10 @@ public enum Locator {
         public let openMin: Int?, closeMin: Int?
         /// The answer this rule was shown for, when it holds for one answer only.
         public let answer: StateRules.Answer?
+        /// Said on the land today (a youth-only day on one area): every told
+        /// entry that holds, in order; empty on other days and on a closed one.
+        /// The times and `closed` are as on any other day. May hold <b>.
+        public let tell: [String]
     }
 
     /// Every property at a point with its own hours, whatever the rule or date
@@ -1286,16 +1304,18 @@ public enum Locator {
             guard lon >= b[0], lon <= b[2], lat >= b[1], lat <= b[3], inPolys(lon: lon, lat: lat, s.polys) else { continue }
             let text = s.text ?? sr.text ?? ""
             if sr.own ?? false {
-                res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: nil, closed: false, openMin: nil, closeMin: s.close, answer: pick))
+                res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: nil, closed: false, openMin: nil, closeMin: s.close, answer: pick,
+                                   tell: known && !outside ? sr.told(k, weekday: dow) : []))
                 continue
             }
-            var a: Adjust?, off = false, closed = false, today: Bool?
+            var a: Adjust?, off = false, closed = false, today: Bool?, told: [String] = []
             if outside { closed = true; today = true }
             else if known {
                 a = sr.adjust?.first { $0.onDay(k, weekday: dow) }
                 off = (a?.off ?? false) || ((sr.weekdays ?? false) && (dow == 0 || dow == 6)) || (sr.days.map { !$0.contains(dow) } ?? false) || (sr.except ?? []).contains(k)
                 closed = !off && (a != nil ? (a?.closed ?? false) : (sr.huntDays.map { !$0.contains(dow) } ?? false))
                 today = !off
+                if !closed { told = sr.told(k, weekday: dow) }
             }
             var om: Int?, cm: Int?
             if !off && !closed {
@@ -1303,7 +1323,7 @@ public enum Locator {
                 if let c = a?.close ?? sr.close { cm = at(c) }
                 else if let c = s.close { cm = c - zone.shift(on: ymd) } // an older site's own clock time
             }
-            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: today, closed: closed, openMin: om, closeMin: cm, answer: pick))
+            res.append(SiteHit(id: s.id, name: s.name, county: s.county, unit: s.unit, text: text, today: today, closed: closed, openMin: om, closeMin: cm, answer: pick, tell: told))
         }
         return res
     }
