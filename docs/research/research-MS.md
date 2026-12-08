@@ -273,3 +273,25 @@ The owner saved the current Miss. Code Ann. § 49-7-59 from the state's free-acc
 - The current text is the 2019 text the sheet quoted from HB 1124: the section has not been amended since 2005. This closes the "Needs hand download" item and the one confidence gap in section 1.
 - The statewide window (30 minutes before sunrise to 30 minutes after sunset) rests on the statute, so the agency's stated hours are confirmed in law.
 - Coyote at night is limited by the statute to a landowner, agricultural leaseholder or designated agent on their own land. The guide's broader sentence ("coyotes ... may be legally hunted at night") does not carry that limit; the statute's does (ruling 1).
+
+## Own-dates marking 2026-12-08
+
+Ruling on "depth" (owner, 2026-12-08): land whose own season dates have not been read for this season claims no season there and says so (`ownDates: true`). Light read only; no dates modelled.
+
+Marked, drawn (USFWS refuge layer, the outlines the land file already draws):
+- Bogue Chitto NWR: deer, turkey, squirrel/rabbit/quail (`deer`, `turkey`, `small`). 50 CFR 32.43(a)(3)(viii): "We describe the dates for turkey hunts and deer general gun hunts, youth hunts, and veterans hunts in the refuge user brochure"; (a)(2)(vii): "We prohibit upland game hunting on days corresponding with refuge deer gun and primitive firearm hunts"; (a)(2)(i) dogs for rabbit and squirrel "on specific dates listed in the refuge hunt brochure". Brochure not on disk.
+- Coldwater River NWR: deer. 32.43(b)(3)(v) "the opening of archery season on the refuge"; (b)(3)(iv) "general gun and primitive weapon hunts". (The weakest of the five: the paragraph implies refuge hunts without saying their dates are its own.)
+- Dahomey NWR: deer. 32.43(c)(3)(iv) "up to 7 days prior to the hunt ... within 7 days after the refuge's deer season closes".
+- Sam D. Hamilton Noxubee NWR: deer. 32.43(j)(3)(vi) "7 days prior to the hunt ... after the refuge's deer season closes".
+- Tallahatchie River NWR: deer. 32.43(l)(3)(v) "7 days prior to the hunt ... after the refuge's deer season closes".
+
+Marked, undrawn (MDWFP's WMA layer returns no geometry, 6d), in words:
+- Every WMA: deer, turkey, small game. Rule 9.1 C ([R91] p.1): "Season opening and closing days on wildlife management areas ... shall still be set by the Commission ... and as set forth elsewhere in these rules"; each WMA rule 1.7-1.48 in [P2] carries its own season table (e.g. Canal Section, Rule 1.7, PDF p.16-17: "TURKEY - PERMIT ONLY March 15 - March 31", rabbit "Saturday nearest Oct. 15 - Feb. 28").
+- Waterfowl by draw only, "See application for hunt dates": Mahannah (Rule 1.12, PDF p.34), Trim Cane (1.30, p.87), Harvey Moss Unit 2 (1.32, p.94), Muscadine Farms (1.34, p.97), Howard Miller (1.38, p.108), Charlie Capps (1.40, p.113), Billy Deviney (1.41, p.116). Phil Bryant's Backwoods unit draw was already in the words.
+
+Left as words or unmarked:
+- Every WMA stays words (no geometry served).
+- Noxubee turkey: the refuge opens turkey (32.43(j)(3)) but no date language for it is on disk; keeps the statewide claim. Its refuge brochure would settle it.
+- Small game on Coldwater River, Dahomey, Tallahatchie River and Noxubee: no date language in 32.43; statewide claim kept.
+- The eight refuges the app does not draw (Hillside, Holt Collier, Mathews Brake, Morgan Brake, Panther Swamp, St. Catherine Creek, Theodore Roosevelt, Yazoo) and Grand Bay: not drawn (no own hours), not marked.
+- No standing closure added.

@@ -362,3 +362,35 @@ The owner saved the agency page "Frequently Asked Questions About Fall 2026 Regu
 ## 14. Corps of Engineers notice, second search (2026-12-07)
 
 Still not found. A second web search returned the agency's FAQ and changes pages and news coverage of the September change, but no Corps of Engineers release. The Corps extension therefore still rests on the agency's own statement alone (ruling KS11).
+
+## Own-dates marking 2026-12-08
+
+Ruling on "depth" (owner, 2026-12-08): land whose own season dates have not been read for this season claims no season there and says so (`ownDates: true`). Light read of the 2026-27 booklet's public-land pages (hand/Kansas Hunting Furharvesting Regulations Summary Fall 2026Spring 2027.pdf, pp. 7-16) and the 115-8-1(f) document (hand/11581 Reference Document, April 29, 2021). No dates modelled. Booklet p. 7: "CLOSED TO ALL HUNTING: Properties so described could be open to special hunts."
+
+Marked, drawn (KDWPT_Wildlife_Areas layer and the USFWS refuge layer, outlines the land file already fetches):
+- Brzon WA, every game: "Area open to hunting by special hunt permit Oct. 1-March 1. Area open to hunting without special permit March 2-Sept. 30. Novice/Mentor only dove hunting Sept. 1-15." (p. 8)
+- Gurley Salt Marsh, every game: "Open to hunting by special hunt permit." (p. 8)
+- Benedictine Bottoms WA (layer: "Bennedectine Bottoms Wildlife Area"), every game: "Hunting by special permit Oct. 1-March 31; application deadline July 15." (p. 9)
+- Buck Creek WA, every game: "All other hunts are available through the Special Hunts program." (p. 10; layer Access_Res "Special Hunts Only")
+- Grand Osage WA, every game: "Access requires admission through Great Plains Industrial Park and permitted through KDWP special permits only." (p. 14; layer "By special hunt application for all species except doves"). Newly drawn (the nonresident-close land leaves it out).
+- Kaw River WA (Kansas River WA), every game but dove: Fitzgerald tract "This is a youth hunting area. Dove hunting uses the same electronic check-in system ... All other hunts are available through the Special Hunts program"; MacVicar tract the same (p. 10). The tracts are on no layer: the whole Kaw River WA carries it, with the tracts named (the Urish tract has no such line).
+- Saline SFL, ducks, geese, teal and the light goose order: "Special waterfowl hunts only. ... Closed to all access except by special hunt permit Oct. 1- March 3. Special hunt only (waterfowl)." (p. 9). Newly drawn (layer Hunt_Acc "No").
+- Marais des Cygnes NWR, deer and turkey: "Special Hunts drawing for archery deer and spring turkey hunting. No firearm deer hunting during firearm deer season." (p. 16; the text sits at the top of the third column and continues the refuge's entry, which ends the second column; 50 CFR 32.35(c)(3)(i) "a State-issued refuge access permit to hunt deer and spring turkey").
+- Quivira NWR, deer: "Deer hunting is allowed on the Refuge under a limited-draw system. Permits are administered through the Special Hunts program" (p. 16; 32.35(d)(3)).
+
+Marked, undrawn (words on all seventeen rules):
+- Pottawatomie SFL No. 2: "Open to hunting by special permit. Closed to all other hunting." (p. 11). Not a feature of the wildlife areas layer (only No. 1 is).
+- Sand Hills State Park: "Hunting only by special permit only. Deer hunting by permit." (p. 14). Not in the Kansas Public Land layer's state parks.
+
+Standing closures added:
+- Saline SFL, every game but the special waterfowl hunts: booklet p. 9 (above) and 115-8-1(f) document VII "Closed to All Hunting ... Saline SFL".
+- Pratt Backwaters, every game: 115-8-1(f) document VII "Closed to All Hunting ... Pratt Backwater". The layer marks it Hunt_Acc "Yes"; the adopted document is the stricter (S1).
+
+Left as words or unmarked, for later:
+- Kirwin NWR: not marked. The p. 16 "limited-draw" sentence belongs to Quivira (third column), not Kirwin; Kirwin is "Deer hunting restricted to archery only" with a refuge-issued self-clearing permit (32.35(b)).
+- Kanopolis Reservoir: not marked; its entry sets only equipment ("Archery/shotshell hunting only on wildlife area downstream of the dam").
+- Flint Hills NWR, p. 16: "No furbearer or coyote hunting or trapping." The app opens furbearers and coyote there 30 minutes before sunrise to sunset under 50 CFR 32.35(a). Not changed here: for a person (S1 would show it closed).
+- 115-8-1(f) document VII areas closed to all hunting that no layer the land file reads carries: Big Basin Prairie Preserve, Ford SFL, Kiowa SFL, Osawatomie Dam Fishing Area, Pillsbury Crossing WA, Rocky Ford Fishing Area, Maxwell Wildlife Refuge, Montgomery SFL, Neosho SFL (Pottawatomie SFL No. 2 is in the words above).
+- Refuge parts open by permit only on set dates, on no layer: Jamestown and Lovewell (Oct. 1-Mar. 1), Norton and Webster (Nov. 1-Jan. 31), Smoky Hill and Wilson (Sept. 1-Jan. 31), Ottawa SFL, Cedar Bluff "Special Hunts available for select areas", Cheyenne Bottoms "Pools 5 and 1C maybe open for special seasons" (pp. 8-11).
+- Richard B. Hanger WA: special permit for all activities (document IX); the layer says youth, disabled and veterans only (B17 words, not dates).
+- Follow-up 2026-12-08 (integrator, S1): Flint Hills NWR now shows coyote, furbearers and bobcat closed (ks-flint-fur-closed, huntDays [] on the refuge outline; the refuge left ks-nwr-fur). Booklet p. 16 "No furbearer or coyote hunting or trapping" is stricter than 50 CFR 32.35(a); bobcat is read as covered because K.S.A. 32-701(e) lists it as a "furbearing animal". Marais des Cygnes unchanged.
