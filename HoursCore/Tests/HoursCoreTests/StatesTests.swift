@@ -434,8 +434,10 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(sd.settings.map(\.id), ["clock"]); XCTAssertEqual(ne.settings.map(\.id), ["clock"])
         XCTAssertEqual(ne.settings[0].title, "Cherry County clock"); XCTAssertEqual(ne.settings[0].options.map(\.id), ["CT", "MT"]); XCTAssertEqual(ne.settings[0].fallback, "CT")
         XCTAssertEqual(mo.settings[0].fallback, "public"); XCTAssertTrue(mo.settings[0].detail.contains("Spring turkey"))
-        XCTAssertTrue(Rulebook.states["OH"]!.settings.isEmpty); XCTAssertTrue(pa.settings.isEmpty)
-        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE"])
+        XCTAssertTrue(Rulebook.states["OH"]!.settings.isEmpty)
+        // Pennsylvania asks two (season audit, Dec. 2026): the September goose exception area and the fall turkey WMU group, each stricter answer first
+        XCTAssertEqual(Set(pa.settings.map(\.id)), ["answer.goosearea", "answer.turkeywmu"])
+        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE", "PA"])
         var t = Spot(lat: 44.52, lon: -89.57)   // set from anywhere: the settings are the state's, not the spot's
         XCTAssertTrue(t.customizedStates.isEmpty)
         t.set("private", for: mo.settings[0], in: "MO"); t.set("MT", for: ne.settings[0], in: "NE")

@@ -600,3 +600,8 @@ A recheck of the first fix-up gave five findings. Each fact was re-read on its p
 3. **Hog hours.** NOT FIXED as asked for Bond Swamp: its listing (printed p. 56) prints no hours for hogs. The "Hogs may be taken during daylight hours only" lines in the guide are the Chattahoochee and Oconee national forests' (PDF pp. 58-59), not Bond Swamp's, and 50 CFR 32.29(c)(1)(ii) gives none either. Words now say hog follows the hours of the hunt it rides with, for Bond Swamp, Okefenokee, Piedmont, Blackbeard Island, Wassaw, Harris Neck and Eufaula (Savannah already carries daylight hours).
 4. **Eufaula Dec. 5.** A Saturday inside the falconry-only duck span (Nov. 30-Dec. 6, guide p. 17 falconry rows). Left open; the deer words say the Saturday ban was read to cover the gun and goose seasons and not the falconry-only days, and that closing it would also be consistent. Listed for a person to decide.
 5. **Guide page.** Piedmont's listing is on printed p. 57 (PDF p. 59); Bond Swamp's and Eufaula's are on printed p. 56 (PDF p. 58). The comments in GA.js and GA.mjs that cited p. 56 for Piedmont now say p. 57.
+
+
+## Season audit fixes 2026-12-09
+
+- `turkey`: guide p. 16 confirmed (private land Mar. 27-May 15; WMAs, VPAs, national forest Apr. 3-May 15). WMAs and VPAs were already drawn with site rule `ga-turkey-wma` (shut before Apr. 3), so the finding was partly wrong on the page. National forest outside WMAs has no boundary layer: bold words added to the turkey note (Mar. 20-21 and Mar. 27-Apr. 2 closed there). No data opened.

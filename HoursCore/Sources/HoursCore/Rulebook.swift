@@ -224,7 +224,8 @@ struct SeasonBy: Decodable, Hashable, Sendable {
         exceptCounties = try c.decodeIfPresent([String].self, forKey: .exceptCounties)
         zone = try c.decodeIfPresent([String].self, forKey: .zone)
         exceptZone = try c.decodeIfPresent([String].self, forKey: .exceptZone)
-        if let one = try? c.decode([Int].self, forKey: .season) { season = [one] } else { season = try c.decode([[Int]].self, forKey: .season) }
+        // `[]` is an empty list of spans (no season here: the web's inSeason is false), not one span with no dates
+        if let one = try? c.decode([Int].self, forKey: .season) { season = one.isEmpty ? [] : [one] } else { season = try c.decode([[Int]].self, forKey: .season) }
     }
 }
 
@@ -279,7 +280,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         wi = try c.decodeIfPresent(String.self, forKey: .wi)
         open = try c.decodeIfPresent(Bound.self, forKey: .open)
         close = try c.decodeIfPresent(Bound.self, forKey: .close)
-        if let one = try? c.decode([Int].self, forKey: .season) { season = [one] }
+        if let one = try? c.decode([Int].self, forKey: .season) { season = one.isEmpty ? [] : [one] }
         else { season = try c.decodeIfPresent([[Int]].self, forKey: .season) }
         seasonBy = try c.decodeIfPresent([SeasonBy].self, forKey: .seasonBy)
         isNone = try c.decodeIfPresent(Bool.self, forKey: .none) ?? false

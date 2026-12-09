@@ -258,3 +258,9 @@ I found no other hours rule in RCSA 26-66-1 to -15, 26-86a-1 to -12, 26-48a-1 to
 - MDC deer lottery areas 58, 64, 66, 67 ([G26] p. 33-34, footnote "^": "No access during Junior Hunter Training Days. Harvest of coyotes and foxes prohibited. Sunday hunting is prohibited."): **not in the DEEP layer**. Its `Deer_lot_num` field holds 26, 28, 51A, 56, 60, 62, 63, 68 and 69 only (queried 2026-12-08). Stays words.
 - Westport ([G26] p. 12, no hunting in the town): DEEP's Areas_Closed_to_Hunting layer (385 polygons, queried 2026-12-08 for geometry only) has no polygon at Westport's centre. No town layer. Stays words.
 - Great Meadows Unit: no refuge brochure on disk; the area list notes ("At the Great Meadows Unit, waterfowl may be hunted on Tuesday, Wednesday, and Saturday during the regular state season") name no zone. Unchanged.
+
+## Season audit fixes 2026-12-09
+
+- `waterfowl`: new question `goose` (no official layer: the DEEP goose-zone layer holds no shapes). First answer NAP-H unit north of I-95 closes Jan. 10-Feb. 13 (ducks, Canada, snow goose and brant end Jan. 9; snow goose returns Feb. 16); second, NAP-H south of I-95 west of the Quinnipiac, closes Jan. 20-Feb. 13 (ducks and brant end Jan. 19); third, everything else (AP, AFRP, south east of the Quinnipiac) stays open to Feb. 13. Source: migratory guide 2026-27 pp. 8-11 season table and footnotes E-H.
+- `earlygoose`: new question `gzone`, South first: Sept. 1-14 closed in the South Zone (opens Sept. 15), open in the North Zone. Source: same table.
+- `crow`: NOT opened. RCSA 26-66-4(h) reads "through the last Saturday in March" (Mar. 27, 2027), but the 2026 and 2027 guides print Mar. 20; the two conflict, S1 keeps the earlier date. The note now says so.

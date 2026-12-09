@@ -490,3 +490,8 @@ The owner saved DEM's Ring-Necked Pheasant page and its Rules & Regulations inde
 **Result:** agrees with the sheet and adds nothing on the noon closure.
 
 File: `RI/live/RI04-2025-26_20Pheasant_20Program_20Report.pdf` (10 pp., created 2026-05-14). "Legal hunting hours are sunrise to sunset." Matches § 9.12(A). The report gives the 2025-26 season (Oct. 18, 2025 – Feb. 28, 2026; stocking Oct. 18 – Dec. 27) and the 2026-27 stocking locations. It says nothing about closing management areas at noon on stocking days (searched "noon", "clos", weekday names: no hits). That is consistent with ruling RI3: the closure is in the regulation as a discretion, and no agency page or report says it is being used.
+
+
+## Season audit fixes 2026-12-09
+
+- snow goose and brant: the bind-in table, the guide (two places) all print Oct. 14-Jan. 24 and Dec. 26-Jan. 24; the regulation's day count (9.11(C), (E)) would give Oct. 13 and Dec. 25. The page already shows the published, stricter dates. No change; open question 5 settled on the published dates.

@@ -408,3 +408,8 @@ An independent checker read the refuge-brochure pass against the sources on disk
 7. Sunk Lake Natural Area (undrawn). Lower Hatchie brochure: "The seasons and bag limits for small game are the same as listed in this brochure for Lower Hatchie NWR." The words now say Lower Hatchie's Dec. 19 closure and the Friday and Saturday night raccoon closures hold there.
 
 Land: TN.py's county labels for Tennessee NWR ("Henry, Benton, Decatur, Humphreys") and Reelfoot NWR ("Obion, Lake") were set to what the TN.json on disk already carried, so the rerun changes no existing site; by the Census file Reelfoot NWR is 99.5% Obion, 0.5% Lake.
+
+
+## Season audit fixes 2026-12-09
+
+- `crane`: proclamation 26-08 sec. II confirmed (closed in the Southeast Crane Zone for the 3 days before the third Monday of January = Jan. 15-17, 2027; tags valid statewide). No zone layer, so a question `cranezone` (first answer: in the Southeast Crane Zone, stricter) with a closed adjust Jan. 15-17 when `se`; the other answer opens the days.

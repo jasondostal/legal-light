@@ -394,3 +394,8 @@ Unit pages of the 2026-27 Map Booklet [MB] (image pages, rendered and read by ey
 - GIS check: the HPMMU polygon lies inside the Western goose zone (outside share 2e-6 of its area, edge noise).
 - Unit pages re-read by eye 2026-12-08 for the minor birds: Alazan Bayou Blount p. 107 [78] ("Rail and Gallinules", "Snipe", "Woodcock"; no cranes); Old River Tract p. 108 [79] (same); North Toledo Bend p. 112 [83] ("Snipe", "Rail, and Gallinule", "Woodcock"; no cranes); Old Sabine Bottom p. 113 [84] ("Woodcock and Snipe"; no rails, gallinules or cranes).
 - Per the booklet p. 13 [x] rule, each unit is closed to the parts its box does not list; "waterfowl" in a box is read as ducks, coots, mergansers and geese. Cranes are listed only on Justin Hurst and Mad Island. Sea Rim lists no geese. Ray Roberts and Big Lake Bottom list gallinules but not rails (said in words on the rails pick). Richland Creek: snipe Feb. 1-21 only.
+
+
+## Season audit fixes 2026-12-09
+
+- `goose`: not a duplicate key. The two Eastern Zone entries differ (first excludes the South duck zone, second is Eastern goose zone inside it and adds Oct. 31-Nov. 1); first match wins, so each duck/goose zone pair takes one entry and the spans are right. Comment added in the rule and checks for all five pairs.

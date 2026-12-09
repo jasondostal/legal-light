@@ -637,3 +637,15 @@ Sources re-read on the page: guide p. 22 and p. 31, the DWR migratory bird page 
 - **Grouped picks left.** `waterfowl` (ducks, mergansers, coots, geese, brant, swan: open on days when only some are, words in the note), `small` (squirrel from Sept. 5, rabbit from Oct. 31, June squirrel only), `deer` (deer and elk), `turkey` and `fallturkey` (county groups), `nohours`. `waterfowl` and `small` carry "in season here means some of this game is open" words; the deer, turkey and furbearer notes name the elk lottery, the county groups and the species differences.
 
 For a person to decide: the I-95 line as a road zone (X32; grouse and teal now use questions); Lake Orange and Dick Cross area pages (DWR); a gallinule and moorhen split from rails (to open them on Mackay Island); James River WMA woodcock day limit.
+
+
+## Season audit fixes 2026-12-09
+
+- `houndtraining`: guide p. 10 table confirmed. `seasonBy` by county in eight groups (Nov. 14-22, 14-26, 14-28, Nov. 30-Dec. 19 no Sundays, Aug. 1-Sept. 26 as listed); 18 counties listed Closed get a closed adjust all year; Campbell, Pittsylvania, Grayson, Roanoke, Smyth and Washington are split by lines no layer draws and claim no season (words). Unlisted cities claim none. Cavalier WMA Aug. 8-22 in words.
+
+### houndtraining recheck (appended 2026-12-09)
+
+- Six split counties (Campbell, Pittsylvania, Grayson, Roanoke, Smyth, Washington): a question `houndline`, closed part first, worded from the guide's p. 10 line descriptions. The open part takes its group's dates (Campbell and Pittsylvania Nov. 14-28; the other four Aug. 1-Sept. 26); the closed part is a closed `adjust` with `when: 'closed'`. The question is shown wherever the rule is shown (the page has no per-county question), so it names the six counties in its label.
+- Smyth: the guide's open line (east of Rt. 16 AND north of I-81) is narrower than 4VAC15-50-120 A (closed only southeast of I-81 AND west of Rt. 16, the same as the guide's Closed line). The stricter reading (S1) is used.
+- Cities and Arlington: the table and 4VAC15-50-120 name counties and only the cities of Chesapeake, Suffolk and Virginia Beach, so no other city or Arlington has a season. The `seasonBy` ends with `{ season: [] }`; the engine reads an empty list as in season false (warning shown), checked.
+- Cavalier WMA (Aug. 8-22) is not in the drawn WMA land (no DWR layer pulled for it, no downloads allowed), so the rule note says it in bold.

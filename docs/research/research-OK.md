@@ -317,3 +317,8 @@ Read from the saved sources only (special-area entries = `ODWC_special-area-regs
 - 50 CFR 32.55(f)(2)(iv) Sequoyah: "The east portion of the Sandtown Bottom Unit and the portion of Robert S. Kerr Reservoir, from Tuff boat ramp to the confluence of Vian Creek, are designated as a waterfowl sanctuary that we close to all entry ... from September 1 through March 31."
 - OAC 800:25-5-95: "Species which may be hunted on Sooner Lake are all legal waterfowl (ducks and geese) and coots".
 - Derived: "the first nine days of deer gun season" = Nov. 21-29, 2026 from the published Nov. 21-Dec. 6 deer gun season; no source on disk prints Nov. 21-29 as that span.
+
+
+## Season audit fixes 2026-12-09
+
+- fall gun turkey: guide p. 42 confirmed (13 counties closed to fall gun; archery Oct. 1-Jan. 15 statewide). Archery is open in those counties, so no day shown in season is closed; no season change. The 13 counties are now named in bold in the note.

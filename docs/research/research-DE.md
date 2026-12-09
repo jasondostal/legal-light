@@ -300,3 +300,8 @@ Read from the area maps on disk (`wamap-*.pdf`, "Effective July 1, 2026 – June
 - Assawoman September goose: "Resident goose hunting is available at the Assawoman Wildlife Area from a field blind on the Muddy Neck Tract south of Double Bridges Road. A hunter-facilitated drawing will occur two hours before sunrise on Mondays and Thursdays during the early season." [DNREC migratory page].
 - Sunday on wildlife areas: "It shall be unlawful for any person to discharge any firearm on lands or waters administered by the Division on Sunday, except in areas designated by the Director or with a permit from the Director." [ADMIN] 8.3.4.3. DNREC Sunday page: "All state wildlife areas are open for Sunday hunting during archery/crossbow deer hunting seasons. Portions of the wildlife areas listed below are closed to Sunday deer hunting using firearms on all or certain Sundays." "Specific Sunday waterfowl and gamebird hunting information for each wildlife area is included on the state wildlife area maps." The layer's SUN_HUNT attribute gives each tract "Sunday Firearm Hunting OPEN", "OPEN except Oct. Antlerless" or "CLOSED".
 - 2026-27 dates used with these: October antlerless Oct. 2-4, 23-25, 30-31 (Sundays Oct. 4 and 25); December antlerless Dec. 12-20; January general firearm Jan. 16-24; late dove Nov. 23-29 and Dec. 7-Jan. 31; teal Sept. 5-13 (sheet section 5).
+
+
+## Season audit fixes 2026-12-09
+
+- `crow`: ruling (DE.md) follows the guide (July 3-Mar. 26, June 24-27). Not plain against the regulation's formula (4th Friday of June to last Sunday of March: June 26, 2026-Mar. 28, 2027; June 25, 2027), so the guide stays; the formula dates are now in bold words in the note.

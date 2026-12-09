@@ -287,3 +287,8 @@ I searched for "sunrise", "sunset", "shooting hours", "legal hours", "hunting ho
 5. **Season nuance, not hours.** 5 AAC 85.065(a)(4)(C) gives Canada and cackling geese "Unit 8 (Semidi Islands) No open season". The Kodiak row in section 5 lists geese Oct. 8–Jan. 22 without this carve-out.
 6. **Clock items that are not hunting hours** (for completeness): the Round Island "9:00 a.m." permit check-in (5 AAC 92.066), the Little Susitna PUF "hours of activity" (5 AAC 95.515), permit pickup times such as "8 a.m." at ADF&G Bethel ([HR] p. 98), and Kenai NWR campground quiet hours (50 CFR 36.39).
 7. **Confirmed absences.** There is no Sunday rule for Alaska (50 CFR 20.100(c) lists seven Atlantic Flyway states only). Alaska selected no extended falconry season, even though [MEMO] p. 27 allows one (Sept. 1–Mar. 10); "General hunting regulations, including seasons and hunting hours, apply to falconry". No ADF&G emergency order touching migratory hours appears on the current wildlife EO listing (listing scanned, individual EOs not opened).
+
+
+## Season audit fixes 2026-12-09
+
+- `waterfowl` Unimak: finding wrong on the page. The Unit 10 entry is keyed on Aleutians West only, so Unimak (Aleutians East) claims no season and the note gives its Gulf Coast dates; Aleutians East spots have a check (no season claimed). No change. Open limit: Akutan and Akun, also Aleutians East, claim none either.
