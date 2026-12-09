@@ -353,3 +353,39 @@ Decided by S1 (stricter reading) and P-1 #100.C.3 ("Hunting will be allowed in a
 - **F5** The deer words say the five small-game parks open deer and elk only (no bear, lion, pronghorn or moose).
 - **F7 words.** Sweitzer: double period fixed; reservation hours conflict stated (W-5 #504.I.2.k.3: reservations 5:00 a.m.-12:00 p.m., not needed 1:00 p.m. to sunset; P-1 41.c: "valid until sunrise"). Crawford "Sept. 8" labelled calculated in the dove and fallturkey words. State note: 100-yard limit "unless posted otherwise" (106.A.1.d); trapping needs CPW prior authorization (106.A.1.f). Grammar "Vega and Mueller State Parks are" (and the other plural park lists).
 - **Not done:** drawing the undrawn parks (needs a layer download); listed for the owner.
+
+## Zones from Census roads 2026-12-09
+
+Ruling X32 (CPW publishes no zone layer). Built in `ducktyping/scripts/shooting-hours-land/CO.py` from the U.S. Census TIGER 2023 primary and secondary roads (`tl_2023_08_prisecroads`) and the Census 1:500,000 county file, both on disk; no download, no GIS request. Text read in `CO/ccr-2-406-5-eff-2026-05-01.pdf` (2 CCR 406-5, Ch. W-5).
+
+### Lines built
+
+- **I-25, Wyoming line to New Mexico line.** TIGER name set `I- 25` (every edge on the route also carries the US routes that share the pavement: US 87, 85, 6, 24, 50, 160). Endpoints: the northernmost `I- 25` node (-104.906648, 40.998210) and the southernmost (-104.480445, 36.993861). One leg, 480.7 km, **off_km 0.029** (two interchange stubs: about 10 m at US 24/Cimarron St in Colorado Springs, 20 m at US 160/Goddard Ave in Trinidad).
+- **I-70, I-25 to the Kansas line.** Name set `I- 70` (shared with US 6, 85, 36, 40, 287, 24). Endpoints: the I-25/I-70 interchange in Denver (-104.989195, 39.780043, a node on both) and the easternmost `I- 70` node (-102.048679, 39.329552). One leg, 282.5 km, **off_km 0.000**.
+- Stored outline: simplified at 0.0002 degrees and four decimals; the stored edge strays at most 25 m (I-25) and 23 m (I-70) from the routed road, median 5 m.
+
+### Zones drawn
+
+- `co_duck` **Northeast**: "Central Flyway Northeast Zone – All areas east of Interstate 25 and north of Interstate 70." (#511.A; #513.A the same words). The piece of the state east of I-25 and north of I-70 (none of the four Southeast counties lies in it).
+- `co_duck` **Southeast**: "Central Flyway Southeast Zone – All areas east of Interstate 25 and south of Interstate 70, and all of El Paso, Pueblo, Huerfano and Las Animas Counties." (#511.B; #513.B). The piece east of I-25 and south of I-70, joined with the four counties from the Census county file.
+- `co_i25` **East** and **West**: the two sides of I-25, for "Central Flyway – All areas east of I-25" (#516.A, the light goose conservation order); also shown beside fall turkey and upland (pheasant), whose I-25 splits stay words.
+
+Proof places (Census 2023 gazetteer internal points; `check_sides`, 112 place checks; each in a county the line does not enter, asserted, or in one of the four counties #511.B names whole):
+- Northeast, inside: Julesburg (Sedgwick), Holyoke (Phillips), Sterling (Logan), Akron and Cope (Washington; Cope 31 km from I-70), Fort Morgan and Brush (Morgan), Wray (Yuma).
+- Southeast, inside: Ordway (Crowley), La Junta (Otero), Eads (Kiowa), Cheyenne Wells and Kit Carson (Cheyenne; 40-45 km from I-70), Lamar (Prowers), Springfield (Baca), Las Animas (Bent); by the four-county words, west of I-25 and close to it: Palmer Lake (3.7 km) and Manitou Springs (El Paso), Colorado City (2.1 km), Rye and Pueblo West (Pueblo), La Veta (Huerfano), Aguilar (Las Animas, 2.2 km). Elizabeth, Kiowa and Simla (Elbert, wholly east of I-25; 25-34 km south of I-70, which crosses only the county's northeast corner).
+- Outside both, west of I-25: Edgewater (3.8 km from I-25) and Wheat Ridge (Jefferson), Lafayette and Longmont (Boulder), Woodland Park (Teller), Cañon City (Fremont), Westcliffe (Custer), San Luis (Costilla), Grand Junction (Mesa).
+- East of I-25: the Northeast and Southeast places above, Limon (Lincoln) and the Elbert towns.
+- Asserted too: every county #512.A-C names (North Park, South Park, San Luis Valley, and the five split counties) lies wholly west of I-25, so east of I-25 is all Balance of Central Flyway for geese (#512.D).
+
+### Rules wired
+
+- `waterfowl`: zone `tell`s for the youth, veteran and active military days, Northeast Oct. 10-11 and Southeast Oct. 17-18, 2026 (#513.A.1, B.1; who may hunt, #513.F, G). The bag is ducks, mergansers, coots and dark goose; crane (#506), rails and snipe stay open to everyone, and the tell says so. No season is claimed: the pick groups ducks, geese, teal, crane, rails and snipe, whose seasons differ (a union would run Sept. 1-Feb. 14 in both zones and say nothing about the zones). Words added on the zone line.
+- `lightgoose`: `seasonBy` East of I-25 Oct. 31, 2026-Apr. 30, 2027 (#512.D.1.b "Light goose: October 31, 2026 – February 14, 2027", then #516.A.1.a "February 15 – April 30, 2027"; contiguous); Southeast Zone west of I-25 (the four counties) Oct. 31-Feb. 14. The order's 30-minutes-after-sunset close now holds only east of I-25 (it was statewide); west of I-25, and wherever the side is not known, Feb. 15-Apr. 30 shows **closed** (no light goose season is open west of I-25 then: #512.A-F end by Feb. 14). Words added on the zone line.
+
+### Left as words, and why
+
+- **Mountain/Foothills, Pacific Flyway Western and Eastern duck zones** (#511.C-E, #513.C-E): bounded by the Continental Divide (not a road); the Eastern Zone also by GMUs 521, 53 and 63 and Moffat County Rd 29 (the road file has only a 2.3 km piece named `Co Rd 29` there, on the Routt County side of the line). Their seasons and youth days (Sept. 26-27, Oct. 24-25) stay in the note.
+- **Goose zones** (#512.A-F): North Park, South Park and San Luis Valley are counties plus Divide splits; Balance of Central Flyway and the Pacific zones follow the Divide. The waterfowl pick claims no season anyway.
+- **September teal** (#514, "Lake and Chaffee counties and all areas east of I-25"): part of the grouped waterfowl pick; words. **Sandhill crane** (#506, east of the Divide): words.
+- **Fall turkey** (W-3 #322: Sept. 1-Oct. 4 west of I-25 and in GMU 140, to Oct. 23 east of I-25; late private-land season in GMUs 112, 113): GMUs are not in the road file, so no season claimed; the I-25 side shows on the map. **Pheasant** (Nov. 14-Jan. 31 east of I-25, to Jan. 3 west): part of the grouped upland pick; words.
+- **Ovid-Julesburg goose corridor** (#504.I.4.e: US 138, US 385, I-76 and Sedgwick County Road 29): Sedgwick County Road 29 is not in the road file (the road file's `Co Rd 29` pieces lie in Weld, Morgan and Routt counties); stays an undrawn site rule. **Jumbo Reservoir goose closure**: county roads only; words.

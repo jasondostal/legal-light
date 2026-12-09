@@ -399,3 +399,112 @@ Unit pages of the 2026-27 Map Booklet [MB] (image pages, rendered and read by ey
 ## Season audit fixes 2026-12-09
 
 - `goose`: not a duplicate key. The two Eastern Zone entries differ (first excludes the South duck zone, second is Eastern goose zone inside it and adds Oct. 31-Nov. 1); first match wins, so each duck/goose zone pair takes one entry and the spans are right. Comment added in the rule and checks for all five pairs.
+
+
+## Zones from Census roads 2026-12-09
+
+Ruling X32: the dove, sandhill crane and turkey zones follow highways and TPWD publishes no layer for them in this pass, so they are built in `scripts/shooting-hours-land/TX.py` from the 2023 Census TIGER primary and secondary roads (`shooting_hours_roads.py`, `Roads('48')`), along the routes the 2026-27 rules name, the way Wisconsin's duck line was built. No line was traced by hand. Every road leg is asserted to run within 0.3 km of the named roads (`off_km`, the share of the route on roads of other names). A stretch the road file lacks is not drawn: it is joined straight only to close the cut, and the land around it is left out of every zone of that layer (a pocket), so the page claims nothing there. The sides are closed through points off the state (Mexico, the Gulf, the next state) and clipped to the Census county land (which counts the bays as land). Layers: `tx_dove`, `tx_crane`, `tx_turkey`, simplified at 0.0003 degrees.
+
+Proof: `check_sides` on Census 2023 gazetteer place points (internal points), each 1.5 km or more from its layer's lines and each in exactly its own zone. Cross-check against TPWD's own layers where the text names the same roads: US 90 Del Rio to Loop 1604 lies median 2 m (99% within 30 m, max 58 m) from the TPWD duck North/South line; I-10 Loop 1604 to Louisiana median 13 m (p99 33 m, max 108 m); the US 81 / US 287 / I-35W / I-35 line from the Red River to Laredo median 13 m (p99 43 m, max 147 m) from the TPWD goose line, and the land west of it differs from TPWD's Western goose zone by 0.010 of 41.1 square degrees.
+
+### Dove, 31 TAC 65.314(a)
+
+Text, North Zone: "north of a line beginning at the International Bridge south of Fort Hancock; thence north along FM 1088 to State Highway 20; thence west along State Highway 20 to State Highway 148; thence north along State Highway 148 to Interstate Highway 10 at Fort Hancock; thence east along Interstate Highway 10 to Interstate Highway 20; thence northeast along Interstate Highway 20 to Interstate Highway 30 at Fort Worth; thence northeast along Interstate Highway 30 to the Texas-Arkansas state line." South Zone: "south of a line beginning at the International Toll Bridge in Del Rio; thence northeast along U.S. Highway 277 Spur to U.S. Highway 90 in Del Rio; thence east along U.S. Highway 90 to State Loop 1604; thence following Loop 1604 south and east to Interstate Highway 10; thence east along Interstate Highway 10 to the Texas-Louisiana State Line." Central Zone: between. Seasons: North Sept. 1-Nov. 8 and Dec. 18-Jan. 7; Central Sept. 1-Oct. 25 and Dec. 11-Jan. 14; South Sept. 1-Oct. 25 and Dec. 18-Jan. 21.
+
+| Line | Leg (TIGER names) | off_km | km |
+|---|---|---|---|
+| North | Rio Grande south of Fort Hancock (31.2739 N, 105.8557 W) to I-10 at Fort Hancock: FM 1088, SH 20, SH 148 | NOT DRAWN (FM 1088 and this SH 148 not in the file; the only SH 148 is in North Texas) | 3.6 straight |
+| North | I- 10 east to I- 20 | 0.0 | 182.6 |
+| North | I- 20 northeast to I- 30 at Fort Worth | 0.0 | 681.4 |
+| North | I- 30 to the Arkansas line (33.4704 N, 94.0432 W; 0.00 km from it) | 0.0 | 365.9 |
+| South | Del Rio bridge (29.3268 N, 100.9276 W; where Spr 239 meets the river) to US 90 (29.3658 N, 100.8979 W): "U.S. Highway 277 Spur" | NOT DRAWN (no road of that name in the file) | 5.17 straight |
+| South | US Hwy 90 (and its directional names) east to State Loop 1604 | 0.0 | 219.2 |
+| South | Loop 1604 south (its south arc) | 0.0 | 35.4 |
+| South | Loop 1604 east to I- 10 | 0.0 | 45.5 |
+| South | I- 10 east to the Louisiana line (30.1273 N, 93.7014 W; 0.01 km) | 0.01 | 463.9 |
+
+Pockets (no dove zone, no claim): 2.5 km round the Del Rio bridge, the US 90 node and the straight between them; 3 km round the river point, Fort Hancock and the I-10 node there.
+
+Proof places: North Zone El Paso, Fabens, Dell City, Monahans, Midland, Ranger, Mineral Wells, Haltom City, Irving, Garland, Sherman, Mount Vernon, Amarillo; Central Zone Balmorhea, Abilene, Stephenville, Arlington, Emory, Tyler, Leakey, Bandera, Converse, Luling, Hempstead, Lufkin; South Zone Laughlin AFB, Uvalde Estates, LaCoste, Poteet, Pleasanton, St. Hedwig, Floresville, Fannett, Anahuac, Wharton, Victoria, Eagle Pass, Galveston. (Seguin and Sulphur Springs were dropped: their Census points lie on the far side of, or within 1.5 km of, the interstate through them.)
+
+### Sandhill crane, 31 TAC 65.318(a)
+
+Text, Zone A: "west of a line beginning at the international toll bridge at Laredo, thence northeast along U.S. Highway 81 to its junction with Interstate Highway 35 in Laredo, thence north along Interstate Highway 35 to its junction with Interstate Highway 10 in San Antonio, thence northwest along Interstate Highway 10 to its junction with U.S. Highway 83 at Junction, thence north along U.S. Highway 83 to its junction with U.S. Highway 62, 16 miles north of Childress, thence east along U.S. Highway 62 to the Texas-Oklahoma state line." Zone B: "the junction of U.S. Highway 81 and the Texas-Oklahoma state line, thence southeast along U.S. Highway 81 to its junction with U.S. Highway 287 in Montague County, thence southeast along U.S. Highway 287 to its junction with Interstate Highway 35W in Fort Worth, thence southwest along Interstate Highway 35 to its junction with Interstate Highway 10 in San Antonio", then the Zone A line. Zone C: the remainder. Closed area (A): east and north of the same line "... to its junction with U.S. Highway 290 East in Austin, thence east along U.S. Highway 290 to its junction with Interstate Loop 610 in Harris County, thence south and east along Interstate Loop 610 to its junction with Interstate Highway 45 in Houston, thence south on Interstate Highway 45 to State Highway 342, thence to the shore of the Gulf of Mexico", and the Gulf shore to Louisiana. Closed area (B): "beginning at the Kleberg-Nueces county line and the shore of the Gulf of Mexico, thence west along the county line to Park Road 22 in Nueces County, thence north and west along Park Road 22 to its junction with State Highway 358 in Corpus Christi, thence west and north along State Highway 358 to its junction with State Highway 286, thence north along State Highway 286 to its junction with Interstate Highway 37, thence east along Interstate Highway 37 to its junction with U.S. Highway 181, thence north and west along U.S. Highway 181 to its junction with U.S. Highway 77 in Sinton, thence north and east along U.S. Highway 77 to its junction with U.S. Highway 87 in Victoria, thence south and east along U.S. Highway 87 to its junction with State Highway 35 at Port Lavaca, thence north and east along State Highway 35 to the south end of the Lavaca Bay Causeway, thence south and east along the shore of Lavaca Bay to its junction with the Port Lavaca Ship Channel, thence south and east along the Lavaca Bay Ship Channel to the Gulf of Mexico, and thence south and west along the shore of the Gulf of Mexico to the Kleberg-Nueces county line." Seasons: A Oct. 31-Jan. 31, B Nov. 27-Jan. 31, C Dec. 12-Jan. 17; the closed areas none.
+
+| Line | Leg (TIGER names) | off_km | km |
+|---|---|---|---|
+| East | US Hwy 81 at the Oklahoma line (33.8780 N, 97.9343 W; 0.00 km) to US 287 at Bowie (33.5355 N, 97.8333 W) | 0.0 | 41.1 |
+| East | US 287 with US 81 to I- 35 W in Fort Worth (32.8872 N, 97.3173 W) | 0.0 | 90.7 |
+| East | I- 35 W to Hillsboro (32.0557 N, 97.0933 W), where it becomes I- 35 | 0.018 | 97.6 |
+| East | I- 35 to US 290 East in Austin (30.3220 N, 97.7069 W) | 0.0 | 213.4 |
+| East | I- 35 to I- 10 in San Antonio (29.4312 N, 98.5004 W) | 0.0 | 132.1 |
+| East | I- 35 (with I- 10 through San Antonio) to its end in Laredo (27.5078 N, 99.5027 W), 0.80 km from the river | 0.0 | 249.5 |
+| East | US 81 from the Laredo toll bridge to I-35 | NOT DRAWN (no US 81 filed in Laredo) | 0.8 straight |
+| A | I- 10 northwest to US 83 at Junction (30.5080 N, 99.7751 W) | 0.023 | 182.4 |
+| A | US Hwy 83 north through Menard, Paint Rock, Ballinger, Abilene, Anson, Aspermont, Guthrie, Paducah, Childress (each leg) | 0.0-0.027 | 47.4, 68.1, 26.0, 93.4, 35.3, 59.0, 55.9, 45.1, 46.4 |
+| A | US 83 with US 62 to US 62 north of Childress (34.6636 N, 100.1889 W) | 0.0 | 29.2 |
+| A | US Hwy 62 east to the Oklahoma line (34.6818 N, 100.0002 W; 0.02 km) | 0.0 | 18.6 |
+| Closed A | US Hwy 290 east to I- 610 | 0.01 | 237.6 |
+| Closed A | I- 610 south (West Loop) | 0.022 | 7.4 |
+| Closed A | I- 610 east (South Loop) to I- 45 | 0.0 | 23.2 |
+| Closed A | I- 45 south to "State Highway 342": filed in Galveston as State Spur 342 (61st Street) | 0.0 | 64.5 |
+| Closed A | State Spur 342 to the Gulf shore (29.2665 N, 94.8263 W; 0.02 km from the shore) | 0.0 | 2.7 |
+| Closed B | Kleberg-Nueces county line from the Gulf (27.5765 N, 97.2227 W) west to Park Road 22 (Census county file; PR 22 ends on it) | county edge | 0.63 |
+| Closed B | State Park Road 22 to SH 358 | 0.0 | 13.4 |
+| Closed B | State Hwy 358 to SH 286 | 0.018 | 15.7 |
+| Closed B | State Hwy 286 north as far as the file carries it | 0.018 | 6.8 |
+| Closed B | SH 286 on to I-37 (filed under other names) | NOT DRAWN | 0.41 straight |
+| Closed B | I- 37 east to US 181 (junction 0.144 km) | 0.0 | 2.2 |
+| Closed B | US Hwy 181 to US 77 in Sinton | 0.0 | 43.9 |
+| Closed B | US Hwy 77 to US 87 in Victoria | 0.0 | 113.8 |
+| Closed B | US Hwy 87 (in Victoria on Rio Grande St., filed as US Hwy 59 Bus / Bus 77-S, the same pavement) to SH 35 at Port Lavaca | 0.0 | 47.8 |
+| Closed B | State Hwy 35 to the south end of the Lavaca Bay Causeway (28.6475 N, 96.6017 W; the start of SH 35's longest span) | 0.0 | 6.3 |
+| Closed B | Lavaca Bay shore to the ship channel, and the channel to the Gulf | NOT DRAWN (water, in no file) | 28.3 + 3.2 straight |
+
+Pockets (no crane zone, no claim): 15 km round the straight from the causeway to Port O'Connor and on to the Gulf; 0.008 degrees round the SH 286 gap; 1.2 km round the Laredo I-35 end and the river point. Areas (square degrees): Zone A 30.34, Zone B 10.76, Zone C 9.79, closed area A 13.92, closed area B 0.39.
+
+Proof places: Zone A Devine, Leon Valley, Helotes, Kerrville, San Angelo, Buffalo Gap, Carrizo Springs, Lubbock, Amarillo, Del Rio; Zone B Abilene, Belton, Burleson, Olmos Park, Leander, Fredericksburg, Brady, Weatherford, Gatesville, Quanah, Vernon; Zone C Schertz, China Grove, Floresville, Lockhart, La Grange, Columbus, Sealy, Wharton, Beeville, Robstown, Kingsville, Zapata, Sugar Land, Pearland, Alvin; closed area A Brenham, Galena Park, South Houston, Texas City, Dallas, Tyler, Round Rock, Taylor, Everman, Haslet, Gainesville, Beaumont; closed area B Rockport, Fulton, Ingleside, Austwell, Port Aransas, Tivoli, Bayside, Holiday Beach, Bloomington, Seadrift. (Aransas Pass's point falls outside the county land; Portland, Gregory, Taft and Woodsboro lie within 1.5 km of US 181/77 and were dropped.)
+
+### Turkey, 31 TAC 65.64(b)-(d)
+
+The zones are the rule's county lists (read in the land file from the saved TAC_31-65.64.html; list lengths asserted 30, 4, 118, 120, 36, 17, 12), unioned by their (fall, spring) pair. The counties the rule splits are cut by road lines:
+
+| Line | Text | Leg (TIGER names) | off_km | km |
+|---|---|---|---|---|
+| I-35 | Bell, Comal, Hays, McLennan, Travis, Williamson "west/east of Interstate Highway 35"; Hill "west/east of Interstate Highway 35 East"; Ellis "west of Interstate Hwy. 35" (in Ellis the road is I-35E, the only I-35 there) | I- 35 (with I- 10 in San Antonio) from Laredo (27.5078 N, 99.5027 W) to Hillsboro | 0.0 | 595.1 |
+| | | I- 35 E to Denton | 0.0 | 156.4 |
+| | | I- 35 to the Red River (33.7270 N, 97.1596 W; 0.02 km) | 0.014 | 58.8 |
+| US 90 | Kinney, Medina, Uvalde "south/north of U.S. Highway 90"; Val Verde "south/north of a line beginning at the International Bridge and proceeding along Spur 239 to U.S. Hwy. 90 and thence to the Kinney County line" | Spr 239 from the Del Rio bridge as far as the file carries it | 0.0 | 2.4 |
+| | | Spur 239 on to US 90 | NOT DRAWN | 2.96 straight |
+| | | US Hwy 90 east to Loop 1604 (29.3818 N, 98.7009 W) | 0.0 | 219.2 |
+| I-10 | Guadalupe "south of Interstate Highway 10" / "north of I-10" | I- 10 from Loop 1604 (29.4655 N, 98.2921 W) to Luling (29.6505 N, 97.6485 W) | 0.0 | 65.7 |
+| US 82 | Bowie, Fannin, Lamar, Red River "(north of U.S. 82)" (East Zone) | US Hwy 82 from Sherman (33.6703 N, 96.6259 W) to the Arkansas line (33.4284 N, 94.0431 W; 0.01 km) | 0.0 | 259.0 |
+
+Features and seasons wired (fall: archery Oct. 3-Nov. 6, general from Nov. 7, late youth after it; spring youth weekends in the Spring North and South zones only):
+
+- North Zone (fall North, spring North; 118 counties or parts): Oct. 3-Jan. 17, Mar. 27-28, Apr. 3-May 16, May 22-23. Youth told Oct. 30-Nov. 1, Jan. 4-17, Mar. 27-28, May 22-23.
+- South Zone (fall South, spring South; 30): Oct. 3-Jan. 31, Mar. 13-14, Mar. 20-May 2, May 8-9. Youth told Oct. 30-Nov. 1, Jan. 18-31, Mar. 13-14, May 8-9.
+- Brooks, Kenedy, Kleberg and Willacy counties (65.64(b)(1)(B); spring South): Oct. 3-Feb. 28, Mar. 13-14, Mar. 20-May 2, May 8-9. The Outdoor Annual prints their youth days as Oct. 30-Nov. 1 only; the rule's "Monday after the close, 14 days" count would give Mar. 1-14, which is not printed, so Mar. 1-12 is shown out of season.
+- Spring North Zone only (Ellis west of I-35E, Guadalupe south of I-10): Mar. 27-28, Apr. 3-May 16, May 22-23.
+- Spring South Zone only (DeWitt, Victoria): Mar. 13-14, Mar. 20-May 2, May 8-9.
+- One-turkey counties (65.64(b)(2)(C), 17 counties or parts): Apr. 1-30.
+- East Zone (12 counties or parts): Apr. 22-May 14.
+- No turkey season (65.64(d), every county not listed, and the other halves of the split counties): no season, shown closed with words.
+- Jasper County: East Zone "other than the Angelina National Forest", which has no polygon here: no claim (words).
+- 175 counties carry a season, the same 175 the Outdoor Annual turkey page's county selector lists ("175 of 254 counties have Wild Turkey seasons"); asserted.
+
+Pocket: 2 km round the Spur 239 gap in Del Rio (no turkey zone, no claim).
+
+Proof places: North Zone Kerrville, Dripping Springs, Lakeway, Leander, Killeen, McGregor, Whitney, Canyon Lake, San Antonio, Ozona, Bandera, Utopia, Amarillo; South Zone Pleasanton, Floresville, Devine, LaCoste, Uvalde Estates, Eagle Pass, Laredo, Beeville, Goliad, Laughlin AFB; Brooks group Kingsville, Falfurrias, Raymondville, Sarita, Lyford, San Perlita, Encino, Ricardo; Spring North only Midlothian, Maypearl, Ovilla, Oak Leaf, New Berlin (every Census place in it more than 1.5 km from the line: five; Zuehl and Seguin lie within 1.5 km of I-10); Spring South only Cuero, Yorktown, Nordheim, Victoria, Bloomington, Placedo, Inez; one-turkey Pflugerville, Manor, Mart, Hubbard, Marion, Bastrop, Lockhart, Alpine, Fort Stockton, Edna; East Zone Atlanta, Jefferson, Nacogdoches, Livingston, Denison, Ravenna; no season Taylor, Waxahachie, Ennis, Leonard, Bogata, Maud, Dallas, Houston, Tyler, Plainview; Jasper County Jasper, Kirbyville, Buna, Browndell, Evadale, Sam Rayburn.
+
+### Left as words
+
+- Deer (North and South zones, 31 TAC 65.42, county lists split by US 90, Spur 239, I-35 and US 59): the `deer` rule also carries mule deer, pronghorn, javelina and bighorn, whose seasons differ, so it cannot claim one season; unchanged.
+- The pockets above (Del Rio bridge, Fort Hancock, Lavaca Bay shore and ship channel, SH 286 to I-37, Laredo's US 81, the Spur 239 gap) and Jasper County's Angelina National Forest: no claim there.
+- Crane closed area A's "thence to the shore of the Gulf" from SH 342: drawn along State Spur 342 (61st Street), the only 342 on Galveston Island in the file.
+- Falconry days (dove Nov. 13-29) are words, as for ducks.
+
+### Conflicts noted
+
+- The Outdoor Annual turkey page's "Western One-Gobbler" county list (Bastrop, Caldwell, Colorado, Fayette, Jackson, Lavaca, Lee, Matagorda, Milam, Wharton) does not match 65.64(b)(2)(C) (which has Brewster, Comal east, Guadalupe north, Hays east, Hill east, Jeff Davis, McLennan east, Pecos, Terrell, Travis east and not Matagorda, Milam or Wharton). The rule was followed; its 175-county total matches the page's selector.
+- 2026-12-09 (coordinator, after check): turkey I-10 cut now runs past Guadalupe County's eastern tip (it stopped at Luling, ~1.5 km short, leaving a 1.7 km² strip south of I-10 in the one-turkey zone, looser Apr. 1-2). Check added at 29.640, -97.644.
