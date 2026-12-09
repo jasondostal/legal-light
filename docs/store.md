@@ -1,7 +1,8 @@
 # App Store listing: Legal Light
 
-**1.2 (thirteen states) in preparation 2026-12-06.** Listing below is 1.2's. The Apple Watch app is
-built but held out of 1.2 (never run on a real watch); nothing below mentions it.
+**1.3 (forty states) prepared 2026-12-09 as build 23.** Listing below is 1.3's. The Apple Watch app is
+still held out (never run on a real watch); nothing below mentions it. 1.2 (22, thirteen states) went
+live 2026-12-06.
 
 1.1 (five states) went live 2026-12-03.
 
@@ -17,51 +18,50 @@ fields below through the API; App Privacy and pricing/availability are noted whe
 ## Name and subtitle (30 characters each)
 
 - Name: `Legal Light: Shooting Hours` (27). 1.0 was `Legal Light: WI Shooting Hours`.
-- Subtitle: `Hunting hours in 13 states` (26). 1.1's was `Hunting hours WI MN ND IL MI`; thirteen
-  abbreviations don't fit, so the state names ride in the keywords.
+- Subtitle: `Hunting hours in 40 states` (26). 1.2's was `Hunting hours in 13 states`; 1.1's
+  `Hunting hours WI MN ND IL MI`.
 
-## What's New (1.2)
+## What's New (1.3)
 
-Eight more states. Legal Light now covers Iowa, South Dakota, Indiana, Ohio, Missouri, Nebraska, Kentucky and Pennsylvania as well as Wisconsin, Minnesota, North Dakota, Illinois and Michigan: thirteen in all, each the way its own regulations define legal hours.
+27 more states: Legal Light now covers 40. Alabama, Alaska, Arizona, Arkansas, California, Colorado, Connecticut, Delaware, Florida, Georgia, Hawaii, Kansas, Louisiana, Maryland, Massachusetts, Mississippi, New Hampshire, New Mexico, New York, North Carolina, Oklahoma, Rhode Island, Tennessee, Texas, Virginia, West Virginia and Wyoming join the thirteen from 1.2, each the way its own regulations define legal hours.
 
-• Times on your county's own clock: Eastern, Central or Mountain, including the counties in Indiana, Kentucky, Nebraska and the Dakotas that keep a different clock from the rest of their state
-• Pennsylvania: the hours table from the state's regulations, plus 4 minutes for each meridian west of the 75th
-• A public or private land switch where the hours turn on it: Missouri spring turkey (1 p.m. on public land) and Kentucky dove (11 a.m. starts)
-• Days a season is shut say closed and why: Pennsylvania's migratory bird Sundays, crow days, Kentucky small game on the deer opener
-• A warning when the rules in the app are older than the season you're looking at
-• Three looks for the main display: the big countdown, clock times, or the day drawn as an arc
-• Settings for each state in one place, and a star to keep your states at the top of the list
-• A new week view with a calendar to jump to any date
-• A cleaner main screen: shorter source lines, a simpler game menu and a rebuilt spot picker
+• Every U.S. time zone, Alaska and Hawaii included, and Arizona, which never changes its clock
+• Zone maps in the new states: Texas dove, sandhill crane and turkey zones, Colorado's line along I-25, duck zones in New Mexico, Connecticut and Massachusetts, and more
+• Wildlife refuges and state areas with their own days, hours or closures, drawn on the map
+• Where the hours turn on something the app can't know, it asks, and counts the stricter answer until you do
+• On tribal land, a note that the tribe sets the rules there
+• Out of season at your spot? It says so first, right under the countdown
+• Bigger text, with each rule's full dates and details a tap away
 • See something wrong? There's an Email us button at the bottom of the main screen. We read every one and answer fast.
 
 ## Promotional text (170; changeable without review)
 
-Legal light on your lock screen in thirteen states, Wisconsin to Pennsylvania: each state's own rules and tables, alerts and a Dynamic Island countdown.
+Legal light on your lock screen in 40 states, Alaska to Florida: each state's own rules and zones, alerts and a Dynamic Island countdown.
 
 ## Description (4000)
 
-How long until legal light? Legal Light counts down to shooting hours for the spot you're standing on, in thirteen states, and puts the countdown on your lock screen, your home screen and the Dynamic Island.
+How long until legal light? Legal Light counts down to shooting hours for the spot you're standing on, in 40 states, and puts the countdown on your lock screen, your home screen and the Dynamic Island.
 
 Built in a duck boat before dawn, for the moment you want to know whether it's legal yet and the regulations PDF is the last thing you want to dig up.
 
 THE COUNTDOWN
 • A big countdown to legal light, then to close. Prefer clock times, or the day drawn as an arc? Pick the look in Settings
-• The state follows your spot, and each state has its own rule sets: waterfowl, geese, early teal, dove, deer, bear, small game, upland, pheasant, turkey, crow, and the animals with no hours at all
+• The state follows your spot, and each state has its own rule sets: waterfowl, geese, early teal, dove, sandhill cranes, deer, bear, elk, small game, upland, pheasant, turkey, crow, and the animals with no hours at all
 • Openers, early closes and other day-specific rules show up on the day they apply, with the reason. A day the season is shut says closed
-• One switch where the hours turn on public or private land (Missouri spring turkey, Kentucky dove)
-• Times on your county's own clock: Eastern, Central or Mountain
+• Where the hours turn on something it can't know, such as public or private land, it asks, and counts the stricter answer until you do
+• Times on your county's own clock, in every U.S. time zone, Alaska and Hawaii included
 • Your county and zone, with warnings near a zone line
-• State properties with their own hours, drawn on the map: Wisconsin's pheasant noon areas, 64 Illinois DNR sites with early waterfowl closes, Michigan's early-close areas, North Dakota's waterfowl rest areas and more. On one, its rule shows under the countdown
+• Refuges and state areas with their own hours or days, drawn on the map, from Wisconsin's pheasant noon areas to Illinois's early-close sites. On one, its rule shows under the countdown
+• On tribal land, a note that the tribe sets the rules there
 • Use your location, pick a town, or tap the map
 
 EACH STATE'S OWN RULES
 Legal hours aren't simply the sunrise at your spot, and every state does it differently. Legal Light follows each one:
-• Wisconsin: the DNR's published 2026 tables (one reference town per area, plus 4 minutes per degree of longitude west of 88° W).
+• Wisconsin: the DNR's published 2026 tables, plus 4 minutes per degree west of 88° W
 • Michigan: the DNR's printed Zone A tables plus 6 minutes per zone, in Eastern time (Central in the four western UP counties)
 • North Dakota: NDGF's printed Bismarck sunrise and sunset, plus a minute for every 12.5 miles west, in Central time statewide
 • Pennsylvania: the weekly table in the state's regulations, plus 4 minutes for each meridian west of the 75th
-• Minnesota, Illinois, Iowa, Indiana, Ohio, Missouri, Kentucky, Nebraska and South Dakota: sunrise and sunset at your exact spot, as their regulations say
+• The other 36 states: sunrise and sunset at your exact spot, as their regulations say
 Every state's screen links the regulations it reads from. The app warns you when its rules are older than the season shown.
 
 ON YOUR LOCK SCREEN
@@ -76,7 +76,7 @@ ALERTS
 • Scheduled on the phone two weeks ahead, so they fire with no signal, and they get through Focus
 
 THE ZONE MAP
-• All thirteen states, with zones where a state has them: Wisconsin's hours zones and duck zones, North Dakota's units, Michigan's hours and waterfowl zones
+• All 40 states, with zones where a state has them: Wisconsin's hours and duck zones, Michigan's hours zones, Texas dove, crane and turkey zones, Colorado's line along I-25 and more
 • Pinch to zoom, tap anywhere to read its zones and use it as your spot
 
 AND
@@ -97,10 +97,10 @@ Each state's regulations govern. Check the season dates and rules before you hun
 
 ## Keywords (100, comma-separated; don't repeat name/subtitle words)
 
-`duck,deer,goose,Wisconsin,Minnesota,Michigan,Illinois,Iowa,Indiana,Ohio,Missouri,Pennsylvania,Dakota`
+`duck,deer,goose,turkey,dove,waterfowl,Texas,Florida,California,Wisconsin,Michigan,Pennsylvania,teal` (99)
 
-Exactly 100. Left out for room: Nebraska, Kentucky, waterfowl, turkey, pheasant, teal. `Dakota` covers both
-Dakotas (the store matches single words).
+With forty states the names can't all fit; the biggest hunting states and the game words take the room.
+1.2's were `duck,deer,goose,Wisconsin,Minnesota,Michigan,Illinois,Iowa,Indiana,Ohio,Missouri,Pennsylvania,Dakota`.
 
 ## URLs
 
@@ -112,7 +112,7 @@ Dakotas (the store matches single words).
 
 - Primary category: Sports; secondary: Utilities
 - Age rating: "None" / No throughout → 4+ (no depictions of weapons: the app is a clock for regulated hours)
-- Price: Free. Availability: United States (the app is thirteen states' regulations).
+- Price: Free. Availability: United States (the app is forty states' regulations).
 - Copyright: `2026 Jason Dostal`
 
 ## App Privacy (web UI only; the API can't set it)
@@ -127,19 +127,19 @@ Legal Light makes no network requests at all; location is used on device only.
 ## Review notes
 
 Legal Light needs no login and makes no network requests. It shows legal hunting hours for
-thirteen states (Wisconsin, Minnesota, North Dakota, Illinois, Michigan, Iowa, South Dakota,
-Indiana, Ohio, Missouri, Nebraska, Kentucky, Pennsylvania), from each state's regulations and
+forty U.S. states, from each state's regulations and
 published tables (sources are linked at the bottom of the main screen). The state follows the
 spot. Location is optional: without it the app shows Stevens Point, WI; tap the location button
 (top right) to pick a state and a town, or tap the map ("Use this spot").
 
-New in 1.2: eight more states (Iowa, South Dakota, Indiana, Ohio, Missouri, Nebraska, Kentucky,
-Pennsylvania). To see them quickly, tap the orange "Wisconsin shooting hours" line under the
-title and pick a state (it jumps to that state's home town); the HUNTING row picks the game.
-Times are shown on the county's own clock (Eastern, Central or Mountain). In Missouri (spring
-turkey) and Kentucky (dove) a Land switch appears, because those hours differ on public land.
-Settings (gear) adds a Main display choice (countdown, clock times, day arc) and a State by
-state section.
+New in 1.3: 27 more states, forty in all, Alaska and Hawaii included. To see them quickly, tap
+the orange "Wisconsin shooting hours" line under the title and pick a state (it jumps to that
+state's home town); the HUNTING row picks the game. Times are shown on the clock at the spot, in
+every U.S. time zone. Where the hours depend on something the app can't know (public or private
+land, for example) a question appears under the game, and the stricter answer counts until it is
+answered. Long rule text shows a lead line; "Dates and details" and "Read the area rules" open the
+full text. Settings (gear) has a Main display choice (countdown, clock times, day arc) and a State
+by state section.
 
 "Email us" (bottom of the main screen, and in Settings) opens the phone's own Mail app with a
 draft to our support address. The app itself sends nothing.
@@ -157,6 +157,7 @@ selectable alternate app icons.
 
 ## Screenshots (6.9", 1320 × 2868)
 
-`tools/store-shots.sh` writes `tools/shots/store/`: 01 deer opener countdown, 02 duck-zone map,
-03 hours-zone map, 04 the week, 05 icons and alerts. Plus a real lock screen (widgets + Live
-Activity) from Jason's phone, resized to 1320 × 2868.
+`tools/store-shots.sh` writes `tools/shots/store/` (1.3): 01 Texas turkey opener countdown, 02 the
+Texas turkey zones map, 03 the state list, 04 Colorado's I-25 line, 05 Arkansas ducks at Stuttgart,
+06 Wisconsin deer opener, 07 the week, 08 looks and icons. Plus `01b-lock-screen.png`, a real lock
+screen (widgets + Live Activity) from Jason's phone (1.2's, still true), resized to 1320 × 2868.

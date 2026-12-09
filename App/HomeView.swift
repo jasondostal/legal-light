@@ -275,7 +275,7 @@ struct WhatsNewCard: View {
             Text("NEW: \(max(0, Rulebook.order.count - 13)) MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
             Text("Legal Light now covers \(StateList.count), Alaska and Hawaii included. Times read on the clock at your spot, in every U.S. time zone, and in Arizona and Hawaii, which never change theirs.")
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Text("Also new: public land with its own hours or hunt days is drawn in each new state, a question is asked where the hours turn on something the app can't know, and tribal land carries a warning that the tribe sets the rules there.")
+            Text("Also new: zone maps in the new states, public land with its own hours or hunt days drawn on the map, a question where the hours turn on something the app can't know, and a warning on tribal land that the tribe sets the rules there. Text is bigger, with each rule's full dates and details a tap away.")
                 .font(.mono(12)).foregroundStyle(Theme.reed)
             Text(FirstRunNote.ask).font(.mono(12)).foregroundStyle(Theme.bone)
             CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)
