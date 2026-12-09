@@ -218,3 +218,17 @@ Zone job, ruling B16. The waterfowl zone layer is drawn, and the youth, veterans
 - **Season**: rule `waterfowl` covers ducks, geese, coots, mergansers, dove, woodcock, snipe and sora. Snipe Sept. 1-Dec. 16 and geese Nov. 21-Feb. 14 run in every zone, so the season is one window, Sept. 1, 2026-Feb. 14, 2027, and is not split by zone.
 - **Told days** (section 5): youth and veteran/active-duty days North Oct. 17-18, Central Oct. 24-25, South Oct. 31-Nov. 1.
 - **Checks**: Indiana block in scripts/check-shooting-hours-states.mjs.
+
+## Group picks by state (X41) 2026-12-09
+
+Owner's decision X41: game the state treats as its own hunt with its own season gets its own pick. The `waterfowl` pick (Sept. 1-Feb. 14) carried dove, woodcock, snipe and sora. Changed in the LIVE block of public/shooting-hours-states.js (guide p. 4 and the season sheet p. 2, section 5):
+
+- **`waterfowl`** keeps ducks, coots, mergansers and geese. Season is the union of their dates in any zone: Sept. 1-13 (South geese; North and Central Sept. 5-13), Oct. 17-18 (North youth, veterans and military), Oct. 24-Feb. 14 (North ducks Oct. 24, geese Nov. 21-Feb. 14 close the December gap). Same in every zone; the zone still places the told days.
+- **`dove`** (kind dove): Sept. 1-Oct. 18, Nov. 1-29 and Dec. 19-31.
+- **`rails`** ("Rails (sora)"): Sept. 1-Nov. 9.
+- **`woodcock`**: Oct. 15-Nov. 28. **`snipe`**: Sept. 1-Dec. 16. Printed as separate rows, so separate picks.
+- Same hours for all (30 minutes before sunrise to sunset, no noon dove opener). The `in-waterfowl` site rule still names `waterfowl` and `teal` only: the sheets for the six areas speak to waterfowl hunting.
+- Saved picks: `waterfowl` stays on waterfowl; `dove`, `rails`, `woodcock` and `snipe` picks from other states land on their own ids.
+- Not changed (out of X41 scope): duck and goose dates still differ by zone (Type Z); the union is across zones.
+
+Recheck, 2026-12-09: `dove`, `rails`, `woodcock` and `snipe` now carry a `site` caveat like `waterfowl`'s: shooting hours may differ on state-owned property, the six areas named (Kankakee, LaSalle, Kingsbury, Hovey Lake, Goose Pond, Willow Slough), check the property's sheet. The `in-waterfowl` site rule is unchanged (the sheets speak only to waterfowl, so no drawn site attaches to the moved picks). No `siteKnown` on the moved picks: the engine hides the general text when a drawn site is under the hunter, and no drawn site carries these words for them. Dates unchanged.

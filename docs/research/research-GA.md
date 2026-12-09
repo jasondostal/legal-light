@@ -605,3 +605,7 @@ A recheck of the first fix-up gave five findings. Each fact was re-read on its p
 ## Season audit fixes 2026-12-09
 
 - `turkey`: guide p. 16 confirmed (private land Mar. 27-May 15; WMAs, VPAs, national forest Apr. 3-May 15). WMAs and VPAs were already drawn with site rule `ga-turkey-wma` (shut before Apr. 3), so the finding was partly wrong on the page. National forest outside WMAs has no boundary layer: bold words added to the turkey note (Mar. 20-21 and Mar. 27-Apr. 2 closed there). No data opened.
+
+## Owner decisions applied 2026-12-09
+
+- **GA12 (Eufaula deer and hog, `ga-eufaula-deer`).** The goose-only Saturdays Sept. 12, 19, 26 and Oct. 10, 17, 24 are open again. The Saturday ban ("Big game hunting is not permitted in the Bradley or Kennedy units on Saturdays during the waterfowl season", hunt rules p. 2) is read to cover the duck season Saturdays only: Nov. 14, 21, 28, Dec. 12, 19, 26, Jan. 2 and 9 stay closed. Basis: the refuge's own Georgia waterfowl hunts (Youth Nov. 14; General Nov. 21, 28, Dec. 12, 19, Jan. 2, 9, 16, 23, 30) run November to January, and the state guide prints a youth gun deer hunt on Sat. Oct. 17. Words and checks updated. This settles the "stricter reading" question in item 1 of the checker fixes above; the Dec. 5 note (item 4) stands.

@@ -252,3 +252,12 @@ All section 5 ✓ dates are correct against a 2026-27 calendar. Last Sat. Sept. 
 | [GIS] | Live re-query: layer 10 "Recreational Lands", 119 features, AreaType {NFWMA, SF, WMA}; layers 9/11/12 same 119 features at other scales; Green Bottom (Cabell, Mason; 1,116 ac), McClintic (Mason; 3,393 ac) as stated; no controlled-area polygon | Current |
 
 Every main source is the edition now in force. No live file differed from its saved copy, so no `-live` PDF was needed. Only the two archive-only HTML pages got live copies.
+
+## Group picks by state (X41) 2026-12-09
+
+Owner decision X41. The `waterfowl` pick carried rails, snipe and woodcock, which 58 CSR 55 sets apart from the waterfowl rule (58 CSR 57): sora and Virginia rails Sept. 1-Nov. 9 (sec. 4.2; no king or clapper season), Wilson's snipe Sept. 1-Dec. 16 (sec. 4.3), woodcock Oct. 17-Nov. 21 and Nov. 30-Dec. 8 (sec. 4.4), all 30 minutes before sunrise to sunset (sec. 5.2-5.4). Read again in 58csr55.pdf and the migratory bird summary, 2026-12-09. Three new picks `rails`, `snipe`, `woodcock`, kind waterfowl. Gallinules stay with the waterfowl (58 CSR 57 lists them with ducks and coots).
+
+- `waterfowl` season is now the union of its own dates: Sept. 1-13 (September Canada goose), Sept. 19 (youth), Oct. 3-18, Oct. 31 (youth), Nov. 7-15, Dec. 2-Jan. 31. It showed Sept. 1-Jan. 31 before. The youth-day words no longer mention rails, snipe or woodcock.
+- The Nov. 23-25 closure (sheet 11.5, snipe is small game in W. Va. Code 20-1-2) moved to the `snipe` pick. No duck, goose, gallinule, rail or woodcock season is open those days, so no other pick needs it.
+- Land: the Green Bottom and McClintic "waterfowl only" closures (58 CSR 59 sec. 3.2, 4.2, Oct. 3-11) now also shut the three new picks.
+- Dove and the no-hours rules are unchanged.

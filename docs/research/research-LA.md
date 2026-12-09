@@ -951,3 +951,8 @@ Two findings from a recheck of the first fix-up. Facts confirmed on their pages 
 OPENED: none by day. Hours only, by the brief's ruling that a rule follows its source: at Russell Sage WMA rails and gallinules no longer end at noon, and at Spanish Lake they no longer end at 2 p.m. (statewide sunset), because the sources name snipe only.
 
 FOR A PERSON TO DECIDE: (a) Russell Sage and Spanish Lake rails and gallinules: statewide hours (the sources name snipe) or the earlier close (S1); (b) Lacassine and Sabine: the pick joins rails with gallinules, the brochures open gallinules only, so the page shows the gallinule days open and says do not hunt rails; a rails and gallinules split would fix it; (c) Tensas and Red River: 50 CFR 32.37 opens rails and gallinules there, the brochures do not list them, shown closed (S1).
+
+## Owner decisions applied 2026-12-09
+
+- **LA14 (Bayou Cocodrie waterfowl, `la-nwr-cocodrie`).** Wed. Jan. 27, 2027 is open (Wednesday, to noon). The TR complex brochure prints "1/28/27" in its Wednesday list (a Thursday); read as a typo for Jan. 27, which the snipe and woodcock row lists ("1/20/27, and 1/27/27"). Thu. Jan. 28 stays closed (huntDays Wednesday, Saturday, Sunday). Words and checks updated; the earlier "neither day is shown open" wording is gone.
+- **LA16 (Bogue Chitto small game, `la-nwr-boguechitto-sq`).** The youth deer hunt Nov. 8-21 is marked "MS Only" (Southeast Louisiana brochure p. 9), so squirrel and rabbit on the Louisiana side are open Nov. 8-20. Closures kept: Oct. 31-Nov. 6, Nov. 21-29 (gun), Dec. 19-27, Jan. 21-31. Words and checks updated.

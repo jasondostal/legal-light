@@ -260,3 +260,15 @@ Zone job, ruling B16. The duck zone layer is drawn, and the youth waterfowl days
 - **Told days** (section 5, [CSR7] 7.440(3)(J)): youth waterfowl days North Oct. 24-25, Middle Oct. 31-Nov. 1, South Nov. 21-22.
 - **Not done**: the refuge closures that run "to the end of the zone duck season" or "the zone Canada goose season" ([CSR11] 11.115(5)) are not drawn land in the rulebook, so no land closure was dated by zone.
 - **Checks** are in scripts/shooting-hours-checks/MO.mjs.
+
+## Group picks by state (X41) 2026-12-09
+
+Owner's decision X41: game the state treats as its own hunt with its own season gets its own pick. The `waterfowl` pick (Sept. 1-Feb. 6) carried dove, rails, snipe and woodcock. Changed in the LIVE block of public/shooting-hours-states.js; the four seasons were re-read in the MDC digest on disk (Seasons at a Glance, digest p. 39-40, and p. 38):
+
+- **`waterfowl`** keeps ducks, coots, mergansers, geese and brant. Season is the union of their dates in any zone: early Canada goose and brant Oct. 3-11, North youth days Oct. 24-25, then Oct. 31 (North ducks) to Feb. 6 (geese). Same in every zone; the zone still places the youth days. Falconry-only duck days Feb. 11-Mar. 10 stay uncounted. Short label now "Waterfowl".
+- **`dove`** (kind dove): Sept. 1-Nov. 29 (falconry to Dec. 16 in the note; the page shows the stricter). **`rails`** (sora and Virginia): Sept. 1-Nov. 9. **`snipe`**: Sept. 1-Dec. 16. **`woodcock`**: Oct. 18-Dec. 1. Digest prints each on its own row, so separate picks. No gallinule season is printed for Missouri.
+- Same hours (30 minutes before sunrise to sunset); the dove note carries the Reed and Columbia Bottom afternoon hours (section 6c).
+- Saved picks: `waterfowl` stays on waterfowl; `dove`, `rails`, `snipe` and `woodcock` picks from other states land on their own ids.
+- Not changed (out of X41 scope): duck dates still differ by zone (Type Z); the union is across zones.
+
+Recheck, 2026-12-09: `dove`, `rails`, `snipe` and `woodcock` now carry a `site` text: on the part of Nodaway Valley CA set aside as a waterfowl refuge (Nodaway River portion), all hunting is prohibited Oct. 15 through Mar. 1 (3 CSR 10-11.184(12), digest p. 33); on B. K. Leach Memorial CA, from Oct. 15 to the end of the zone's duck season, other wildlife may be hunted only by archery and only in designated areas (3 CSR 10-11.184(13), digest p. 33); plus the "18 areas and Mingo and Swan Lake: check the area's regulations" caveat. Words only: neither area is drawn. Dates unchanged.

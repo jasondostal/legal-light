@@ -255,3 +255,15 @@ Read-only: `ducktyping/public/shooting-hours-states.js` lines 1–90 (header and
 | 49 CFR 71; 50 CFR 32.52, 32.65, 20.133 | eCFR API, title status up to date 2026-12-03 | Identical; 32.52 last amended 2026-09-01. |
 | [CURR] Currituck session law | currituckgamecommission.com/session-law/ | Identical content (local reprint; General Assembly text still not opened, as the sheet says). |
 | [LAND], [LGCO], [PROP] | live pages | Identical. |
+
+## Group picks by state (X41) 2026-12-09
+
+Owner decision X41. The `dove` pick carried rails and gallinules, woodcock and snipe. The migratory proclamation prints each with its own season (ncwrc-migratory-2026-27.pdf, read 2026-12-09), so they are now four picks with the same hours (30 minutes before sunrise to sunset, never Sunday):
+
+- `dove` (kind dove, dove only): Sept. 5-Oct. 10, Nov. 7-28, Dec. 16-Jan. 30.
+- `woodcock` (kind waterfowl): Dec. 10-Jan. 30.
+- `rails`, "Rails / gallinules" (kind waterfowl): Sept. 5-Nov. 25. The proclamation prints king and clapper rails, sora and Virginia rails, and gallinules and moorhens as three rows with the same dates, and one falconry row "Rails, Gallinule and Moorhens", so one pick.
+- `snipe` (kind waterfowl): Oct. 27-Feb. 27.
+- Falconry extended seasons (dove Oct. 12-24; rails etc. Dec. 5-Jan. 9; woodcock Dec. 1-9 and Feb. 1-20) are in the notes, not the seasons.
+- Land: every site rule that named `dove` now names the three new picks too. Mackay Island refuge opens moorhen and gallinule but lists no true rails (50 CFR 32.52(e)); the rails pick holds both, so it is shown closed there with words (stricter reading, as Virginia does).
+- Nothing in the waterfowl pick changed.

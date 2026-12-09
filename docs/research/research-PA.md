@@ -383,3 +383,16 @@ Zone job, ruling B16. The duck zone layer is drawn, and the youth, veterans and 
 
 - September goose, western Crawford / NW Mercer exception area (Sept. 1-12, section 5 table): new question `goosearea` (first answer: the exception area, the stricter). Only Crawford and Mercer act on it: in the exception area Sept. 13-25 shows closed (the Sept. 19 youth day too, the stricter); anywhere else the season runs to Sept. 25. The Lancaster/Lebanon exception area: the sheet gives the area, not its September dates (and says SGL 46 area is closed to September hunting); left in words in the note, not changed. The page was not re-read (no digest on disk, no web); the dates are the sheet's VERIFIED row.
 - Fall turkey by WMU (section 5 table): no WMU layer is drawn, so a question `turkeywmu` with six WMU groups; first answer WMU 5C/5D (no fall season), the strictest, then 5A/5B (Oct. 31-Nov. 3), 1B/3D/4C/4E (to Nov. 8), 1A/2G/3A/4A/4B/4D (to Nov. 15), 2A/2F/3B/3C (to Nov. 15 and Nov. 25-27), 2B-2E (to Nov. 20 and Nov. 25-27). Each answer closes the days the group's dates leave out inside the widest window. The nesting is a property of the sheet's dates, checked by the standing stricter-first audit. Spring gobbler is not touched. Also added `_spots` for the choices audit.
+
+## Group picks by state (X41) 2026-12-09
+
+Owner's decision X41: game the state treats as its own hunt with its own season gets its own pick. The `waterfowl` pick (one span Sept. 1-Mar. 10) carried dove, woodcock, snipe, rails and gallinules, so those birds showed in season on days the law closes them. Changed in the LIVE block of public/shooting-hours-states.js:
+
+- **`waterfowl`** keeps ducks, coots, mergansers, geese and brant. Season is the union of their dates only (section 5): the youth day Sept. 19 (statewide), the Northwest youth, veterans and military day Sept. 26, then Oct. 10 (Northwest ducks, brant) to Mar. 10 (light geese). Brant Oct. 10-Nov. 13 and light geese Nov. 6-Mar. 10 run in every zone, so the span is the same everywhere and is not split by zone. Sundays stay closed. The Sept. 19 told-day sentence no longer says "Doves and rails are open to everyone".
+- **`dove`** (kind dove): Sept. 1-Nov. 27 and Dec. 18-Jan. 2, 2027. Same hours, no noon opener, Sundays closed.
+- **`woodcock`** ("Woodcock / snipe", kind waterfowl): Oct. 17-Dec. 8. The digest prints woodcock and Wilson's snipe in one row, so one pick; a saved snipe pick from another state has no id match here and lands on `waterfowl`.
+- **`rails`** ("Rails / gallinules", kind waterfowl): Sept. 1-Nov. 20. Printed as one row.
+- Saved picks: `waterfowl` matches by id and stays on waterfowl (now ducks and geese only); `dove`, `woodcock` and `rails` picks from other states land on the new picks by id.
+- Not changed (out of X41 scope): duck zone dates (Type Z) still not split; the union is across zones.
+
+Recheck, 2026-12-09: added a PA `snipe` pick (Oct. 17-Dec. 8, woodcock's dates, hours and Sunday closure). `takes` cannot do this: it matches the carried pick's kind (`as`, else `kind`), and a snipe pick from another state has kind plain `waterfowl`, so `takes: ['waterfowl']` on woodcock would capture every other unknown waterfowl-kind pick. A saved snipe pick now lands on `snipe` by id; waterfowl and woodcock picks stay put. The Woodcock / snipe pick remains the one the digest prints.
