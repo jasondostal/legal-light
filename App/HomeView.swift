@@ -176,6 +176,64 @@ struct CalloutButton: View {
     }
 }
 
+/// "More ›": opens the whole text (FinePrint). The page keeps a lead line or two of each long
+/// note (Jason, 2026-12-09: the notes ran screens long, too small to read).
+struct MoreLink: View {
+    var title = "More"
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title).font(.mono(12, .bold))
+                Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold))
+            }
+            .foregroundStyle(Theme.lantern)
+            .padding(.vertical, 6).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The whole text behind a More link, at reading size, in a sheet with an X to close.
+struct FinePrint: View {
+    struct Part: Identifiable { let id = UUID(); let head: String; let lines: [String] }
+    let title: String
+    let parts: [Part]
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title.uppercased()).font(.pixel(13)).kerning(1.5).foregroundStyle(Theme.lantern)
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.bone)
+                        .frame(width: 40, height: 40).background(Theme.panel, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Close")
+            }
+            .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    ForEach(parts) { part in
+                        VStack(alignment: .leading, spacing: 12) {
+                            if !part.head.isEmpty { SectionHead(text: part.head) }
+                            ForEach(part.lines.indices, id: \.self) { i in
+                                Text(Describe.rich(part.lines[i])).font(.mono(14)).lineSpacing(5).foregroundStyle(Theme.bone)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20).padding(.bottom, 40)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .background(Theme.night.ignoresSafeArea())
+        .presentationDragIndicator(.visible)
+    }
+}
+
 /// The app is behind: today is past the regulation year its rules came from.
 /// Not dismissable; an update is what clears it.
 struct OutOfDateCard: View {
@@ -331,6 +389,7 @@ struct RulePicker: View {
     var question: (id: String, choice: StateRules.Choice, answer: StateRules.Answer)? = nil
     var answer: (String, String) -> Void = { _, _ in }
     let tap: () -> Void
+    @State private var fine = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -353,7 +412,14 @@ struct RulePicker: View {
             .accessibilityIdentifier("ruleMenu")
             if let q = question { AnswerRow(id: q.id, choice: q.choice, answer: q.answer, pick: answer) }
             Group {
-                if let n = selection.note { Text(Describe.rich(n)) }
+                if let n = selection.note {
+                    if let l = Describe.lead(n, max: 180) {
+                        Text(Describe.rich(l))
+                        MoreLink(title: "Dates and details") { fine = true }
+                    } else {
+                        Text(Describe.rich(n))
+                    }
+                }
                 if let land = season?.site {
                     // land that sets its own dates decides it here, named as its own line is
                     Text(Describe.rich("<b>\(land.name):</b> " + (season?.inSeason == nil
@@ -370,6 +436,12 @@ struct RulePicker: View {
         }
         .sensoryFeedback(.selection, trigger: selection.id)
         .animation(.snappy, value: selection.id)
+        #if DEBUG
+        .onAppear { if CommandLine.arguments.contains("-rulefine") { fine = true } }
+        #endif
+        .sheet(isPresented: $fine) {
+            FinePrint(title: "\(Rulebook.name(state.code)) · \(selection.short)", parts: [.init(head: "", lines: Describe.paragraphs(selection.note ?? ""))])
+        }
     }
 }
 
@@ -586,6 +658,7 @@ struct CountdownCard: View {
     let isDefault: Bool
     let setSpot: () -> Void
     @AppStorage(HeroStyle.key) private var heroRaw = HeroStyle.countdown.rawValue
+    @State private var fine = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { ctx in
@@ -641,12 +714,28 @@ struct CountdownCard: View {
         let h = st.hours
         Hero(st: st, now: now, style: HeroStyle.stored(heroRaw))
 
-        let notes = Describe.notes(spot: spot, h: h, shut: st.shut)
-        if !notes.isEmpty {
+        let notes = Describe.notes(spot: spot, h: h, shut: st.shut, areas: false)
+        let area = Describe.areaNote(spot: spot, h: h)
+        let leads = notes.map { Describe.lead($0) }
+        if !notes.isEmpty || area != nil {
             Callout {
-                ForEach(notes.indices, id: \.self) { i in Text(Describe.rich(notes[i])).font(.mono(12)).foregroundStyle(Theme.bone) }
+                ForEach(notes.indices, id: \.self) { i in Text(Describe.rich(leads[i] ?? notes[i])).font(.mono(12)).foregroundStyle(Theme.bone) }
+                if area != nil {
+                    Text(Describe.rich("<b>Public areas:</b> some areas and refuges have their own days, hours or closures for this."))
+                        .font(.mono(12)).foregroundStyle(Theme.bone)
+                }
+                if area != nil || leads.contains(where: { $0 != nil }) {
+                    MoreLink(title: area != nil ? "Read the area rules" : "More") { fine = true }
+                }
             }
             .padding(.top, 12)
+            #if DEBUG
+            .onAppear { if CommandLine.arguments.contains("-fine") { fine = true } }
+            #endif
+            .sheet(isPresented: $fine) {
+                FinePrint(title: "\(Rulebook.name(h.state)) · \(h.rule.short)",
+                          parts: [.init(head: "Today here", lines: notes)] + (area.map { [.init(head: "Public areas", lines: Describe.paragraphs($0))] } ?? []))
+            }
         }
 
         let how = Describe.how(h)

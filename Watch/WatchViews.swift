@@ -66,7 +66,8 @@ struct WatchCountdown: View {
             tile(day.isEmpty ? "CLOSES" : "CLOSES \(day)", h.close, h, fixed: h.fixedClose, color: st.state == .open ? c : Theme.bone)
         }
         .padding(.top, 2)
-        let notes = Describe.notes(spot: spot, h: h, shut: st.shut)
+        let notes = Describe.notes(spot: spot, h: h, shut: st.shut, areas: false).map { Describe.lead($0, max: 90) ?? $0 }
+            + (Describe.areaNote(spot: spot, h: h) == nil ? [] : ["<b>Public areas</b> have their own rules: see Legal Light on your phone."])
         if !notes.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(notes.indices, id: \.self) { i in

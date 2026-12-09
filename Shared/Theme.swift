@@ -69,7 +69,15 @@ extension Font {
     }
     /// JetBrains Mono, everything else.
     static func mono(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .custom("JetBrains Mono", size: size).weight(weight)
+        .custom("JetBrains Mono", size: size + readingBoost(size)).weight(weight)
+    }
+    /// The phone app reads small text larger: 10-11 pt +2, 12-15 pt +3 (Jason, 2026-12-09: "way
+    /// too tiny for me to read at 47"). Set at app launch; widgets and the watch never set it, so
+    /// their tight layouts keep their sizes. Sizes still follow the iPhone's text size setting.
+    nonisolated(unsafe) static var readingScale = false
+    private static func readingBoost(_ size: CGFloat) -> CGFloat {
+        guard readingScale else { return 0 }
+        return size <= 11 ? 2 : size <= 15 ? 3 : 0
     }
 }
 

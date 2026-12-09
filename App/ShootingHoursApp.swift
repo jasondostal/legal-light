@@ -6,7 +6,10 @@ struct ShootingHoursApp: App {
     @State private var model = AppModel()
     @Environment(\.scenePhase) private var phase
 
-    init() { UNUserNotificationCenter.current().delegate = AlertPresenter.shared }
+    init() {
+        UNUserNotificationCenter.current().delegate = AlertPresenter.shared
+        Font.readingScale = true
+    }
 
     @ViewBuilder private var root: some View {
         #if DEBUG

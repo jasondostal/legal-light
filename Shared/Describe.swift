@@ -27,6 +27,81 @@ enum Describe {
     }
     static func plain(_ html: String) -> String { String(rich(html).characters) }
 
+    /// Where a note's sentences end, as character offsets into the html (past any closing tag on
+    /// the stop), with the plain-text length up to there. Ends only after "." where the next
+    /// sentence starts with a capital (not "Oct. 31", "U.S.", "a.m. on"), or after ";".
+    static func sentenceEnds(_ html: String) -> [(end: Int, plain: Int, semi: Bool)] {
+        let ch = Array(html)
+        var out: [(end: Int, plain: Int, semi: Bool)] = [], plainCount = 0, inTag = false
+        let abbr: Set<String> = ["jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "u.s", "st", "mt",
+                                 "ft", "co", "no", "a.m", "p.m", "vs", "hwy", "rd", "ave", "dr", "jr", "sr", "inc", "e.g", "i.e", "approx"]
+        for i in ch.indices {
+            let c = ch[i]
+            if c == "<" { inTag = true; continue }
+            if inTag { if c == ">" { inTag = false }; continue }
+            plainCount += 1
+            guard c == "." || c == ";", i + 1 < ch.count else { continue }
+            var j = i + 1
+            while j < ch.count, ch[j] == "<", let gt = ch[j...].firstIndex(of: ">"), String(ch[j...gt]).hasPrefix("</") { j = gt + 1 }
+            guard j < ch.count, ch[j] == " " else { continue }
+            if c == "." {
+                var k = j + 1
+                while k < ch.count, ch[k] == "<", let gt = ch[k...].firstIndex(of: ">") { k = gt + 1 }
+                guard k < ch.count, ch[k].isUppercase || ch[k] == "\"" || ch[k] == "“" else { continue }
+                var w = i - 1
+                while w >= 0, ch[w].isLetter || ch[w] == "." || ch[w] == "’" { w -= 1 }
+                let word = String(ch[(w + 1)..<i]).lowercased()
+                if abbr.contains(word) || word.count == 1 { continue }
+            }
+            out.append((end: j, plain: plainCount, semi: c == ";"))
+        }
+        return out
+    }
+
+    /// The opening of a long note, cut at a sentence end, for the page to show with "More ›"
+    /// (Jason, 2026-12-09: the full notes ran screens long). nil when the note is short enough
+    /// to show whole.
+    static func lead(_ html: String, max: Int = 150) -> String? {
+        if plain(html).count <= max + 50 { return nil }
+        let ch = Array(html), ends = sentenceEnds(html)
+        var out: String
+        // a whole sentence first, a cut at ";" only when no sentence ends near
+        let stops = ends.filter { !$0.semi }
+        if let b = stops.last(where: { $0.plain <= max }) ?? stops.first.flatMap({ $0.plain <= max * 2 ? $0 : nil })
+            ?? ends.last(where: { $0.plain <= max }) {
+            out = String(ch[..<b.end])
+            if b.semi, let r = out.range(of: ";", options: .backwards) { out.replaceSubrange(r, with: "…") }
+        } else {
+            // no sentence end near: cut at the last space before max plain characters
+            var n = 0, inTag = false, space = ch.count
+            for i in ch.indices {
+                if ch[i] == "<" { inTag = true } else if inTag { if ch[i] == ">" { inTag = false } } else { n += 1; if ch[i] == " " { space = i }; if n >= max { break } }
+            }
+            out = String(ch[..<space]) + "…"
+        }
+        // a bold run cut open is closed
+        if out.components(separatedBy: "<b>").count > out.components(separatedBy: "</b>").count { out += "</b>" }
+        return out
+    }
+
+    /// A long note as one paragraph per sentence, for reading in full.
+    static func paragraphs(_ html: String) -> [String] {
+        let ch = Array(html)
+        var out: [String] = [], from = 0
+        for e in sentenceEnds(html) where !e.semi {
+            out.append(String(ch[from..<e.end]).trimmingCharacters(in: .whitespaces)); from = e.end
+        }
+        out.append(String(ch[from...]).trimmingCharacters(in: .whitespaces))
+        // bold runs that cross a paragraph break are closed and reopened
+        var open = false
+        return out.filter { !$0.isEmpty }.map { para in
+            var q = (open ? "<b>" : "") + para
+            open = q.components(separatedBy: "<b>").count > q.components(separatedBy: "</b>").count
+            if open { q += "</b>" }
+            return q
+        }
+    }
+
     /// A label set mid-sentence: "Public land" → "public land", but "WMA or leased dove field" keeps its capitals.
     static func midSentence(_ s: String) -> String {
         let two = Array(s.prefix(2))
@@ -113,7 +188,9 @@ enum Describe {
     /// The lines that belong next to the big number when today isn't the usual
     /// rule or the land can change it (web: renderAlert).
     /// `shut`: today, when the rule is shut today and `h` is the next day it opens.
-    static func notes(spot: Spot, h: LegalHours, shut: LegalHours? = nil) -> [String] {
+    /// `areas`: false leaves out the rule's note on public areas (a page of them in Colorado),
+    /// which the phone shows as one line that opens it, and the watch only names (areaNote).
+    static func notes(spot: Spot, h: LegalHours, shut: LegalHours? = nil, areas: Bool = true) -> [String] {
         var out: [String] = []
         // out of season at this spot today: said first, right under the countdown (it used to sit at the end of the
         // rule's note, below the fold; simulator pass 2026-12-09). Land deciding the claim says so in its own line.
@@ -155,7 +232,7 @@ enum Describe {
         }
         if let why = h.why, h.fixedOpen || h.fixedClose || h.say { out.append(why) }
         // a known site's own line replaces the general Illinois site note
-        if let site = h.site, !(h.rule.siteKnown && !hits.isEmpty) { out.append(site) }
+        if areas, let site = areaNote(spot: spot, h: h) { out.append(site) }
         if h.method == .mitable, let county = h.county, let z = h.miZone {
             let w = spot.whereabouts
             let km = Locator.miLineKm(lat: spot.lat, lon: spot.lon, county: county)
@@ -171,6 +248,18 @@ enum Describe {
         if let st = Rulebook.states[h.state], let n = st.stateNote,
            st.keepsOtherClock(county: h.county), !st.isSplit(county: h.county) { out.append(n) }
         return out
+    }
+
+    /// The rule's note on public areas and refuges, when it stands (a known site's own line,
+    /// already in the notes, replaces the general Illinois site note).
+    static func areaNote(spot: Spot, h: LegalHours) -> String? {
+        guard let site = h.site else { return nil }
+        if h.rule.siteKnown {
+            let hits = Locator.sites(h.state, rule: h.rule.id, h.date, lat: spot.lat, lon: spot.lon, county: h.county,
+                                     zones: Locator.zones(h.state, lat: spot.lat, lon: spot.lon), choices: spot.choices[h.state])
+            if !hits.isEmpty { return nil }
+        }
+        return site
     }
 
     /// One line on how today's times were made, for the Live Activity and
