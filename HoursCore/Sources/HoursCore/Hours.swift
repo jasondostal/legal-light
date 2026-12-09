@@ -311,7 +311,15 @@ public struct Spot: Codable, Equatable, Sendable {
     public func standstill(on ymd: YMD, rule r: HuntRule? = nil) -> Standstill? {
         guard let d = day(on: ymd, rule: r) else { return nil }
         switch d {
-        case .hours: return nil
+        // a shut day with no open day within the countdown's month either way (Colorado's light geese west of
+        // I-25 from Feb. 15, Massachusetts' unanswered zone in a long gap): nothing to count, so say it's closed
+        // rather than fall through to "outside the map" (simulator pass 2026-12-09)
+        case .hours(let h):
+            guard h.closed else { return nil }
+            // the countdown needs an open day within a month on BOTH sides (HoursStatus.at); missing either, it has nothing
+            let open = { (d: Int) in (hours(on: ymd.adding(days: d), rule: r).map { !$0.closed }) ?? false }
+            let ahead = (1...31).contains { open($0) }, behind = (1...31).contains { open(-$0) }
+            return ahead && behind ? nil : Standstill(kind: .closed, why: h.why)
         case .none(let closed, let why, _, _): return Standstill(kind: closed ? .closed : .anyTime, why: why)
         case .noSun(let polar, let closed, let why, _, _): return Standstill(kind: polar == .night ? .noSunrise : closed ? .closed : .sunUp, why: why)
         }

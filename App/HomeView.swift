@@ -382,27 +382,35 @@ struct AnswerRow: View {
     let answer: StateRules.Answer
     let pick: (String, String) -> Void
 
+    /// three or more answers, or a long one, go one under the other
+    private var stacked: Bool { choice.options.count > 2 || choice.options.contains { $0.label.count > 24 } }
+
+    @ViewBuilder private var chips: some View {
+            ForEach(choice.options) { o in
+                let on = answer.value == o.id, sure = on && !answer.assumed
+                Button { pick(id, o.id) } label: {
+                    Text(o.label).font(.mono(13, on ? .bold : .regular))
+                        .lineLimit(stacked ? 3 : 2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(sure ? Theme.ink : on ? Theme.lantern : Theme.reed)
+                        .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
+                        .background(sure ? Theme.mallard : Theme.panel, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8)
+                            .stroke(sure ? .clear : on ? Theme.lantern : Theme.line, style: StrokeStyle(lineWidth: 1, dash: on && !sure ? [4, 3] : [])))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(o.label)
+                .accessibilityValue(sure ? "selected" : on ? "assumed" : "")
+                .accessibilityIdentifier("answer.\(o.id)")
+            }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                ForEach(choice.options) { o in
-                    let on = answer.value == o.id, sure = on && !answer.assumed
-                    Button { pick(id, o.id) } label: {
-                        Text(o.label).font(.mono(13, on ? .bold : .regular))
-                            .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
-                            .foregroundStyle(sure ? Theme.ink : on ? Theme.lantern : Theme.reed)
-                            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 44)
-                            .background(sure ? Theme.mallard : Theme.panel, in: RoundedRectangle(cornerRadius: 8))
-                            .overlay(RoundedRectangle(cornerRadius: 8)
-                                .stroke(sure ? .clear : on ? Theme.lantern : Theme.line, style: StrokeStyle(lineWidth: 1, dash: on && !sure ? [4, 3] : [])))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(o.label)
-                    .accessibilityValue(sure ? "selected" : on ? "assumed" : "")
-                    .accessibilityIdentifier("answer.\(o.id)")
-                }
-            }
+            // side by side when they fit; stacked when the answers are long (Connecticut's goose units
+            // pushed the whole page wider than the screen: simulator pass 2026-12-09)
+            if stacked { VStack(spacing: 6) { chips } } else { HStack(spacing: 6) { chips } }
             if answer.assumed, let first = choice.options.first {
                 Text("Not set: counting \(Describe.midSentence(first.label)), the stricter. Tap the one you're on.")
                     .font(.mono(11)).foregroundStyle(Theme.lantern)

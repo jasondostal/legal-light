@@ -115,6 +115,11 @@ enum Describe {
     /// `shut`: today, when the rule is shut today and `h` is the next day it opens.
     static func notes(spot: Spot, h: LegalHours, shut: LegalHours? = nil) -> [String] {
         var out: [String] = []
+        // out of season at this spot today: said first, right under the countdown (it used to sit at the end of the
+        // rule's note, below the fold; simulator pass 2026-12-09). Land deciding the claim says so in its own line.
+        if let c = spot.seasonClaim(on: h.date, rule: h.rule), c.inSeason == false, c.site == nil {
+            out.append("<b>Out of season here today.</b> These are the legal hours for the day; the season for this game is closed.")
+        }
         if let shut, let why = shut.why { out.append(why) }
         if let line = regsLine(h) { out.append(line) }
         // the one thing the app can't know, when the stricter answer is standing in and changes this day's times

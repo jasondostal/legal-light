@@ -99,7 +99,8 @@ final class StatesTests: XCTestCase {
     /// state's regulation year: a date left behind at the yearly refresh, or
     /// a typo'd one, fails here.
     func testEveryDateSitsInItsRegulationYear() {
-        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI", "IA", "SD", "IN", "OH", "MO", "NE", "KY", "PA"])
+        XCTAssertEqual(Rulebook.order, ["WI", "MN", "ND", "IL", "MI", "IA", "SD", "IN", "OH", "MO", "NE", "KY", "PA",
+                                        "AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "KS", "LA", "MA", "MD", "MS", "NC", "NH", "NM", "NY", "OK", "RI", "TN", "TX", "VA", "WV", "WY"])
         func real(_ k: Int) -> Bool {
             var c = DateComponents(); c.year = k / 10000; c.month = k / 100 % 100; c.day = k % 100
             return c.isValidDate(in: Central.calendar)
@@ -437,7 +438,8 @@ final class StatesTests: XCTestCase {
         XCTAssertTrue(Rulebook.states["OH"]!.settings.isEmpty)
         // Pennsylvania asks two (season audit, Dec. 2026): the September goose exception area and the fall turkey WMU group, each stricter answer first
         XCTAssertEqual(Set(pa.settings.map(\.id)), ["answer.goosearea", "answer.turkeywmu"])
-        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE", "PA"])
+        // 1.3 (forty states): the states whose answers can be set in Settings
+        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE", "PA", "MD", "NC", "VA", "HI", "MA", "FL", "WY", "AL", "CA", "RI", "TX", "TN", "CT", "DE", "NH"])
         var t = Spot(lat: 44.52, lon: -89.57)   // set from anywhere: the settings are the state's, not the spot's
         XCTAssertTrue(t.customizedStates.isEmpty)
         t.set("private", for: mo.settings[0], in: "MO"); t.set("MT", for: ne.settings[0], in: "NE")
@@ -486,7 +488,8 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(Locator.locate(lat: 46.72, lon: -92.10).state, "WI")
         XCTAssertEqual(Locator.locate(lat: 41.59, lon: -93.62).county, "Polk")
         XCTAssertEqual(Locator.locate(lat: 38.58, lon: -92.17).state, "MO"); XCTAssertNotNil(Rulebook.state("MO"))
-        XCTAssertEqual(Locator.locate(lat: 35.15, lon: -90.05).state, "TN"); XCTAssertNil(Rulebook.state("TN"))
+        XCTAssertEqual(Locator.locate(lat: 35.15, lon: -90.05).state, "TN"); XCTAssertNotNil(Rulebook.state("TN"))
+        XCTAssertEqual(Locator.locate(lat: 43.61, lon: -116.2).state, "ID"); XCTAssertNil(Rulebook.state("ID"))   // Idaho waits for 1.4
         // border rivers: Cincinnati's riverfront is Ohio, Covington across it is Kentucky
         XCTAssertEqual(Locator.locate(lat: 39.1, lon: -84.51).county, "Hamilton"); XCTAssertEqual(Locator.locate(lat: 39.08, lon: -84.51).state, "KY")
         let sd = Rulebook.states["SD"]!
@@ -525,4 +528,18 @@ final class StatesTests: XCTestCase {
             }
         }
     }
+
+    /// A shut day with no open day within the countdown's month on one side reads "closed", not
+    /// "outside the map" (simulator pass 2026-12-09): Colorado's light geese west of I-25 are shut
+    /// Feb. 15-Apr. 30, 2027 (Fort Collins); east of I-25 (Sterling) the conservation order is open.
+    func testLongShutReadsClosed() throws {
+        let co = try XCTUnwrap(Rulebook.state("CO"))
+        var fc = Spot(lat: 40.5853, lon: -105.0844, name: "Fort Collins"); fc.pick(co.rule("lightgoose"))
+        XCTAssertNil(fc.status(at: Date(timeIntervalSince1970: 1803909600)))   // 2027-03-01 14:00 UTC
+        XCTAssertEqual(fc.standstill(on: YMD(2027, 3, 1))?.kind, .closed)
+        var st = Spot(lat: 40.6255, lon: -103.2077, name: "Sterling"); st.pick(co.rule("lightgoose"))
+        XCTAssertNil(st.standstill(on: YMD(2027, 3, 1)))
+        XCTAssertEqual(st.hours(on: YMD(2027, 3, 1))?.closed, false)
+    }
+
 }
