@@ -423,7 +423,8 @@ struct ZoneMap: View {
         guard let info else { return "not a state this app knows yet" }
         switch info.method {
         case .table:
-            let tz = info.clockZone(county: county, lat: lat, lon: lon).name
+            let zs = info.hasTzZones ? Locator.zones(info.code, lat: lat, lon: lon) : nil
+            let tz = info.clockZone(county: county, lat: lat, lon: lon, zones: zs).name
             return "the state’s printed table, \(tz) time"
         case .local, .wi:
             return "sunrise and sunset at this spot"

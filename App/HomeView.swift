@@ -1118,7 +1118,7 @@ struct SunCard: View {
     var body: some View {
         let today = spot.today(Clock.now)
         let h = spot.hours(on: today)
-        let tz = h?.tz ?? spot.stateRules?.displayZone(county: spot.whereabouts.county, split: spot.splitClock, lat: spot.lat, lon: spot.lon) ?? Central.zone
+        let tz = h?.tz ?? spot.displayTimeZone
         let s = h?.localSun ?? Sun.times(today, lat: spot.lat, lon: spot.lon)
         let moon = Moon.phase(Clock.now)
         VStack(alignment: .leading, spacing: 8) {

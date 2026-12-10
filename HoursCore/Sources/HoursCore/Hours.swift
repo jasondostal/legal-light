@@ -256,13 +256,20 @@ public struct Spot: Codable, Equatable, Sendable {
         return stateRules?.match(id: p.id, kind: p.kind, carry: p.carriesAs)
     }
 
+    /// The clock this spot's hours are shown on (respecting polygon `tzZones`, `tzBoxes`, county, and split clock).
+    public var displayTimeZone: TimeZone {
+        guard let s = stateRules else { return Central.zone }
+        let zs = s.hasTzZones ? Locator.zones(s.code, lat: lat, lon: lon) : nil
+        return s.displayZone(county: whereabouts.county, split: splitClock, lat: lat, lon: lon, zones: zs)
+    }
+
     /// The calendar day at the spot: the date on the clock its hours are read on. West of
     /// Central the evening is already tomorrow on the Central clock (Alaska's summer sunsets,
     /// Hawaii's), so "today" is always asked of the spot.
     public func today(_ now: Date = Date()) -> YMD {
-        guard let s = stateRules else { return Central.today(now) }
+        guard stateRules != nil else { return Central.today(now) }
         var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = s.displayZone(county: whereabouts.county, split: splitClock, lat: lat, lon: lon)
+        cal.timeZone = displayTimeZone
         let c = cal.dateComponents([.year, .month, .day], from: now)
         return YMD(c.year ?? 2026, c.month ?? 1, c.day ?? 1)
     }
@@ -270,7 +277,7 @@ public struct Spot: Codable, Equatable, Sendable {
     /// The start of the next calendar day at the spot.
     public func nextMidnight(after now: Date = Date()) -> Date {
         var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = stateRules?.displayZone(county: whereabouts.county, split: splitClock, lat: lat, lon: lon) ?? Central.zone
+        cal.timeZone = displayTimeZone
         return cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)) ?? now.addingTimeInterval(86400)
     }
 
@@ -289,9 +296,9 @@ public struct Spot: Codable, Equatable, Sendable {
                                    zones: Locator.zones(s.code, lat: lat, lon: lon), choices: choices[s.code])
     }
 
-    /// The official zones at the spot, looked up only where a rule of the state turns on one.
+    /// The official zones at the spot, looked up whenever the rule, its table, or the state's clock zones turn on one.
     private func zones(_ s: StateRules, _ r: HuntRule) -> [Locator.ZoneHit]? {
-        r.usesZones ? Locator.zones(s.code, lat: lat, lon: lon) : nil
+        s.usesZones(for: r) ? Locator.zones(s.code, lat: lat, lon: lon) : nil
     }
 
     /// The whole answer for a date: a window, no hours for this game (shut or not), or no sun

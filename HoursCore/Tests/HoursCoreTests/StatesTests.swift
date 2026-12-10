@@ -547,4 +547,52 @@ final class StatesTests: XCTestCase {
         XCTAssertEqual(st.hours(on: YMD(2027, 3, 1))?.closed, false)
     }
 
+    /// End-to-end Spot lookup (without pre-passed zones) for every zone-driven table and clock
+    /// state added in 1.4: UT digitized bands, WA PCT/White Salmon split, NV West Wendover tzZones,
+    /// ID Salmon River split, and OR Malheur T.35S split.
+    func testSpotZonesAndTableStatesEndToEnd() throws {
+        // UT: turkey has no seasonBy/adjust.zone, only tableBook.slc.byZone (+5 vs -10 bands)
+        let ut = try XCTUnwrap(Rulebook.state("UT"))
+        var stg = Spot(lat: 37.0965, lon: -113.5684, name: "St. George"); stg.pick(ut.rule("turkey"))
+        var vrn = Spot(lat: 40.4555, lon: -109.5287, name: "Vernal"); vrn.pick(ut.rule("turkey"))
+        let hStg = try XCTUnwrap(stg.hours(on: YMD(2027, 5, 1)))
+        let hVrn = try XCTUnwrap(vrn.hours(on: YMD(2027, 5, 1)))
+        XCTAssertEqual(hStg.corr, 5); XCTAssertEqual(hVrn.corr, -10)
+        XCTAssertEqual(hStg.openMin - hVrn.openMin, 15)
+
+        // WA: deer has no adjust.zone, only tableBook.game.byZone (Western vs Eastern WA)
+        let wa = try XCTUnwrap(Rulebook.state("WA"))
+        var sea = Spot(lat: 47.6062, lon: -122.3321, name: "Seattle"); sea.pick(wa.rule("deer"))
+        var spk = Spot(lat: 47.6588, lon: -117.4260, name: "Spokane"); spk.pick(wa.rule("deer"))
+        let hSea = try XCTUnwrap(sea.hours(on: YMD(2026, 11, 25)))
+        let hSpk = try XCTUnwrap(spk.hours(on: YMD(2026, 11, 25)))
+        XCTAssertEqual(hSea.openMin, 420 + 120); XCTAssertEqual(hSpk.openMin, 410 + 120)
+
+        // NV: West Wendover sits on Mountain time via tzZones (both hours and displayTimeZone)
+        let ww = Spot(lat: 40.7440, lon: -114.0780, name: "West Wendover")
+        let elk = Spot(lat: 40.8324, lon: -115.7631, name: "Elko")
+        XCTAssertEqual(ww.displayTimeZone, ClockZone.MT.timeZone)
+        XCTAssertEqual(elk.displayTimeZone, ClockZone.PT.timeZone)
+        XCTAssertEqual(ww.hours(on: YMD(2026, 10, 17))?.clockZone, .MT)
+        XCTAssertEqual(elk.hours(on: YMD(2026, 10, 17))?.clockZone, .PT)
+
+        // ID: Idaho County splits across Salmon River (Grangeville PT north col, Riggins MT sw col)
+        let id = try XCTUnwrap(Rulebook.state("ID"))
+        var grg = Spot(lat: 45.9266, lon: -116.1224, name: "Grangeville"); grg.pick(id.rule("waterfowl"))
+        var rig = Spot(lat: 45.4100, lon: -116.3150, name: "Riggins"); rig.pick(id.rule("waterfowl"))
+        XCTAssertEqual(grg.displayTimeZone, ClockZone.PT.timeZone)
+        XCTAssertEqual(rig.displayTimeZone, ClockZone.MT.timeZone)
+        XCTAssertEqual(grg.hours(on: YMD(2026, 9, 1))?.openMin, 338 + 120)
+        XCTAssertEqual(rig.hours(on: YMD(2026, 9, 1))?.openMin, 398 + 60)
+
+        // OR: Malheur County splits across T.35S (Ontario MT col, McDermitt PT Zone D col)
+        let or_ = try XCTUnwrap(Rulebook.state("OR"))
+        var ont = Spot(lat: 44.0266, lon: -116.9629, name: "Ontario"); ont.pick(or_.rule("waterfowl"))
+        var mcd = Spot(lat: 42.0050, lon: -117.7170, name: "McDermitt"); mcd.pick(or_.rule("waterfowl"))
+        XCTAssertEqual(ont.displayTimeZone, ClockZone.MT.timeZone)
+        XCTAssertEqual(mcd.displayTimeZone, ClockZone.PT.timeZone)
+        XCTAssertEqual(ont.hours(on: YMD(2026, 9, 1))?.openMin, 401 + 60)
+        XCTAssertEqual(mcd.hours(on: YMD(2026, 9, 1))?.openMin, 346 + 120)
+    }
+
 }

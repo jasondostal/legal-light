@@ -603,6 +603,12 @@ public struct StateRules: Decodable, Sendable {
         guard let id = rule.tableSpec ?? defaultTable else { return nil }
         return tableBook[id]
     }
+    /// Does this state have any polygon clock zones (`tzZones`)?
+    public var hasTzZones: Bool { !tzZones.isEmpty }
+    /// Does computing hours or seasons for `rule` need the official zone polygons at the point?
+    func usesZones(for rule: HuntRule) -> Bool {
+        !tzZones.isEmpty || rule.usesZones || !(tableSpec(for: rule)?.byZone?.isEmpty ?? true)
+    }
 
     /// The rule with this id, or the state's first.
     public func rule(_ id: String?) -> HuntRule {
@@ -942,7 +948,7 @@ extension HuntRule {
         return season.contains { k >= $0[0] && k <= $0[1] }
     }
     /// Does anything in this rule depend on an official zone?
-    var usesZones: Bool { (adjust ?? []).contains { $0.zone != nil || $0.exceptZone != nil } || tell.contains { $0.zone != nil || $0.exceptZone != nil } || (seasonBy ?? []).contains { $0.zone != nil || $0.exceptZone != nil } }
+    var usesZones: Bool { adjust.contains { $0.zone != nil || $0.exceptZone != nil } || tell.contains { $0.zone != nil || $0.exceptZone != nil } || (seasonBy ?? []).contains { $0.zone != nil || $0.exceptZone != nil } }
     /// The season windows at a place: the rule's one season, or the first `seasonBy` entry that holds there.
     func season(county: String?, zones: [Locator.ZoneHit]?) -> [[Int]]? {
         guard let seasonBy else { return season }
