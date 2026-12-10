@@ -226,8 +226,8 @@ final class HoursCoreTests: XCTestCase {
         // no-hours rules and the edge of the map have no countdown
         var c = s; c.pick(c.stateRules!.rule("nohours"))
         XCTAssertNil(c.status(at: Date())); XCTAssertNil(c.hours(on: YMD(2026, 12, 1)))
-        // Idaho is not covered in 1.3 (Memphis was the example until Tennessee went live, 2026-12-09)
-        XCTAssertNil(s.moved(lat: 43.61, lon: -116.2, name: "Boise", gps: false).status(at: Date()))
+        // All 50 states are covered in 1.4; Winnipeg is outside the map
+        XCTAssertNil(s.moved(lat: 49.8951, lon: -97.1384, name: "Winnipeg", gps: false).status(at: Date()))
         // Michigan formats in Eastern
         let mq = s.moved(lat: 46.54, lon: -87.4, name: "Marquette", gps: false)
         let h = mq.hours(on: YMD(2026, 11, 15))!
