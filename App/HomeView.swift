@@ -8,7 +8,7 @@ struct HomeView: View {
     @AppStorage("icon.followRules") private var followIcon = false
     @AppStorage("seenDisclaimer") private var seenDisclaimer = false
     /// 1.2's "eight more states" card, for people who had an earlier version.
-    @AppStorage("seenWhatsNew.1.3") private var seenWhatsNew = false
+    @AppStorage("seenWhatsNew.1.4") private var seenWhatsNew = false
     @AppStorage(StateList.favoritesKey) private var favoriteStates = ""
     /// The dropdown open now (state or game), drawn over everything.
     @State private var menu: DropKind? = nil
@@ -271,11 +271,10 @@ struct WhatsNewCard: View {
     let dismiss: () -> Void
     var body: some View {
         Callout(color: Theme.mallard) {
-            // (counted, not typed: the card reads right whichever states the build carries)
-            Text("NEW: \(max(0, Rulebook.order.count - 13)) MORE STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
-            Text("Legal Light now covers \(StateList.count), Alaska and Hawaii included. Times read on the clock at your spot, in every U.S. time zone, and in Arizona and Hawaii, which never change theirs.")
+            Text("NEW: ALL 50 STATES").font(.pixel(11)).kerning(1).foregroundStyle(Theme.mallard)
+            Text("Idaho, Maine, Montana, Nevada, New Jersey, Oregon, South Carolina, Utah, Vermont and Washington join the forty from 1.3 — every U.S. state, each the way its own regulations set legal light.")
                 .font(.mono(12)).foregroundStyle(Theme.bone)
-            Text("Also new: zone maps in the new states, public land with its own hours or hunt days drawn on the map, a question where the hours turn on something the app can't know, and a warning on tribal land that the tribe sets the rules there. Text is bigger, with each rule's full dates and details a tap away.")
+            Text("Includes each state's published shooting-hours tables (and the stricter of table and local sun where the law and guide disagree), plus new zone maps for Washington's East/West line, Utah's minute bands, Minnesota's waterfowl zones, Vermont's waterfowl zones, and dozens more drawn refuges and state parks.")
                 .font(.mono(12)).foregroundStyle(Theme.reed)
             Text(FirstRunNote.ask).font(.mono(12)).foregroundStyle(Theme.bone)
             CalloutButton(title: "Nice", color: Theme.mallard, action: dismiss)

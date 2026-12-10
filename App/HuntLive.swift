@@ -36,8 +36,8 @@ enum HuntLive {
     static var isRunning: Bool { !all.isEmpty }
     static var current: Activity<HuntAttributes>? { all.first }
 
-    static func attributes(for spot: Spot) -> HuntAttributes {
-        let h = spot.hours(on: spot.today(Date()))
+    static func attributes(for spot: Spot, hours target: LegalHours? = nil) -> HuntAttributes {
+        let h = target ?? spot.status(at: Date())?.hours ?? spot.hours(on: spot.today(Date()))
         return HuntAttributes(label: spot.rule?.short ?? "Hunt", spotName: spot.name ?? "Your spot",
                               zoneLine: h.map { $0.reg == .after ? "\(Rulebook.states[$0.state]?.regs.label ?? "Old") rules: update the app" : Describe.methodLine($0) } ?? "",
                               tz: h?.tz.identifier)
@@ -58,7 +58,7 @@ enum HuntLive {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { throw Failure.disabled }
         guard let st = spot.status(at: Date()) else { throw Failure.nothingToCount }
         await endAll()
-        try chain(attributes(for: spot), open: st.hours.open, close: st.hours.close,
+        try chain(attributes(for: spot, hours: st.hours), open: st.hours.open, close: st.hours.close,
                   legalNow: st.state == .open, spot: spot.name ?? "your spot")
         Alerts.reschedule(spot)
     }

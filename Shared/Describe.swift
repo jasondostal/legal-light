@@ -273,8 +273,10 @@ enum Describe {
             return h.clockZone == .CT ? "Sun at your spot" : "Sun at your spot · \(h.tzAbbrev)"
         case .table:
             let name = h.source == .table ? (h.tableLabel ?? "Printed table") : h.source == .reference ? "\(h.refName ?? "Reference")'s sun" : "Sun at your spot"
-            let corr = h.source == .local || h.corr == 0 ? "" : " \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min"
-            return "\(name)\(corr) · \(h.tzAbbrev)"
+            let hasMin = name.contains("min")
+            let corr = h.source == .local || h.corr == 0 || hasMin ? "" : " \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min"
+            let strict = h.source == .table && h.stricter ? " · stricter" : ""
+            return "\(name)\(corr)\(strict) · \(h.tzAbbrev)"
         }
     }
 
@@ -298,13 +300,14 @@ enum Describe {
             return (rule, "Sunrise and sunset at your spot\(clock).", "")
         case .table:
             let clock = "\(h.clockZone.name) time"
-            let corr = h.corr == 0 ? "" : " (\(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min)"
             if h.source == .table {
                 let name = h.tableLabel ?? "Printed table"
+                let corr = h.corr == 0 || name.contains("min") ? "" : " (\(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min)"
                 let strict = h.stricter ? ", stricter with local sun" : ""
                 return (rule, "\(name)\(corr)\(strict), \(clock).", "Read from the printed \(year) table.")
             } else if h.source == .reference {
                 let ref = h.refName.map { "\($0)'s sun" } ?? "Reference sun"
+                let corr = h.corr == 0 ? "" : " (\(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min)"
                 return (rule, "\(ref), computed\(corr), \(clock).", "Outside the printed \(year) table: computed from the reference point.")
             } else {
                 return (rule, "Sunrise and sunset at your spot, \(clock).", "Outside the printed \(year) table: sunrise and sunset at your spot.")

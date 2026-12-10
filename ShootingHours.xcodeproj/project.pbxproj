@@ -22,7 +22,6 @@
 		2A759598457133CC2DC258DA /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E7F9B2D75E513E9EAFBB7A1 /* Theme.swift */; };
 		2AFFFBD95CAEBAB93E81D9D7 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C016AB87B2DFEBE4FA6F0BDA /* SwiftUI.framework */; };
 		2B5AB078949CBDF2E925C362 /* AppIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9570181CB1B7A5E96B41BB74 /* AppIcons.swift */; };
-		2B945547608B9377A448978D /* LegalLightWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D8263AB0425224B3FC406917 /* LegalLightWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		34FC497298C704F72D9FD11D /* HoursWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4473B520A4E570E4089DFB14 /* HoursWidget.swift */; };
 		3615BE36A7167AE45623086D /* OFL-Silkscreen.txt in Resources */ = {isa = PBXBuildFile; fileRef = 92CA0A17A894C47F943B0B47 /* OFL-Silkscreen.txt */; };
 		39433EDEEB69B6990B24807E /* ZoneMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FA94CD46E83976EE7F1865D /* ZoneMap.swift */; };
@@ -113,13 +112,6 @@
 			remoteGlobalIDString = 26BC6D9C14B760F6F33E6575;
 			remoteInfo = LegalLightWatchWidget;
 		};
-		5B20F61045126004DC93B2F7 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = E0F45341950FB8C8F7E12890 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 3070B4AA2275B0D93F73C479;
-			remoteInfo = LegalLightWatch;
-		};
 		FA9DC603BA95B44EF70211D2 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E0F45341950FB8C8F7E12890 /* Project object */;
@@ -130,17 +122,6 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		96C6463B2FD2BF27E67FBCA2 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				2B945547608B9377A448978D /* LegalLightWatch.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		EE80B9F8AA882B1D83D37413 /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -483,13 +464,11 @@
 				1253AF0C2F5C57886E252924 /* Resources */,
 				486274F9305E20E6F3BCF983 /* Frameworks */,
 				EE80B9F8AA882B1D83D37413 /* Embed Foundation Extensions */,
-				96C6463B2FD2BF27E67FBCA2 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				1EBC13B070AF7F58BCD72D4B /* PBXTargetDependency */,
-				9FFD2A58C542CD65F7741B9F /* PBXTargetDependency */,
 			);
 			name = ShootingHours;
 			packageProductDependencies = (
@@ -733,11 +712,6 @@
 			target = 26BC6D9C14B760F6F33E6575 /* LegalLightWatchWidget */;
 			targetProxy = 47310D1AC73AEB1C9E473532 /* PBXContainerItemProxy */;
 		};
-		9FFD2A58C542CD65F7741B9F /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 3070B4AA2275B0D93F73C479 /* LegalLightWatch */;
-			targetProxy = 5B20F61045126004DC93B2F7 /* PBXContainerItemProxy */;
-		};
 		C6F3D9E21B2EB696BEFBCABE /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CCA13CAC4F0B7ED3286E56C6 /* ShootingHours */;
@@ -781,7 +755,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -978,7 +952,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 8N87FTKWXL;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
