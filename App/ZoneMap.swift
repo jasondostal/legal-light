@@ -422,20 +422,6 @@ struct ZoneMap: View {
     private static func how(_ info: StateRules?, county: String?, lat: Double, lon: Double) -> String {
         guard let info else { return "not a state this app knows yet" }
         switch info.method {
-        case .bismarck:
-            // the correction is the same for every rule: borrow the first with hours
-            let r = info.rules.first { !$0.none } ?? info.rules[0]
-            let c = LegalHours.make(info, r, Central.today(), lat: lat, lon: lon, area: .south, county: county)?.corr ?? 0
-            return "Bismarck’s sun " + (c == 0 ? "as printed" : "\(c > 0 ? "+" : "−")\(abs(c)) min") + ", Central time"
-        case .mitable:
-            // the zone and its minutes are on the next line
-            let tz = info.clockZone(county: county).name
-            return "the DNR's printed table, \(tz) time"
-        case .meridian:
-            // Pennsylvania: the same step for every rule
-            let r = info.rules.first { !$0.none } ?? info.rules[0]
-            let c = LegalHours.make(info, r, Central.today(), lat: lat, lon: lon, area: .south, county: county)?.corr ?? 0
-            return "the regulation’s Philadelphia table " + (c == 0 ? "as printed" : "+\(c) min") + ", Eastern time"
         case .table:
             let tz = info.clockZone(county: county, lat: lat, lon: lon).name
             return "the state’s printed table, \(tz) time"

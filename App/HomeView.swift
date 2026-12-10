@@ -905,7 +905,7 @@ struct WeekCard: View {
     private func card(_ days: [YMD], _ rows: [Row]) -> some View {
         let hours = rows.compactMap(\.hours)
         let stillWhy = rows.lazy.compactMap { r -> String? in if case .still(let s) = r, s.kind == .closed { return s.why }; return nil }.first
-        let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .mitable && $0.source == .local) }
+        let estimated = hours.filter { $0.source == .computed || $0.source == .reference || ($0.method == .table && $0.source == .local) }
         let anyFixed = hours.contains { !$0.closed && ($0.fixedOpen || $0.fixedClose) }
         let shut = hours.first { $0.closed }
         // days outside the regulation year the rules came from, marked †
@@ -983,8 +983,6 @@ struct WeekCard: View {
     static func estimateNote(_ h: LegalHours) -> String {
         switch h.method {
         case .wi: return "* Computed the DNR's way: the app has no \(String(h.date.y)) table yet. Check the official one before you hunt."
-        case .bismarck: return "* Outside NDGF's printed Bismarck table: computed from Bismarck's sun, can differ by 1-3 min."
-        case .meridian: return "* Outside the regulation's printed table: computed from Philadelphia's sun, can differ by a few minutes."
         case .table:
             if h.source == .reference { return "* Outside the printed table: computed from \(h.refName ?? "the reference point")'s sun, can differ by 1-2 min." }
             return "* Outside the printed table: sunrise and sunset at your spot."
@@ -1143,9 +1141,6 @@ struct SunCard: View {
         let diff = Int((h.open.timeIntervalSince(lo) / 60).rounded())
         let why: String
         switch h.method {
-        case .bismarck: why = "it uses Bismarck's sun and a distance correction"
-        case .mitable: why = "it uses one printed table for all of Zone A and whole-zone minutes"
-        case .meridian: why = "it uses Philadelphia's weekly table and whole-meridian minutes"
         case .table: why = h.stricter ? "it takes the stricter of the state's printed table and local sun" : "it uses the state's printed table"
         default: why = "it uses a reference town and whole-degree zones"
         }

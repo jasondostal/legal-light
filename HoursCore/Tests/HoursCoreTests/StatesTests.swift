@@ -122,7 +122,11 @@ final class StatesTests: XCTestCase {
                 for w in sr.windows ?? [] { XCTAssertTrue(w.count == 2 && w[0] <= w[1], "\(code) \(id) window"); dates += w.map { ("\(id) window", $0) } }
                 dates += (sr.except ?? []).map { ("\(id) except", $0) }
             }
-            dates += st.ndDeerFix.keys.map { ("deerFix", $0) }
+            for (tid, t) in st.tableBook {
+                for (cid, col) in t.cols {
+                    dates += col.fixes.keys.map { ("\(tid).\(cid) fix", $0) }
+                }
+            }
             for (what, k) in dates { XCTAssertTrue(real(k) && g.holds(k), "\(code) \(what): \(k) is not a real date inside \(g.label)") }
             dated += dates.count
         }
@@ -376,7 +380,7 @@ final class StatesTests: XCTestCase {
         // ...and next year's Sundays aren't this year's rule
         XCTAssertFalse(at(pa, "waterfowl", YMD(2027, 11, 14), hbg.0, hbg.1, "Dauphin", nil).closed)
         // its table: Harrisburg is one meridian west (+4); downtown Pittsburgh sits just east of the 80th (+16), across it +20
-        XCTAssertEqual(sat.source, .table); XCTAssertEqual(sat.method, .meridian)
+        XCTAssertEqual(sat.source, .table); XCTAssertEqual(sat.method, .table)
         XCTAssertEqual([sat.corr, sat.openMin, sat.closeMin], [4, 319, 949]); XCTAssertEqual(sat.tzAbbrev, "ET")
         XCTAssertEqual(Fmt.time(sat.open, tz: sat.tz), "6:19 a.m."); XCTAssertEqual(Fmt.time(sat.close, tz: sat.tz), "4:49 p.m.")
         XCTAssertEqual(at(pa, "deer", YMD(2026, 11, 28), 40.4406, -79.9959, "Allegheny", nil).corr, 16)

@@ -258,7 +258,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     let isNone: Bool
     /// A warning that depends on the land (state sites), not the date. May hold <b>.
     public let site: String?
-    let table: String?, tableSpec: String?, tableOff: [Int]?, deerTable: Bool
+    let tableSpec: String?, tableOff: [Int]?
     /// The state's site layer covers this rule's land warning (Illinois
     /// waterfowl): on a known site, its own line replaces `site`.
     public let siteKnown: Bool
@@ -271,7 +271,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
     /// `kind` (Texas's goose rule carries as "geese"). Matching only.
     public let carriesAs: String?
 
-    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, table, tableSpec, tableOff, deerTable, siteKnown, choice, takes, carriesAs = "as" }
+    enum K: String, CodingKey { case id, kind, short, rule, note, wi, open, close, season, seasonBy, adjust, tell, none, site, tableSpec, tableOff, siteKnown, choice, takes, carriesAs = "as" }
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
         id = try c.decode(String.self, forKey: .id)
@@ -287,10 +287,8 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
         seasonBy = try c.decodeIfPresent([SeasonBy].self, forKey: .seasonBy)
         isNone = try c.decodeIfPresent(Bool.self, forKey: .none) ?? false
         site = try c.decodeIfPresent(String.self, forKey: .site)
-        table = try c.decodeIfPresent(String.self, forKey: .table)
         tableSpec = try c.decodeIfPresent(String.self, forKey: .tableSpec)
         tableOff = try c.decodeIfPresent([Int].self, forKey: .tableOff)
-        deerTable = try c.decodeIfPresent(Bool.self, forKey: .deerTable) ?? false
         adjust = try c.decodeIfPresent([Adjust].self, forKey: .adjust) ?? []
         tell = try c.decodeIfPresent([Adjust].self, forKey: .tell) ?? []
         siteKnown = try c.decodeIfPresent(Bool.self, forKey: .siteKnown) ?? false
@@ -311,7 +309,7 @@ public struct HuntRule: Decodable, Hashable, Sendable, Identifiable {
 }
 
 public struct StateRules: Decodable, Sendable {
-    public enum Method: String, Decodable, Sendable { case wi, local, bismarck, mitable, meridian, table }
+    public enum Method: String, Decodable, Sendable { case wi, local, table }
     /// Unified printed-table specification (`tableBook` in states.json), usable
     /// at state or per-rule level across daily and date-span tables, sun or
     /// pre-offset hours, column/offset selectors, fallbacks and stricter-of-two.
@@ -335,20 +333,21 @@ public struct StateRules: Decodable, Sendable {
             let from: Int, to: Int, combine: String
         }
         struct Col: Decodable, Sendable {
-            let label: String?, tz: ClockZone?, min: Int?, ref: Ref?
+            let label: String?, tz: ClockZone?, min: Int?, ref: Ref?, from: String?
             let startDay: Int?
             let a: [Int?]?, b: [Int?]?
             let spans: [[Int]]?
             let fixes: [Int: (Int, Int)]
             let combineOn: [CombineOn]?
 
-            enum CK: String, CodingKey { case label, tz, min, ref, start, a, b, spans, fixes, combineOn }
+            enum CK: String, CodingKey { case label, tz, min, ref, from, start, a, b, spans, fixes, combineOn }
             init(from d: Decoder) throws {
                 let c = try d.container(keyedBy: CK.self)
                 label = try c.decodeIfPresent(String.self, forKey: .label)
                 tz = try c.decodeIfPresent(ClockZone.self, forKey: .tz)
                 min = try c.decodeIfPresent(Int.self, forKey: .min)
                 ref = try c.decodeIfPresent(Ref.self, forKey: .ref)
+                from = try c.decodeIfPresent(String.self, forKey: .from)
                 startDay = try c.decodeIfPresent(Double.self, forKey: .start).map { Int(($0 / Central.dayMs).rounded()) }
                 let parse = { (s: String?) -> [Int?]? in
                     guard let s else { return nil }
@@ -365,13 +364,14 @@ public struct StateRules: Decodable, Sendable {
                 combineOn = try c.decodeIfPresent([CombineOn].self, forKey: .combineOn)
             }
 
-            func row(_ ymd: YMD, key k: Int) -> (Int, Int)? {
+            func row(_ ymd: YMD, key k: Int, cols: [String: Col]) -> (Int, Int)? {
                 if let f = fixes[k] { return f }
-                if let spans {
+                let src = from.flatMap { cols[$0] } ?? self
+                if let spans = src.spans {
                     for sp in spans where sp.count >= 4 && k >= sp[0] && k <= sp[1] { return (sp[2], sp[3]) }
                     return nil
                 }
-                if let startDay, let a, let b {
+                if let startDay = src.startDay, let a = src.a, let b = src.b {
                     let i = Central.utcDays(ymd.y, ymd.m, ymd.d) - startDay
                     if i >= 0, i < a.count, i < b.count, let av = a[i], let bv = b[i] { return (av, bv) }
                 }
@@ -386,6 +386,7 @@ public struct StateRules: Decodable, Sendable {
         let outside: String?
         let ref: Ref?
         let defaultCol: String?
+        let requireCol: Bool
         let byChoice: [String: Selector]?
         let byZone: [ZoneSel]?
         let byCounty: [String: String] // county -> colKey
@@ -394,7 +395,7 @@ public struct StateRules: Decodable, Sendable {
         let nearest: [NearestTown]?
         let cols: [String: Col]
 
-        enum TK: String, CodingKey { case label, kind, tz, combine, outside, ref, defaultCol, byChoice, byZone, byCounty, meridians, milesWest, nearest, cols }
+        enum TK: String, CodingKey { case label, kind, tz, combine, outside, ref, defaultCol, requireCol, byChoice, byZone, byCounty, meridians, milesWest, nearest, cols }
         init(from d: Decoder) throws {
             let c = try d.container(keyedBy: TK.self)
             label = try c.decode(String.self, forKey: .label)
@@ -404,6 +405,7 @@ public struct StateRules: Decodable, Sendable {
             outside = try c.decodeIfPresent(String.self, forKey: .outside)
             ref = try c.decodeIfPresent(Ref.self, forKey: .ref)
             defaultCol = try c.decodeIfPresent(String.self, forKey: .defaultCol)
+            requireCol = try c.decodeIfPresent(Bool.self, forKey: .requireCol) ?? false
             byChoice = try c.decodeIfPresent([String: Selector].self, forKey: .byChoice)
             byZone = try c.decodeIfPresent([ZoneSel].self, forKey: .byZone)
             var bc: [String: String] = [:]
@@ -475,24 +477,6 @@ public struct StateRules: Decodable, Sendable {
         public let label: String
         public let options: [Option]
     }
-    /// Pennsylvania's meridian steps: `step` minutes for each whole degree west of `from`, to `max`.
-    struct Band: Decodable, Sendable { let from: Double, step: Int, max: Int }
-    /// Pennsylvania's weekly table as the sun it stands for, in engine
-    /// (Central clock) minutes: (Begin + 30, End - 30). Rows run Sunday to
-    /// Saturday; the first and last are part weeks.
-    struct WeekTable: Sendable {
-        let startDay: Int, sundayDay: Int, endDay: Int
-        let begin: [Int], end: [Int]
-        let zone: ClockZone
-        func row(_ ymd: YMD) -> (Int, Int)? {
-            let t = Central.utcDays(ymd.y, ymd.m, ymd.d)
-            guard t >= startDay, t <= endDay else { return nil }
-            let i = t < sundayDay ? 0 : 1 + (t - sundayDay) / 7
-            guard i < begin.count, i < end.count else { return nil }
-            let shift = zone.shift(on: ymd)
-            return (begin[i] + 30 - shift, end[i] - 30 - shift)
-        }
-    }
     public struct Ref: Decodable, Sendable { public let name: String; public let lat: Double, lon: Double }
     public struct SiteRule: Decodable, Sendable {
         let rules: [String]
@@ -534,15 +518,6 @@ public struct StateRules: Decodable, Sendable {
             (tell ?? []).filter { $0.onDay(k, weekday: weekday) }.compactMap(\.why)
         }
     }
-    /// One printed table: a start date and one value per day (minutes after midnight).
-    struct DayTable: Sendable {
-        let startDay: Int
-        let a: [Int], b: [Int]
-        func row(_ ymd: YMD) -> (Int, Int)? {
-            let i = Central.utcDays(ymd.y, ymd.m, ymd.d) - startDay
-            return i >= 0 && i < a.count && i < b.count ? (a[i], b[i]) : nil
-        }
-    }
 
     public internal(set) var code = ""
     public let name: String
@@ -557,15 +532,10 @@ public struct StateRules: Decodable, Sendable {
     public let rules: [HuntRule]
     /// [title, url] pairs.
     public let sources: [[String]]
-    let ref: Ref?
-    let ndTable: DayTable?, ndDeerFix: [Int: (Int, Int)]
-    let weekTable: WeekTable?
-    let band: Band?
     /// The questions this state's rules ask, by id.
     public let choices: [String: Choice]
-    let miTables: [String: DayTable]
     let zoneMin: [String: Int]
-    let zoneOf: [String: String]       // county → zone (Michigan)
+    let zoneOf: [String: String]       // county → zone (Michigan map overlay)
     /// The state's own clock, and the counties that keep another.
     let tz: ClockZone
     let tzCounties: [ClockZone: Set<String>]
@@ -582,12 +552,7 @@ public struct StateRules: Decodable, Sendable {
     let tableBook: [String: TableSpec]
     let defaultTable: String?
 
-    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, ref, table, tables, tableBook, defaultTable, zoneMin, zoneCounties, tz, tzCounties, tzSplit, tzSplitNote, siteRules, band, choices, tzBoxes, tzZones }
-    struct RawTable: Decodable {
-        let start: Double; let rise: String?, set: String?, am: String?, pm: String?; let deerFix: [String: [Int]]?
-        // Pennsylvania's weekly table
-        let sunday: Double?, end: Double?, begin: String?, end_: String?, tz: ClockZone?
-    }
+    enum K: String, CodingKey { case name, method, regs, home, fidelityText, stateNote, rules, sources, tableBook, defaultTable, zoneMin, zoneCounties, tz, tzCounties, tzSplit, tzSplitNote, siteRules, choices, tzBoxes, tzZones }
 
     public init(from d: Decoder) throws {
         let c = try d.container(keyedBy: K.self)
@@ -600,28 +565,7 @@ public struct StateRules: Decodable, Sendable {
         self.regs = regs
         rules = try c.decode([HuntRule].self, forKey: .rules).map { var r = $0; r.regs = regs; return r }
         sources = try c.decodeIfPresent([[String]].self, forKey: .sources) ?? []
-        ref = try c.decodeIfPresent(Ref.self, forKey: .ref)
-        let ints = { (s: String?) in (s ?? "").split(separator: " ").compactMap { Int($0) } }
-        let day = { (ms: Double) in Int((ms / Central.dayMs).rounded()) }
-        if let t = try c.decodeIfPresent(RawTable.self, forKey: .table) {
-            if let sunday = t.sunday, let end = t.end {
-                weekTable = WeekTable(startDay: day(t.start), sundayDay: day(sunday), endDay: day(end), begin: ints(t.begin), end: ints(t.end_), zone: t.tz ?? .CT)
-                ndTable = nil; ndDeerFix = [:]
-            } else {
-                weekTable = nil
-                ndTable = DayTable(startDay: day(t.start), a: ints(t.rise), b: ints(t.set))
-                var fix: [Int: (Int, Int)] = [:]
-                for (k, v) in t.deerFix ?? [:] where v.count == 2 { if let n = Int(k) { fix[n] = (v[0], v[1]) } }
-                ndDeerFix = fix
-            }
-        } else { ndTable = nil; ndDeerFix = [:]; weekTable = nil }
-        band = try c.decodeIfPresent(Band.self, forKey: .band)
         choices = try c.decodeIfPresent([String: Choice].self, forKey: .choices) ?? [:]
-        var mt: [String: DayTable] = [:]
-        for (k, t) in try c.decodeIfPresent([String: RawTable].self, forKey: .tables) ?? [:] {
-            mt[k] = DayTable(startDay: day(t.start), a: ints(t.am), b: ints(t.pm))
-        }
-        miTables = mt
         zoneMin = try c.decodeIfPresent([String: Int].self, forKey: .zoneMin) ?? [:]
         var zo: [String: String] = [:]
         for (z, list) in try c.decodeIfPresent([String: String].self, forKey: .zoneCounties) ?? [:] {
@@ -1123,7 +1067,7 @@ public struct LegalHours: Equatable, Sendable {
     public static func day(_ st: StateRules, _ rule: HuntRule, _ ymd: YMD, lat: Double, lon: Double,
                            area: Area, county: String?, splitClock: ClockZone? = nil, choices: [String: String]? = nil,
                            zones: [Locator.ZoneHit]? = nil) -> Day? {
-        let tabled = st.method == .wi || st.method == .mitable
+        let tabled = st.method == .wi
         if rule.none {
             // a no-hours rule's dated days: shut, or given a window for the day, which the sun path works out
             let np = st.answer(for: rule, given: choices)
@@ -1134,9 +1078,9 @@ public struct LegalHours: Equatable, Sendable {
                 return .none(closed: closed, why: HuntRule.words(told, na?.why), say: closed || na?.why != nil || told != nil, answer: np)
             }
         }
-        // Wisconsin's table rules ask nothing and take no county; Michigan's table path applies no overrides (as the web page's does not)
+        // Wisconsin's table rules ask nothing and take no county
         let answer = tabled ? nil : st.answer(for: rule, given: choices)
-        let adj = st.method == .mitable ? nil : st.method == .wi ? rule.adjust(ymd) : rule.adjust(ymd, county: county, answer: answer?.value, zones: zones)
+        let adj = st.method == .wi ? rule.adjust(ymd) : rule.adjust(ymd, county: county, answer: answer?.value, zones: zones)
         let closed = adj?.closed ?? false
         let told = closed ? nil : rule.told(ymd, county: county, zones: zones)
         let say = (adj.map { ($0.closed ?? false) || $0.open != nil || $0.close != nil || (st.method != .wi && ($0.gap != nil || $0.when != nil || $0.tableOff != nil)) } ?? false) || told != nil
@@ -1174,59 +1118,13 @@ public struct LegalHours: Equatable, Sendable {
                               fixedOpen: adj?.open != nil, fixedClose: adj?.close != nil, why: adj?.why, site: nil, reg: reg,
                               wi: h, miZone: nil, miZoneMinutes: 0, corr: 0, county: county, tz: Central.zone,
                               localSun: h.localSun, localOpen: h.localOpen, localClose: h.localClose)
-        case .mitable:
-            guard let z = st.miZone(county) else { return nil }
-            var om: Int, cm: Int, src: Source
-            if let t = rule.table.flatMap({ st.miTables[$0] }), let row = t.row(ymd) {
-                om = row.0 + (rule.tableOff?[0] ?? 0) + z.minutes - 60
-                cm = row.1 + (rule.tableOff?[1] ?? 0) + z.minutes - 60
-                src = .table
-            } else {
-                let rise = sun.sunrise.map(Central.roundedMinutes) ?? 0, set = sun.sunset.map(Central.roundedMinutes) ?? 0
-                om = rule.open!.minutes(rise: rise, set: set, zone: zone, on: ymd); cm = rule.close!.minutes(rise: rise, set: set, zone: zone, on: ymd); src = .local
-            }
-            return LegalHours(date: ymd, state: st.code, rule: rule, method: .mitable, source: src,
-                              openMin: om, closeMin: cm,
-                              open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
-                              fixedOpen: false, fixedClose: false, why: nil, site: rule.site, reg: reg,
-                              wi: nil, miZone: z.id, miZoneMinutes: z.minutes, corr: 0, county: county,
-                              tz: st.displayZone(county: county, split: splitClock, zones: zones), localSun: sun,
-                              localOpen: sun.sunrise?.addingTimeInterval(Double(rule.open?.off ?? 0) * 60),
-                              localClose: sun.sunset?.addingTimeInterval(Double(rule.close?.off ?? 0) * 60))
-        case .bismarck, .local, .meridian, .table:
-            var rise: Int, set: Int, src: Source, corr = 0
-            if st.method == .meridian, let ref = st.ref, let band = st.band {
-                // the regulation's weekly table plus the meridian steps; outside the printed year, Philadelphia's sun that day
-                corr = band.step * max(0, min(band.max / band.step, Int((-lon - band.from).rounded(.down))))
-                if let row = st.weekTable?.row(ymd) { rise = row.0; set = row.1; src = .table }
-                else {
-                    let rs = Sun.times(ymd, lat: ref.lat, lon: ref.lon)
-                    rise = rs.sunrise.map(Central.roundedMinutes) ?? 0; set = rs.sunset.map(Central.roundedMinutes) ?? 0
-                    src = .reference
-                }
-                rise += corr; set += corr
-            } else if st.method == .bismarck, let ref = st.ref {
-                let milesWest = (ref.lon - lon) * 69.17 * cos(ref.lat * Sun.rad)
-                corr = jsRound(milesWest / 12.5)
-                let k = dayKey(ymd)
-                if let t = st.ndTable, let row = t.row(ymd) {
-                    let fix = rule.deerTable ? st.ndDeerFix[k] : nil
-                    rise = fix?.0 ?? row.0; set = fix?.1 ?? row.1; src = .table
-                } else {
-                    let rs = Sun.times(ymd, lat: ref.lat, lon: ref.lon)
-                    rise = rs.sunrise.map(Central.roundedMinutes) ?? 0; set = rs.sunset.map(Central.roundedMinutes) ?? 0
-                    src = .reference
-                }
-                rise += corr; set += corr
-            } else {
-                // counted from this day's midnight, so an Alaska or Hawaii sunset past Central midnight does not wrap
-                rise = sun.sunrise.map { Central.minutes(on: ymd, $0) } ?? 0; set = sun.sunset.map { Central.minutes(on: ymd, $0) } ?? 0
-                src = .local
-            }
+        case .local, .table:
+            // counted from this day's midnight, so an Alaska or Hawaii sunset past Central midnight does not wrap
+            let rise = sun.sunrise.map { Central.minutes(on: ymd, $0) } ?? 0, set = sun.sunset.map { Central.minutes(on: ymd, $0) } ?? 0
             // a no-hours rule given a window for the day runs midnight to midnight where the entry is silent
             let o = adj?.open ?? rule.open ?? Bound(clock: 0), c = adj?.close ?? rule.close ?? Bound(clock: 1440)
             let gap = (adj?.gap).flatMap { $0.count == 2 ? $0 : nil }
-            if src == .local, let p = sun.polar, o.sun != nil || c.sun != nil || (gap?.contains { $0.sun != nil } ?? false) {
+            if let p = sun.polar, o.sun != nil || c.sun != nil || (gap?.contains { $0.sun != nil } ?? false) {
                 polar = p
                 return nil
             }
@@ -1234,11 +1132,11 @@ public struct LegalHours: Equatable, Sendable {
             let lob = rule.open ?? o, lcb = rule.close ?? c
             let lo = lob.clock != nil ? 0 : (lob.off ?? 0)
             let lc = lcb.clock != nil ? 0 : (lcb.off ?? 0)
-            var h = LegalHours(date: ymd, state: st.code, rule: rule, method: st.method == .table ? .local : st.method, source: src,
+            var h = LegalHours(date: ymd, state: st.code, rule: rule, method: .local, source: .local,
                               openMin: om, closeMin: cm,
                               open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
                               fixedOpen: o.clock != nil, fixedClose: c.clock != nil, why: adj?.why, site: rule.site, reg: reg,
-                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county,
+                              wi: nil, miZone: nil, miZoneMinutes: 0, corr: 0, county: county,
                               tz: st.displayZone(county: county, split: splitClock, lat: lat, lon: lon, zones: zones),
                               localSun: sun,
                               localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),
@@ -1259,8 +1157,9 @@ public struct LegalHours: Equatable, Sendable {
         let k = dayKey(ymd)
         let sel = T.select(lat: lat, lon: lon, county: county, zones: zones, answer: answer)
         let col = sel.col
+        if col == nil && T.requireCol { return nil }
         var corr = sel.corr
-        let row = col?.row(ymd, key: k)
+        let row = col?.row(ymd, key: k, cols: T.cols)
         let o = adj?.open ?? rule.open ?? Bound(clock: 0), c = adj?.close ?? rule.close ?? Bound(clock: 1440)
         let gap = (adj?.gap).flatMap { $0.count == 2 ? $0 : nil }
         let localRise = sun.sunrise.map { Central.minutes(on: ymd, $0) }
@@ -1360,7 +1259,7 @@ public struct LegalHours: Equatable, Sendable {
                            openMin: om, closeMin: cm,
                            open: Central.toDate(ymd, minutes: om), close: Central.toDate(ymd, minutes: cm),
                            fixedOpen: fixedOpen, fixedClose: fixedClose, why: adj?.why, site: rule.site, reg: reg,
-                           wi: nil, miZone: nil, miZoneMinutes: 0, corr: corr, county: county,
+                           wi: nil, miZone: st.code == "MI" ? sel.key : nil, miZoneMinutes: st.code == "MI" ? sel.corr : 0, corr: corr, county: county,
                            tz: st.displayZone(county: county, split: splitClock, lat: lat, lon: lon, zones: zones),
                            localSun: sun,
                            localOpen: sun.sunrise?.addingTimeInterval(Double(lo) * 60),

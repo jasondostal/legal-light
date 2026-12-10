@@ -233,7 +233,7 @@ enum Describe {
         if let why = h.why, h.fixedOpen || h.fixedClose || h.say { out.append(why) }
         // a known site's own line replaces the general Illinois site note
         if areas, let site = areaNote(spot: spot, h: h) { out.append(site) }
-        if h.method == .mitable, let county = h.county, let z = h.miZone {
+        if h.state == "MI", h.source == .table, let county = h.county, let z = h.miZone {
             let w = spot.whereabouts
             let km = Locator.miLineKm(lat: spot.lat, lon: spot.lon, county: county)
             if w.snapped {
@@ -269,16 +269,8 @@ enum Describe {
         case .wi:
             guard let w = h.wi else { return "Wisconsin table" }
             return "Zone \(w.zone.id) +\(w.zone.minutes) · \(w.area.rawValue)ern table"
-        case .mitable:
-            let c = h.county.map { "\($0) Co. · " } ?? ""
-            return "\(c)zone \(h.miZone ?? "?") +\(h.miZoneMinutes) · \(h.tzAbbrev)"
-        case .bismarck:
-            let corr = h.corr == 0 ? "" : " \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min"
-            return "Bismarck table\(corr) · Central time"
         case .local:
             return h.clockZone == .CT ? "Sun at your spot" : "Sun at your spot · \(h.tzAbbrev)"
-        case .meridian:
-            return "\(h.source == .table ? "Regulation table" : "Philadelphia's sun")\(h.corr > 0 ? " +\(h.corr) min" : "") · \(h.tzAbbrev)"
         case .table:
             let name = h.source == .table ? (h.tableLabel ?? "Printed table") : h.source == .reference ? "\(h.refName ?? "Reference")'s sun" : "Sun at your spot"
             let corr = h.source == .local || h.corr == 0 ? "" : " \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min"
@@ -299,29 +291,11 @@ enum Describe {
             let source = h.source == .dnr ? "Read from the DNR's published \(String(h.date.y)) table."
                 : "No \(String(h.date.y)) DNR table in the app: computed the DNR's way, within a minute."
             return (rule, method, source)
-        case .mitable:
-            let zone = h.miZoneMinutes > 0 ? "Zone A table +\(h.miZoneMinutes) min" : "Zone A table as printed"
-            let clock = h.tzAbbrev == "CT" ? "Central time" : "Eastern time"
-            // off the printed tables the zone doesn't apply: it's the sun at your spot
-            let method = h.source == .local ? "\(h.county ?? "?") County, \(clock)."
-                : "\(h.county ?? "?") County, zone \(h.miZone ?? "?") (\(zone)), " + (h.tzAbbrev == "CT" ? "Central time (the printed Eastern time minus an hour)." : "Eastern time.")
-            let source = h.source == .table ? "Read from the DNR's printed \(year) Zone A table." : "No printed table for this date: the sun at your spot."
-            return (rule, method, source)
-        case .bismarck:
-            let table = h.source == .table
-            let corr = h.corr == 0 ? "" : ", \(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min for \(h.corr > 0 ? "west" : "east") of Bismarck"
-            return (rule, (table ? "NDGF's printed Bismarck table" : "Bismarck's sun, computed") + corr + ", Central time.",
-                    table ? "Read from NDGF's printed \(year) table." : "Outside the printed table's dates: can differ by 1-3 min.")
         case .local:
             // say which clock where the state keeps two, or isn't Central; where
             // the rule comes from is in the fine print at the bottom
             let clock = h.clockZone != .CT || (st?.keepsTwoClocks ?? false) ? ", \(h.clockZone.name) time" : ""
             return (rule, "Sunrise and sunset at your spot\(clock).", "")
-        case .meridian:
-            let table = h.source == .table
-            let corr = h.corr > 0 ? " +\(h.corr) min (west of the 75th meridian)" : " as printed (east of the 76th meridian)"
-            return (rule, (table ? "Philadelphia weekly table" : "Philadelphia's sun, computed,") + corr + ", Eastern time.",
-                    table ? "Read from the table in the \(year) regulations." : "Outside the printed \(year) table: can differ by a few min.")
         case .table:
             let clock = "\(h.clockZone.name) time"
             let corr = h.corr == 0 ? "" : " (\(h.corr > 0 ? "+" : "−")\(abs(h.corr)) min)"
