@@ -817,6 +817,8 @@ public struct ZoneLayer: Decodable, Sendable {
     public let id: String, label: String, unit: String
     /// The rules this layer belongs to (picked by default for them).
     public let rules: [String]?
+    /// Internal polygon layers (such as a single city clock zone) stay out of map toggles.
+    public let hidden: Bool?
     public let features: [Feature]
 }
 

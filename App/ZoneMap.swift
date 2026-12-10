@@ -681,7 +681,7 @@ extension MapScene {
 
         func label(_ s: String, _ at: CGPoint, size: CGFloat, color: Color, anchor: UnitPoint = .center,
                    pixel: Bool = false, bold: Bool = false, kern: CGFloat = 0, halo: Bool = true) -> Bool {
-            let w = CGFloat(s.count) * size * (pixel ? 0.78 : 0.62) + 4 + CGFloat(s.count) * kern, h = size + 4
+            let w = CGFloat(s.count) * size * (pixel ? 0.78 : bold ? 0.68 : 0.62) + 4 + CGFloat(s.count) * kern, h = size + 4
             let x = anchor == .leading ? at.x - 2 : anchor == .trailing ? at.x - w + 2 : at.x - w / 2
             let r = CGRect(x: x, y: at.y - h / 2, width: w, height: h)
             guard r.minX > 2, r.minY > 2, r.maxX < v.size.width - 2, r.maxY < v.size.height - 2,
@@ -775,8 +775,10 @@ extension MapScene {
                 if dense && f.name != mine && f.box.width * v.s < 96 { continue }
                 let q = CGPoint(x: f.at.x * v.s + v.tx, y: f.at.y * v.s + v.ty)
                 let s = f.name.uppercased(), col = f.name == mine ? Theme.lantern : Theme.bone, fs: CGFloat = v.zoom < 2 ? 11 : 12
+                let halfW = (CGFloat(s.count) * fs * 0.68 + 4 + CGFloat(s.count) * 1.5) / 2
+                let cx = min(max(q.x, halfW + 6), v.size.width - halfW - 6)
                 for dy in [0, -26, 28, -52, 54] as [CGFloat] {
-                    if label(s, CGPoint(x: q.x, y: q.y + dy), size: fs, color: col, bold: true, kern: 1.5) { break }
+                    if label(s, CGPoint(x: cx, y: q.y + dy), size: fs, color: col, bold: true, kern: 1.5) { break }
                 }
             }
             for l in zls.dropLast() {
@@ -1105,7 +1107,7 @@ final class MapGeometry {
         func feature(_ name: String, _ p: Path, _ at: CGPoint) -> Zones.Feature {
             Zones.Feature(name: name, path: p, box: p.boundingRect, at: at)
         }
-        var zl: [Zones] = (Rulebook.zones[st] ?? []).map { l in
+        var zl: [Zones] = (Rulebook.zones[st] ?? []).filter { !($0.hidden ?? false) }.map { l in
             let fs = l.features.map { feature($0.name, Self.polys($0.polys), Self.km($0.at)) }
             var b = Path(); for f in fs { b.addPath(f.path) }
             return Zones(id: l.id, label: l.label, unit: l.unit, rules: l.rules ?? [], features: fs, border: b)
