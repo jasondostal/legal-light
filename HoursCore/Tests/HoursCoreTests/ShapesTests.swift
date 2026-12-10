@@ -15,6 +15,7 @@ final class ShapesTests: XCTestCase {
         struct H: Decodable {
             let lat, lon: Double; let county: String?; let zones: [Z]; let rule: String; let ymd: YMD
             let choices: [String: String]?
+            let method: String?; let source: String?; let corr: Int?; let stricter: Bool?; let tableLabel: String?
             let none: Bool; let noSun: String?; let closed: Bool; let say: Bool; let why: String?; let tz: String?
             let openMin: Int?, closeMin: Int?, open: Double?, close: Double?
             let gap: [Int]?
@@ -46,10 +47,12 @@ final class ShapesTests: XCTestCase {
             var ok = r.inSeason(c.ymd, county: c.county, zones: zones) == c.inSeason
             switch day {
             case .hours(let h)?:
-                seen.insert(h.gap != nil ? "gap" : h.closed ? "closed" : "hours")
+                seen.insert(h.method == .table ? (h.stricter ? "table-strict" : "table-\(h.source.rawValue)") : h.gap != nil ? "gap" : h.closed ? "closed" : "hours")
                 ok = ok && !c.none && c.noSun == nil && h.openMin == c.openMin && h.closeMin == c.closeMin && h.open.ms == c.open && h.close.ms == c.close
                     && h.closed == c.closed && h.say == c.say && h.why == c.why && h.fixedOpen == c.fixedOpen && h.fixedClose == c.fixedClose
                     && h.tzAbbrev == c.tz && h.answer?.value == c.answer && h.answer?.assumed == c.assumed
+                    && (c.method == nil || h.method.rawValue == c.method) && (c.source == nil || h.source.rawValue == c.source)
+                    && (c.corr == nil || h.corr == c.corr) && (c.stricter == nil || h.stricter == c.stricter) && h.tableLabel == c.tableLabel
                     && h.gap.map { [$0.fromMin, $0.toMin] } == c.gap
                 if let g = h.gap { ok = ok && g.from == Central.toDate(c.ymd, minutes: g.fromMin) && g.to == Central.toDate(c.ymd, minutes: g.toMin) }
             case .none(let closed, let why, let say, let ans)?:
@@ -67,7 +70,7 @@ final class ShapesTests: XCTestCase {
         }
         XCTAssertEqual(bad, 0, "of \(Self.C.hours.count)")
         XCTAssertGreaterThan(Self.C.hours.count, 5000)
-        XCTAssertEqual(seen, ["hours", "closed", "gap", "none", "none-closed", "noSun-night", "noSun-day"], "the cases reach every kind of day")
+        XCTAssertEqual(seen, ["hours", "closed", "gap", "none", "none-closed", "noSun-night", "noSun-day", "table-table", "table-reference", "table-local", "table-strict"], "the cases reach every kind of day")
     }
 
     func testLandRulesMatchTheWebEngine() {

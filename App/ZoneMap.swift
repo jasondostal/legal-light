@@ -436,6 +436,9 @@ struct ZoneMap: View {
             let r = info.rules.first { !$0.none } ?? info.rules[0]
             let c = LegalHours.make(info, r, Central.today(), lat: lat, lon: lon, area: .south, county: county)?.corr ?? 0
             return "the regulation’s Philadelphia table " + (c == 0 ? "as printed" : "+\(c) min") + ", Eastern time"
+        case .table:
+            let tz = info.clockZone(county: county, lat: lat, lon: lon).name
+            return "the state’s printed table, \(tz) time"
         case .local, .wi:
             return "sunrise and sunset at this spot"
         }

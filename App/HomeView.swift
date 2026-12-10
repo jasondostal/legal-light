@@ -985,6 +985,9 @@ struct WeekCard: View {
         case .wi: return "* Computed the DNR's way: the app has no \(String(h.date.y)) table yet. Check the official one before you hunt."
         case .bismarck: return "* Outside NDGF's printed Bismarck table: computed from Bismarck's sun, can differ by 1-3 min."
         case .meridian: return "* Outside the regulation's printed table: computed from Philadelphia's sun, can differ by a few minutes."
+        case .table:
+            if h.source == .reference { return "* Outside the printed table: computed from \(h.refName ?? "the reference point")'s sun, can differ by 1-2 min." }
+            return "* Outside the printed table: sunrise and sunset at your spot."
         default: return "* No printed table for these dates: sunrise and sunset at your spot, as the digest says."
         }
     }
@@ -1143,6 +1146,7 @@ struct SunCard: View {
         case .bismarck: why = "it uses Bismarck's sun and a distance correction"
         case .mitable: why = "it uses one printed table for all of Zone A and whole-zone minutes"
         case .meridian: why = "it uses Philadelphia's weekly table and whole-meridian minutes"
+        case .table: why = h.stricter ? "it takes the stricter of the state's printed table and local sun" : "it uses the state's printed table"
         default: why = "it uses a reference town and whole-degree zones"
         }
         return "Measured from the sun at your exact spot. The legal time opens \(diff == 0 ? "the same minute" : "\(abs(diff)) min \(diff > 0 ? "later" : "earlier")"), because \(why)."
