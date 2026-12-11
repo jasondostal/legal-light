@@ -443,7 +443,7 @@ final class StatesTests: XCTestCase {
         // Pennsylvania asks two (season audit, Dec. 2026): the September goose exception area and the fall turkey WMU group, each stricter answer first
         XCTAssertEqual(Set(pa.settings.map(\.id)), ["answer.goosearea", "answer.turkeywmu"])
         // 1.4 (all 50 states): the states whose answers or split clocks can be set in Settings
-        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE", "PA", "MD", "NC", "VA", "HI", "MA", "FL", "WY", "AL", "CA", "RI", "TX", "TN", "CT", "DE", "NH", "NJ", "VT", "MT", "ID", "OR"])
+        XCTAssertEqual(Set(Rulebook.order.filter { !Rulebook.states[$0]!.settings.isEmpty }), ["MO", "KY", "SD", "NE", "PA", "MD", "NC", "VA", "HI", "MA", "FL", "WY", "AL", "CA", "RI", "TX", "TN", "CT", "DE", "NH", "NJ", "VT", "MT", "SC", "ID", "OR"])
         var t = Spot(lat: 44.52, lon: -89.57)   // set from anywhere: the settings are the state's, not the spot's
         XCTAssertTrue(t.customizedStates.isEmpty)
         t.set("private", for: mo.settings[0], in: "MO"); t.set("MT", for: ne.settings[0], in: "NE")
